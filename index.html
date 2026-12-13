@@ -81,6 +81,23 @@ aside li small{display:block;color:var(--mute);font-size:12px;word-break:break-a
 .nav2 button{flex:1;min-height:40px;border-radius:999px;font-size:14px;border:1px solid var(--line);background:var(--card)}
 .soon{background:var(--card);border:1px dashed var(--line);border-radius:16px;padding:40px 24px;text-align:center;color:var(--mute)}
 .empty{color:var(--mute);padding:30px 0}
+mark.cue{background:color-mix(in srgb,var(--acc) 30%,transparent);color:inherit;border-radius:3px;padding:0 2px;box-shadow:0 2px 0 var(--acc)}
+.bl.on{background:color-mix(in srgb,var(--teal) 16%,transparent);border-radius:4px;box-shadow:0 0 0 2px var(--teal)}
+.bl.cue{background:color-mix(in srgb,var(--acc) 22%,transparent);border-radius:4px}
+.expl{margin-top:26px;border-top:1px solid var(--line);padding-top:18px}
+.expl h3{margin:0;font-size:17px;font-weight:600}
+.note2{color:var(--mute);font-size:13px;margin:4px 0 12px}
+.expl ol{list-style:none;margin:0;padding:0;display:grid;gap:8px;counter-reset:e}
+.expl li{counter-increment:e;border:1px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer}
+.expl li:hover{border-color:var(--teal)}
+.expl li.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 6%,var(--card))}
+.eh{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline}
+.eh::before{content:counter(e);font-weight:600;color:var(--mute);font-size:13px;min-width:1.2em}
+.eh b{font:600 17px "Source Serif 4",Georgia,serif}
+.eh u{text-decoration:none;color:var(--ok)}
+.cl{font-size:12px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.cl em{font-style:normal;background:color-mix(in srgb,var(--acc) 16%,transparent);border-radius:4px;padding:0 6px;color:var(--ink);font-family:"Source Serif 4",Georgia,serif;font-size:13px}
+.expl li p{margin:4px 0 0;font-size:14px;line-height:1.75}
 .dd{position:relative;flex:none}
 .ddb{display:flex;align-items:center;gap:6px;min-height:40px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:0 14px;font-size:14px;color:var(--mute)}
 .ddb b{color:var(--ink);font-weight:500;max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -197,7 +214,7 @@ footer{color:var(--mute);font-size:13px;padding:0 0 30px}
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let DATA=[],tab='cloze',q='',month='all',date='all',sort='hot',status='all';
+let EX=null,DATA=[],tab='cloze',q='',month='all',date='all',sort='hot',status='all';
 const store={get(){try{return JSON.parse(localStorage.getItem('toefl26')||'{}')}catch(e){return{}}},set(v){try{localStorage.setItem('toefl26',JSON.stringify(v))}catch(e){}}};
 let S=store.get();S.r=S.r||{};S.star=S.star||{};
 const plain=x=>x.x.map(t=>typeof t==='string'?t:t[0]+t[1]).join('');
@@ -267,7 +284,7 @@ function card(x){
 function view(id){
  const L=list(),x=DATA.find(o=>o.id===id);if(!x){location.hash='';return}
  const i=L.findIndex(o=>o.id===id);let b=0;
- const body=x.x.map((t,ti)=>typeof t==='string'?esc(t):`<span class="bl">${esc(t[0])}<input data-i="${ti}" data-a="${esc(t[1].toLowerCase())}" maxlength="${t[1].length}" size="${t[1].length}" style="width:calc(${t[1].length}*1.3ch)" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="第${++b}空，缺 ${t[1].length} 个字母" placeholder="${'_'.repeat(t[1].length)}"></span>`).join('');
+ const body=x.x.map((t,ti)=>typeof t==='string'?`<span class="tx" data-t="${ti}">${esc(t)}</span>`:`<span class="bl">${esc(t[0])}<input data-i="${ti}" data-a="${esc(t[1].toLowerCase())}" maxlength="${t[1].length}" size="${t[1].length}" style="width:calc(${t[1].length}*1.3ch)" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="第${++b}空，缺 ${t[1].length} 个字母" placeholder="${'_'.repeat(t[1].length)}"></span>`).join('');
  $('#app').innerHTML=`
  <button class="back" id="back">← 返回列表</button>
  <div class="view">
@@ -289,11 +306,31 @@ function view(id){
  const ins=[...document.querySelectorAll('.bl input')];
  const fixShow=el=>{if(el.nextElementSibling&&el.nextElementSibling.classList.contains('ans'))return;const t=x.x[+el.dataset.i];el.insertAdjacentHTML('afterend',`<span class="ans">${esc(t[0]+t[1])}</span>`)};
  ins.forEach((el,k)=>{el.oninput=()=>{el.classList.remove('ok','bad');if(el.value.length>=el.maxLength&&ins[k+1])ins[k+1].focus()};
-  el.onkeydown=e=>{if(e.key==='Enter')check();if(e.key==='Backspace'&&!el.value&&ins[k-1]){ins[k-1].focus();e.preventDefault()}}});
+  el.onkeydown=e=>{if(e.key==='Enter'){check();showExpl()}if(e.key==='Backspace'&&!el.value&&ins[k-1]){ins[k-1].focus();e.preventDefault()}}});
  function check(){let c=0;ins.forEach(el=>{const v=el.value.trim().toLowerCase(),ok=v===el.dataset.a;el.classList.toggle('ok',ok);el.classList.toggle('bad',!ok);c+=ok;if(el.nextElementSibling&&el.nextElementSibling.classList.contains('ans'))el.nextElementSibling.remove();if(!ok){addMis(x,+el.dataset.i,v);fixShow(el)}});
   $('#score').textContent=`${c}/10`+(c<10?` · ${10-c} 个错词已收进错词本`:'');S.r[id]=c;store.set(S);stats();$('#nM').textContent=Object.keys(S.mis).length}
- $('#chk').onclick=check;
- $('#show').onclick=()=>ins.forEach(el=>{if(el.value.trim().toLowerCase()!==el.dataset.a)fixShow(el)});
+ const blIdx=x.x.map((t,ti)=>typeof t==='string'?-1:ti).filter(v=>v>=0);let HL=[];
+ function showExpl(){
+  if(!EX){fetch('expl.json').then(r=>r.json()).then(d=>{EX=d;showExpl()}).catch(()=>{});return}
+  const E=EX[id];if(!E||$('#expl'))return;
+  $('.paper').insertAdjacentHTML('beforeend',`<div class="expl" id="expl"><h3>提示词解析</h3><p class="note2">解析由 Claude 编写，不是原卷内容。点任意一条，原文里的提示词会高亮。</p><ol>${E.map(([c,e],i)=>{const t=x.x[blIdx[i]];return `<li data-i="${i}" tabindex="0"><div class="eh"><b>${esc(t[0])}<u>${esc(t[1])}</u></b>${c.length?`<span class="cl">提示词${c.map(w=>`<em>${esc(w)}</em>`).join('')}</span>`:''}</div><p>${esc(e)}</p></li>`}).join('')}</ol></div>`);
+  document.querySelectorAll('#expl li').forEach(li=>{li.onclick=()=>hl(+li.dataset.i,li);li.onkeydown=e=>{if(e.key==='Enter')hl(+li.dataset.i,li)}})}
+ function hl(i,li){
+  HL.forEach(([el,h])=>{el.innerHTML=h});HL=[];
+  document.querySelectorAll('.bl.on,.bl.cue,#expl li.on').forEach(o=>o.classList.remove('on','cue'));
+  li.classList.add('on');
+  const ti=blIdx[i],me=document.querySelector(`.bl input[data-i="${ti}"]`).parentNode;me.classList.add('on');
+  const order=[...x.x.keys()].sort((a,b)=>Math.abs(a-ti)-Math.abs(b-ti)),marks=new Map();
+  EX[id][i][0].forEach(c=>{
+   const re=new RegExp('(^|[^A-Za-z])('+c.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')(?![A-Za-z])','i');
+   for(const k of order){const t=x.x[k];
+    if(typeof t==='string'){const m=re.exec(t);if(m){const s=m.index+m[1].length;if(!marks.has(k))marks.set(k,[]);marks.get(k).push([s,s+m[2].length]);break}}
+    else if(k!==ti&&(t[0]+t[1]).toLowerCase()===c.toLowerCase()){document.querySelector(`.bl input[data-i="${k}"]`).parentNode.classList.add('cue');break}}});
+  marks.forEach((rs,k)=>{const t=x.x[k],el=document.querySelector(`.tx[data-t="${k}"]`);HL.push([el,el.innerHTML]);
+   rs.sort((a,b)=>a[0]-b[0]);let h='',p=0;rs.forEach(([s,e])=>{if(s<p)return;h+=esc(t.slice(p,s))+'<mark class="cue">'+esc(t.slice(s,e))+'</mark>';p=e});el.innerHTML=h+esc(t.slice(p))});
+  me.scrollIntoView({block:'nearest',behavior:'smooth'})}
+ $('#chk').onclick=()=>{check();showExpl()};
+ $('#show').onclick=()=>{ins.forEach(el=>{if(el.value.trim().toLowerCase()!==el.dataset.a)fixShow(el)});showExpl()};
  $('#reset').onclick=()=>view(id);
  $('#star').onclick=()=>{S.star[id]=!S.star[id];if(!S.star[id])delete S.star[id];store.set(S);$('#star').textContent=S.star[id]?'★ 已收藏':'☆ 收藏'};
  $('#back').onclick=()=>{location.hash=''};
