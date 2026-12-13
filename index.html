@@ -573,8 +573,7 @@ function planStat(sec){
  const done=L.filter(x=>C.sc(x.id)).length,left=L.length-done,daysLeft=Math.max(0,dayN(P.end)-T+1);
  const cs=dayN(P.start)+Math.max(0,Math.floor((T-dayN(P.start))/P.cycle))*P.cycle;
  const inCyc=L.filter(x=>dl[x.id]&&dayN(dl[x.id])>=cs).length;
- const cycLeft=Math.max(1,Math.ceil(daysLeft/P.cycle));
- return {L,done,left,daysLeft,inCyc,day:T-cs+1,need:Math.ceil(left/cycLeft),acc:accOf(sec,L)}}
+ return {L,done,left,daysLeft,inCyc,day:T-cs+1,need:Math.min(left,Math.ceil(left/Math.max(1,daysLeft))*P.cycle),acc:accOf(sec,L)}}
 const bar=(v,max,cls)=>`<div class="pbar ${cls||''}"><i style="width:${max?Math.min(100,Math.round(v/max*100)):0}%"></i></div>`;
 const pct=v=>v==null?'—':Math.round(v*100)+'%';
 function planCard(sec){
@@ -607,7 +606,7 @@ function planEdit(sec){
  function render(){
   const L=pickItems(sec,P),hot=all.filter(x=>isHot(C,x)).length,T=dayN(today());
   const days=P.end?Math.max(1,dayN(P.end)-T+1):0,cycles=days?Math.max(1,Math.ceil(days/P.cycle)):0;
-  const sug=cycles?Math.ceil(L.length/cycles):0;
+  const daily=days?Math.ceil(L.length/days):0,sug=Math.min(L.length,daily*P.cycle);
   const recent=months.filter(m=>m!=='集'&&m!=='其他').slice(-3);
   $('#app').innerHTML=`<button class="back" id="pback">← 返回${C.nm}</button>
   <section class="paper pe"><h2>${C.nm} · 目标与计划</h2>
@@ -622,7 +621,7 @@ function planEdit(sec){
    <div class="sum">计划内共 <b>${L.length}</b> ${C.u}，按「高频优先、再从近到远」排序。</div>
    <div class="fs"><label>节奏 <span class="hintx">选 2 天或 3 天一个周期更灵活，今天没做完，周期内补上就行</span></label>
     <div class="seg2">${[1,2,3].map(n=>`<button class="tgl" data-cyc="${n}" aria-pressed="${P.cycle===n}">${n===1?'每天':'每 '+n+' 天'}</button>`).join('')}</div>
-    <div class="row2"><input type="number" id="pper" min="1" value="${P.per||sug||''}" placeholder="${sug||''}"><span>${C.u} / ${P.cycle===1?'天':P.cycle+' 天'}</span>${sug?`<span class="hintx">按剩余天数，建议每${P.cycle===1?'天':' '+P.cycle+' 天'} ${sug} ${C.u}（约每天 ${Math.ceil(L.length/days)} ${C.u}）</span>`:'<span class="hintx">先选日期，我会算出建议量</span>'}</div></div>
+    <div class="row2"><input type="number" id="pper" min="1" value="${P.per||sug||''}" placeholder="${sug||''}"><span>${C.u} / ${P.cycle===1?'天':P.cycle+' 天'}</span>${sug?`<span class="hintx">按剩余天数，建议每${P.cycle===1?'天':' '+P.cycle+' 天'} ${sug} ${C.u}（约每天 ${daily} ${C.u}）</span>`:'<span class="hintx">先选日期，我会算出建议量</span>'}</div></div>
    <div class="fs"><label>正确率目标</label><div class="row2"><input type="number" id="pacc" min="50" max="100" value="${P.acc}"><span>%</span><span class="hintx">计划内所有做过的题，整体和高频题都会对照这个目标显示</span></div></div>
    <div class="acts"><button class="pri" id="psave">保存计划</button>${old?'<button id="pdel">删除计划</button>':''}<span class="score" id="pmsg"></span></div>
   </section>`;
