@@ -61,12 +61,13 @@ main{padding:20px 0 60px}
 .ins{color:var(--mute);margin:0 0 16px;font-size:14px}
 .txt{font:18px/2.1 "Source Serif 4",Georgia,serif;color:var(--ink)}
 .bl{white-space:nowrap}
-.bl input{--c:var(--teal);border:0;padding:0 0 1px;margin:0 2px 0 1px;font:500 17px/1.2 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.45ch;text-transform:lowercase;vertical-align:baseline;color:var(--c);background:repeating-linear-gradient(90deg,var(--c) 0 1ch,transparent 1ch 1.45ch) left bottom/100% 2px no-repeat;border-radius:0}
+.bl input{--c:var(--teal);border:0;padding:0 0 1px;margin:0 2px 0 1px;font:500 17px/1.2 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.3ch;text-transform:lowercase;vertical-align:baseline;color:var(--c);background:repeating-linear-gradient(90deg,var(--c) 0 1ch,transparent 1ch 1.3ch) left bottom/100% 2px no-repeat;border-radius:0}
 .bl input:focus-visible{outline:2px solid var(--acc);outline-offset:0}
 .bl input::placeholder{color:transparent}
 .bl input.ok{--c:var(--ok)}
 .bl input.bad{--c:var(--bad)}
-.bl .ans{font:600 13px/1 "Noto Sans SC";color:var(--ok);margin-left:2px;vertical-align:super}
+.bl .ans{font:600 15px/1 "Source Serif 4",Georgia,serif;color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent);border-radius:4px;padding:1px 5px;margin:0 3px 0 1px;white-space:nowrap}
+.bl .ans::before{content:"→ ";opacity:.6}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
 .acts button{min-height:40px;border-radius:999px;padding:0 18px;border:1px solid var(--line);background:var(--card);font-size:14px}
 .acts .pri{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:600}
@@ -266,7 +267,7 @@ function card(x){
 function view(id){
  const L=list(),x=DATA.find(o=>o.id===id);if(!x){location.hash='';return}
  const i=L.findIndex(o=>o.id===id);let b=0;
- const body=x.x.map((t,ti)=>typeof t==='string'?esc(t):`<span class="bl">${esc(t[0])}<input data-i="${ti}" data-a="${esc(t[1].toLowerCase())}" maxlength="${t[1].length}" size="${t[1].length}" style="width:calc(${t[1].length}*1.45ch)" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="第${++b}空，缺 ${t[1].length} 个字母" placeholder="${'_'.repeat(t[1].length)}"></span>`).join('');
+ const body=x.x.map((t,ti)=>typeof t==='string'?esc(t):`<span class="bl">${esc(t[0])}<input data-i="${ti}" data-a="${esc(t[1].toLowerCase())}" maxlength="${t[1].length}" size="${t[1].length}" style="width:calc(${t[1].length}*1.3ch)" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="第${++b}空，缺 ${t[1].length} 个字母" placeholder="${'_'.repeat(t[1].length)}"></span>`).join('');
  $('#app').innerHTML=`
  <button class="back" id="back">← 返回列表</button>
  <div class="view">
@@ -286,12 +287,13 @@ function view(id){
   </aside>
  </div>`;
  const ins=[...document.querySelectorAll('.bl input')];
+ const fixShow=el=>{if(el.nextElementSibling&&el.nextElementSibling.classList.contains('ans'))return;const t=x.x[+el.dataset.i];el.insertAdjacentHTML('afterend',`<span class="ans">${esc(t[0]+t[1])}</span>`)};
  ins.forEach((el,k)=>{el.oninput=()=>{el.classList.remove('ok','bad');if(el.value.length>=el.maxLength&&ins[k+1])ins[k+1].focus()};
   el.onkeydown=e=>{if(e.key==='Enter')check();if(e.key==='Backspace'&&!el.value&&ins[k-1]){ins[k-1].focus();e.preventDefault()}}});
- function check(){let c=0;ins.forEach(el=>{const v=el.value.trim().toLowerCase(),ok=v===el.dataset.a;el.classList.toggle('ok',ok);el.classList.toggle('bad',!ok);c+=ok;if(!ok)addMis(x,+el.dataset.i,v)});
+ function check(){let c=0;ins.forEach(el=>{const v=el.value.trim().toLowerCase(),ok=v===el.dataset.a;el.classList.toggle('ok',ok);el.classList.toggle('bad',!ok);c+=ok;if(el.nextElementSibling&&el.nextElementSibling.classList.contains('ans'))el.nextElementSibling.remove();if(!ok){addMis(x,+el.dataset.i,v);fixShow(el)}});
   $('#score').textContent=`${c}/10`+(c<10?` · ${10-c} 个错词已收进错词本`:'');S.r[id]=c;store.set(S);stats();$('#nM').textContent=Object.keys(S.mis).length}
  $('#chk').onclick=check;
- $('#show').onclick=()=>{ins.forEach(el=>{if(el.value.trim().toLowerCase()!==el.dataset.a&&!el.nextElementSibling){el.insertAdjacentHTML('afterend',`<span class="ans">${esc(el.dataset.a)}</span>`)}})};
+ $('#show').onclick=()=>ins.forEach(el=>{if(el.value.trim().toLowerCase()!==el.dataset.a)fixShow(el)});
  $('#reset').onclick=()=>view(id);
  $('#star').onclick=()=>{S.star[id]=!S.star[id];if(!S.star[id])delete S.star[id];store.set(S);$('#star').textContent=S.star[id]?'★ 已收藏':'☆ 收藏'};
  $('#back').onclick=()=>{location.hash=''};
