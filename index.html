@@ -72,6 +72,12 @@ main{padding:20px 0 60px}
 .acts button{min-height:40px;border-radius:999px;padding:0 18px;border:1px solid var(--line);background:var(--card);font-size:14px}
 .acts .pri{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:600}
 .score{font-size:15px;font-weight:600;margin-left:auto;align-self:center}
+.score.win,.res.ok.win{color:#fff;background:var(--ok);padding:6px 14px;border-radius:999px;box-shadow:0 2px 10px color-mix(in srgb,var(--ok) 35%,transparent);animation:pop .35s ease}
+.score.part{color:var(--bad)}
+.paper.win{border-color:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 22%,transparent)}
+.winbar{display:flex;align-items:center;gap:10px;margin:0 0 16px;padding:12px 16px;border-radius:12px;background:color-mix(in srgb,var(--ok) 16%,var(--card));border:1px solid color-mix(in srgb,var(--ok) 45%,transparent);color:var(--ok);font-weight:600;animation:pop .35s ease}.winbar b{font-size:20px}
+.x-item.win,.qi.win{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 7%,var(--card))}
+@keyframes pop{0%{transform:scale(.92);opacity:0}100%{transform:none;opacity:1}}
 aside .box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
 aside h4{margin:0 0 8px;font-size:15px}
 aside ul{margin:0;padding-left:18px;font-size:14px}
@@ -81,6 +87,12 @@ aside li small{display:block;color:var(--mute);font-size:12px;word-break:break-a
 .nav2 button{flex:1;min-height:40px;border-radius:999px;font-size:14px;border:1px solid var(--line);background:var(--card)}
 .soon{background:var(--card);border:1px dashed var(--line);border-radius:16px;padding:40px 24px;text-align:center;color:var(--mute)}
 .empty{color:var(--mute);padding:30px 0}
+.tmr{display:inline-flex;align-items:center;font:600 13px/1 ui-monospace,"SF Mono",Menlo,monospace;color:var(--teal);background:var(--teal2);border-radius:999px;padding:4px 10px;margin-left:10px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tmr.idle{color:var(--mute);background:transparent;border:1px dashed var(--line);font-weight:500}
+.tmr.warn{color:light-dark(#b45309,#fbbf24);background:color-mix(in srgb,#f59e0b 14%,transparent)}
+.tmr.over{color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.tmr.fin{color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}.tmr.fin.over{color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.qh .tmr{margin-left:auto}.qh .badge+.tmr{margin-left:6px}
 .ck2{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);cursor:pointer;white-space:nowrap}.ck2 input{width:16px;height:16px;margin:0;accent-color:var(--teal)}
 .plan{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 20px;margin-bottom:14px}
 .plan.empty{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -322,7 +334,7 @@ function view(id){
  <div class="view">
   <section class="paper">
    <h2>${esc(x.t)}</h2>
-   <p class="ins">Fill in the missing letters in the paragraph. 每条短横线代表一个缺少的字母。</p>
+   <p class="ins">Fill in the missing letters in the paragraph. 每条短横线代表一个缺少的字母。<span class="tmr idle" id="tmr"></span></p>
    <div class="txt">${body}</div>
    <div class="acts">
     <button class="pri" id="chk">检查答案</button><button id="show">显示答案</button><button id="reset">重做</button>
@@ -339,8 +351,8 @@ function view(id){
  const fixShow=el=>{if(el.nextElementSibling&&el.nextElementSibling.classList.contains('ans'))return;const t=x.x[+el.dataset.i];el.insertAdjacentHTML('afterend',`<span class="ans">${esc(t[0]+t[1])}</span>`)};
  ins.forEach((el,k)=>{el.oninput=()=>{el.classList.remove('ok','bad');if(el.value.length>=el.maxLength&&ins[k+1])ins[k+1].focus()};
   el.onkeydown=e=>{if(e.key==='Enter'){check();showExpl()}if(e.key==='Backspace'&&!el.value&&ins[k-1]){ins[k-1].focus();e.preventDefault()}}});
- function check(){let c=0;ins.forEach(el=>{const v=el.value.trim().toLowerCase(),ok=v===el.dataset.a;el.classList.toggle('ok',ok);el.classList.toggle('bad',!ok);c+=ok;if(el.nextElementSibling&&el.nextElementSibling.classList.contains('ans'))el.nextElementSibling.remove();if(!ok){addMis(x,+el.dataset.i,v);fixShow(el)}});
-  const counts=!(id in S.r)||($('#cnt')&&$('#cnt').checked);$('#score').textContent=`${c}/10`+(counts?'':` · 练习，不计入（记录仍为 ${S.r[id]}/10）`)+(c<10?` · ${10-c} 个错词已收进错词本`:'');if(counts){S.r[id]=c;logDone('cloze',id)}store.set(S);stats();$('#nM').textContent=Object.keys(S.mis).length}
+ function check(){tStop('c');let c=0;ins.forEach(el=>{const v=el.value.trim().toLowerCase(),ok=v===el.dataset.a;el.classList.toggle('ok',ok);el.classList.toggle('bad',!ok);c+=ok;if(el.nextElementSibling&&el.nextElementSibling.classList.contains('ans'))el.nextElementSibling.remove();if(!ok){addMis(x,+el.dataset.i,v);fixShow(el)}});
+  const counts=!(id in S.r)||($('#cnt')&&$('#cnt').checked);$('#score').textContent=`${c}/10`+(counts?'':` · 练习，不计入（记录仍为 ${S.r[id]}/10）`)+(c<10?` · ${10-c} 个错词已收进错词本`:'');const sc=$('#score'),pap=$('.paper');sc.classList.toggle('win',c===10);sc.classList.toggle('part',c<10);pap.classList.toggle('win',c===10);pap.querySelector('.winbar')?.remove();if(c===10){sc.textContent='🎉 全对 10/10'+(counts?'':' · 练习，不计入');pap.querySelector('.ins').insertAdjacentHTML('afterend','<div class="winbar"><b>✓</b> 10 个空全部正确，干得漂亮！</div>')}if(counts){S.r[id]=c;logDone('cloze',id)}store.set(S);stats();$('#nM').textContent=Object.keys(S.mis).length}
  const blIdx=x.x.map((t,ti)=>typeof t==='string'?-1:ti).filter(v=>v>=0);let HL=[];
  function showExpl(){
   if(!EX){fetch('expl.json').then(r=>r.json()).then(d=>{EX=d;showExpl()}).catch(()=>{});return}
@@ -368,6 +380,7 @@ function view(id){
  $('#back').onclick=()=>{location.hash=''};
  if(i>0)$('#prev').onclick=()=>{location.hash='q-'+L[i-1].id};
  if(i>=0&&i<L.length-1)$('#next').onclick=()=>{location.hash='q-'+L[i+1].id};
+ tStop('c');tStart('c',$('#tmr'),LIM.cloze);
  ins[0]&&ins[0].focus({preventScroll:true});window.scrollTo(0,0)}
 const XD={};
 const XF={build:{q:'',c:'all',m:'all',d:'all',st:'all',sort:'hot',n:20},resp:{q:'',c:'all',m:'all',d:'all',st:'all',sort:'hot',n:20,en:false,zh:false}};
@@ -413,7 +426,7 @@ function shuffle(a){const o=a.slice();for(let i=o.length-1;i>0;i--){const j=Math
 function wItem(x,i){
  let tiles=x.k?x.k.slice():x.a.replace(/[.?!]+$/,'').split(/\s+/);
  if(!x.k&&tiles[0]!=='I'&&!/^I'/.test(tiles[0]))tiles[0]=tiles[0][0].toLowerCase()+tiles[0].slice(1);
- return `<article class="qi${x.id in S.w?(S.w[x.id]?' done':' wrong'):''}" data-id="${x.id}"><div class="qh"><span class="no">${i+1}</span><span class="tag">${esc(x.c)}</span>${meta(x,S.w)}</div>
+ return `<article class="qi${x.id in S.w?(S.w[x.id]?' done':' wrong'):''}" data-id="${x.id}"><div class="qh"><span class="no">${i+1}</span><span class="tag">${esc(x.c)}</span>${meta(x,S.w)}<span class="tmr idle">建议 ${fmtT(LIM.build)}</span></div>
  <p class="stem">${esc(x.q)}</p>
  ${x.o?`<p class="alt">同一题的其他题干：${x.o.map(esc).join('；')}</p>`:''}
  ${x.p?`<p class="pat">${esc(x.p)}</p>`:''}
@@ -423,7 +436,7 @@ function wItem(x,i){
  <div class="ansx"></div></article>`}
 function lItem(x,i){
  const F=XF.resp;
- return `<article class="qi${x.id in S.l?(S.l[x.id]?' done':' wrong'):''}" data-id="${x.id}"><div class="qh"><span class="no">${i+1}</span><span class="tag">${esc(x.c)}</span>${x.m?'<span class="tag" title="原答案页识别不清，答案为推断">※ 答案推断</span>':''}${meta(x,S.l)}</div>
+ return `<article class="qi${x.id in S.l?(S.l[x.id]?' done':' wrong'):''}" data-id="${x.id}"><div class="qh"><span class="no">${i+1}</span><span class="tag">${esc(x.c)}</span>${x.m?'<span class="tag" title="原答案页识别不清，答案为推断">※ 答案推断</span>':''}${meta(x,S.l)}<span class="tmr idle">建议 ${fmtT(LIM.resp)}</span></div>
  <div class="lis" data-en="${F.en?1:0}" data-zh="${F.zh?1:0}">
   <button class="play" data-act="say" ${canSpeak?'':'disabled title="这个浏览器不支持朗读"'} aria-label="播放录音"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg></button>
   <div class="lb"><p class="ph">点播放听录音，再选出最合适的回应</p><p class="stem">${esc(x.q)}</p><p class="zh">${esc(x.z||'')}</p></div>
@@ -466,26 +479,27 @@ function xclick(t,e){
  const art=e.target.closest('.qi');if(!art)return;
  const id=art.dataset.id,x=XD[t].find(o=>o.id===id),res=art.querySelector('.res'),ansx=art.querySelector('.ansx');
  const tile=e.target.closest('.tile'),opt=e.target.closest('.opt'),act=(e.target.closest('[data-act]')||{}).dataset?.act;
+ if(!art.dataset.timed&&(t==='build'?tile:(act==='say'||act==='en'||act==='zh')))tStart(id,art.querySelector('.tmr'),LIM[t]);
  const save=ok=>{const cb=art.querySelector('[data-cnt]');if(cb&&!cb.checked){res.textContent+=`（练习，不计入；记录仍为${RS(t)[id]?'对':'错'}）`;return}RS(t)[id]=ok?1:0;logDone(t,id);store.set(S);xstats();art.classList.remove('done','wrong');art.classList.add(ok?'done':'wrong')};
- if(tile){const slot=art.querySelector('.slot'),pool=art.querySelector('.pool');(tile.parentNode===pool?slot:pool).appendChild(tile);slot.classList.remove('ok','bad');res.textContent='';res.className='res';return}
- if(opt&&!art.dataset.done){
+ if(tile){const slot=art.querySelector('.slot'),pool=art.querySelector('.pool');(tile.parentNode===pool?slot:pool).appendChild(tile);slot.classList.remove('ok','bad');res.textContent='';res.className='res';art.classList.remove('win');return}
+ if(opt&&!art.dataset.done){tStop(id);art.dataset.timed=1;
   art.dataset.done=1;const ok=opt.dataset.k===x.a;
   art.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.dataset.k===x.a)b.classList.add('ok')});
   if(!ok)opt.classList.add('bad');
-  res.textContent=ok?'答对了':'答错了，正确答案 '+x.a;res.className='res '+(ok?'ok':'bad');
+  res.textContent=ok?'🎉 答对了':'答错了，正确答案 '+x.a;res.className='res '+(ok?'ok win':'bad');art.classList.toggle('win',ok);
   const l=art.querySelector('.lis');l.dataset.en=1;l.querySelector('[data-act=en]').setAttribute('aria-pressed',true);
   ansx.innerHTML=x.n?`<p class="note"><b>难点：</b>${esc(x.n)}</p>`:'';save(ok);return}
- if(act==='chk'){
+ if(act==='chk'){tStop(id);art.dataset.timed=1;
   const slot=art.querySelector('.slot'),left=art.querySelectorAll('.pool .tile').length;
   const built=[...slot.querySelectorAll('.tile')].map(b=>b.textContent).join(' ');
   if(!built){res.textContent='先点词块排一排';res.className='res';return}
   const A=nrm(x.a),B=nrm(built);
   const ok=x.k?(left===0&&subseq(B,A)):(left===0&&B.join(' ')===A.join(' '));
   slot.classList.toggle('ok',ok);slot.classList.toggle('bad',!ok);
-  res.textContent=ok?'正确':(left?'还有词块没用上':'顺序不对');res.className='res '+(ok?'ok':'bad');
+  res.textContent=ok?'🎉 全对':(left?'还有词块没用上':'顺序不对');res.className='res '+(ok?'ok win':'bad');art.classList.toggle('win',ok);
   ansx.innerHTML=`<p class="ansl">参考答案：<b>${esc(x.a)}</b></p>`;save(ok);return}
  if(act==='show'){ansx.innerHTML=`<p class="ansl">参考答案：<b>${esc(x.a)}</b></p>`;return}
- if(act==='redo'){const i=+art.querySelector('.no').textContent-1;art.outerHTML=(t==='build'?wItem:lItem)(x,i);return}
+ if(act==='redo'){tStop(id);const i=+art.querySelector('.no').textContent-1;art.outerHTML=(t==='build'?wItem:lItem)(x,i);return}
  if(act==='star'){S.star[id]=!S.star[id];if(!S.star[id])delete S.star[id];store.set(S);e.target.closest('[data-act]').textContent=S.star[id]?'★ 已收藏':'☆ 收藏';return}
  if(act==='en'||act==='zh'){const l=art.querySelector('.lis'),on=l.dataset[act]!=='1';l.dataset[act]=on?1:0;e.target.closest('[data-act]').setAttribute('aria-pressed',on);return}
  if(act==='say'&&canSpeak){const b=e.target.closest('.play');speechSynthesis.cancel();document.querySelectorAll('.play.on').forEach(o=>o.classList.remove('on'));const u=new SpeechSynthesisUtterance(x.q);u.lang='en-US';u.rate=.95;u.onend=u.onerror=()=>b.classList.remove('on');b.classList.add('on');speechSynthesis.speak(u)}
@@ -640,6 +654,9 @@ function planEdit(sec){
   if($('#pdel'))$('#pdel').onclick=()=>{delete S.plan[sec];store.set(S);back()};
  }
  render();window.scrollTo(0,0)}
+const TM={},LIM={cloze:180,build:40,resp:20};const fmtT=s=>{s=Math.abs(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function tStart(key,el,lim){if(TM[key]||!el)return;const t0=Date.now();const tick=()=>{if(!el.isConnected){clearInterval(TM[key]&&TM[key].iv);delete TM[key];return}const r=lim-Math.floor((Date.now()-t0)/1000);el.className='tmr'+(r<0?' over':r<=Math.min(30,lim/4)?' warn':'');el.textContent=r>=0?'⏱ '+fmtT(r):'已超时 '+fmtT(r)};TM[key]={t0,lim,el,iv:setInterval(tick,500)};tick()}
+function tStop(key){const T=TM[key];if(!T)return;clearInterval(T.iv);delete TM[key];const u=Math.floor((Date.now()-T.t0)/1000);if(T.el.isConnected){T.el.className='tmr fin'+(u>T.lim?' over':'');T.el.textContent=(u>T.lim?'超时 '+fmtT(u-T.lim)+' · ':'')+'用时 '+fmtT(u)}}
 function soon(name){$('#app').innerHTML=`<div class="soon"><h2>${name}</h2><p>这一栏的 2026 真题正在从你的文件夹里整理，整理好后会出现在这里。</p></div>`}
 function route(){
  setHead();
