@@ -79,6 +79,23 @@ aside li small{display:block;color:var(--mute);font-size:12px;word-break:break-a
 .nav2 button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card)}
 .soon{background:var(--card);border:1px dashed var(--line);border-radius:16px;padding:40px 24px;text-align:center;color:var(--mute)}
 .empty{color:var(--mute);padding:30px 0}
+.lis{display:flex;gap:14px;align-items:center;margin:2px 0 8px}
+.play{flex:none;width:52px;height:52px;border-radius:50%;border:0;background:var(--teal);color:#fff;display:grid;place-items:center}
+.play.on{background:var(--acc)}
+.play:disabled{opacity:.4;cursor:not-allowed}
+.lb{flex:1}
+.lb p{margin:0}
+.lb .ph{color:var(--mute);font-size:14px}
+.lis .stem,.lis .zh{display:none}
+.lis[data-en="1"] .stem,.lis[data-zh="1"] .zh{display:block}
+.lis[data-en="1"] .ph,.lis[data-zh="1"] .ph{display:none}
+.lis .zh{font-size:15px;color:var(--mute);margin-top:2px}
+.tgs{display:flex;gap:6px;flex:none}
+.tgl{min-height:34px;border-radius:999px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:13px;white-space:nowrap}
+.tgl[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+.seg{display:flex;align-items:center;gap:6px;flex:none;font-size:14px;color:var(--mute)}
+.seg .tgl{min-height:44px;font-size:14px}
+@media(max-width:600px){.lis{flex-wrap:wrap}.tgs{width:100%;justify-content:flex-end}}
 .badge{align-self:flex-start;font-size:12px;font-weight:700;border-radius:6px;padding:2px 8px;color:#fff}
 .badge.ok{background:var(--ok)}.badge.bad{background:var(--bad)}
 .qh .badge{margin-left:auto}
@@ -249,7 +266,7 @@ function view(id){
  if(i>=0&&i<L.length-1)$('#next').onclick=()=>{location.hash='q-'+L[i+1].id};
  ins[0]&&ins[0].focus({preventScroll:true});window.scrollTo(0,0)}
 const XD={};
-const XF={build:{q:'',c:'all',m:'all',d:'all',st:'all',sort:'hot',n:20},resp:{q:'',c:'all',m:'all',d:'all',st:'all',sort:'hot',n:20,hide:false}};
+const XF={build:{q:'',c:'all',m:'all',d:'all',st:'all',sort:'hot',n:20},resp:{q:'',c:'all',m:'all',d:'all',st:'all',sort:'hot',n:20,en:false,zh:false}};
 S.w=S.w||{};S.l=S.l||{};
 const RS=t=>t==='build'?S.w:S.l;
 const dkey=l=>{let m=l.match(/新版真题(\d+)/);if(m)return 2000+ +m[1];m=l.match(/^(\d+)\.(\d+)/);return m?(+m[1])*100+(+m[2]):9999};
@@ -302,9 +319,13 @@ function wItem(x,i){
 function lItem(x,i){
  const F=XF.resp;
  return `<article class="qi${x.id in S.l?(S.l[x.id]?' done':' wrong'):''}" data-id="${x.id}"><div class="qh"><span class="no">${i+1}</span><span class="tag">${esc(x.c)}</span>${x.m?'<span class="tag" title="原答案页识别不清，答案为推断">※ 答案推断</span>':''}${meta(x,S.l)}</div>
- <p class="stem${F.hide?' hide':''}">${esc(x.q)}</p>
+ <div class="lis" data-en="${F.en?1:0}" data-zh="${F.zh?1:0}">
+  <button class="play" data-act="say" ${canSpeak?'':'disabled title="这个浏览器不支持朗读"'} aria-label="播放录音"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg></button>
+  <div class="lb"><p class="ph">点播放听录音，再选出最合适的回应</p><p class="stem">${esc(x.q)}</p><p class="zh">${esc(x.z||'')}</p></div>
+  <div class="tgs"><button class="tgl" data-act="en" aria-pressed="${!!F.en}">原文</button><button class="tgl" data-act="zh" aria-pressed="${!!F.zh}">中文</button></div>
+ </div>
  <div class="opts">${x.x.map((o,k)=>`<button class="opt" data-k="${'ABCD'[k]}"><b>${'ABCD'[k]}.</b><span>${esc(o)}</span></button>`).join('')}</div>
- <div class="row">${canSpeak?'<button data-act="say">🔊 朗读题干</button>':''}${F.hide?'<button data-act="peek">显示题干</button>':''}<button data-act="redo">重做</button>${starBtn(x.id)}<span class="res"></span></div>
+ <div class="row"><button data-act="redo">重做</button>${starBtn(x.id)}<span class="res"></span></div>
  <div class="ansx"></div></article>`}
 function xhome(t){
  const F=XF[t],D=XD[t],L=xlist(t),cats=[...new Set(D.map(x=>x.c))];
@@ -317,7 +338,7 @@ function xhome(t){
   <select id="xst" aria-label="练习状态"><option value="all">全部状态</option><option value="todo">未练习</option><option value="done">已练习</option><option value="wrong">做错的</option><option value="star">收藏</option></select>
   <select id="xmon" aria-label="月份"><option value="all">全部月份</option>${ms.map(m=>`<option value="${m}">${m==='集'?'新托福真题集':m==='其他'?'其他':m+'月'}</option>`).join('')}</select>
   <select id="xdat" aria-label="考试日期"><option value="all">全部日期</option>${ds.map(l=>`<option value="${esc(l)}">${esc(l)}</option>`).join('')}</select>
-  ${t==='resp'?`<label class="chip" style="display:flex;align-items:center;gap:6px;min-height:44px"><input type="checkbox" id="xhide" ${F.hide?'checked':''}>隐藏题干，只听</label>`:''}
+  ${t==='resp'?`<div class="seg" role="group" aria-label="全部题目"><span>全部：</span><button class="tgl" id="gEn" aria-pressed="${!!F.en}">显示原文</button><button class="tgl" id="gZh" aria-pressed="${!!F.zh}">显示中文</button></div>`:''}
  </div>
  <div class="chips" role="group" aria-label="按题型筛选"><button class="chip" data-xc="all" aria-pressed="${F.c==='all'}">全部题型</button>${cats.map(c=>`<button class="chip" data-xc="${esc(c)}" aria-pressed="${F.c===c}">${esc(c)} · ${D.filter(x=>x.c===c).length}</button>`).join('')}</div>
  <p class="info">共 ${L.length} 道${F.d!=='all'?`，${esc(F.d)} 这场考到的`:''}。${t==='build'?'按顺序点词块组成回答，点已放上去的词块可以退回，然后点「检查」。':'点一个选项马上判对错，并显示难点解析。'}</p>
@@ -328,7 +349,8 @@ function xhome(t){
  $('#xq').oninput=e=>{F.q=e.target.value.trim().toLowerCase();const p=e.target.selectionStart;re();const n=$('#xq');n.focus();n.setSelectionRange(p,p)};
  $('#xsort').onchange=e=>{F.sort=e.target.value;re()};
  $('#xst').onchange=e=>{F.st=e.target.value;re()};
- if($('#xhide'))$('#xhide').onchange=e=>{F.hide=e.target.checked;document.querySelectorAll('.stem').forEach(s=>s.classList.toggle('hide',F.hide));xhome(t)};
+ const gset=(k,b)=>{F[k]=!F[k];b.setAttribute('aria-pressed',F[k]);document.querySelectorAll('.lis').forEach(l=>{l.dataset[k]=F[k]?1:0;l.querySelector(`[data-act=${k}]`).setAttribute('aria-pressed',F[k])})};
+ if($('#gEn')){$('#gEn').onclick=e=>gset('en',e.currentTarget);$('#gZh').onclick=e=>gset('zh',e.currentTarget)}
  document.querySelectorAll('[data-xc]').forEach(b=>b.onclick=()=>{F.c=b.dataset.xc;re()});
  $('#xmon').value=F.m;$('#xmon').onchange=e=>{F.m=e.target.value;F.d='all';re()};
  $('#xdat').value=F.d;$('#xdat').onchange=e=>{F.d=e.target.value;re()};
@@ -345,7 +367,7 @@ function xclick(t,e){
   art.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.dataset.k===x.a)b.classList.add('ok')});
   if(!ok)opt.classList.add('bad');
   res.textContent=ok?'答对了':'答错了，正确答案 '+x.a;res.className='res '+(ok?'ok':'bad');
-  art.querySelector('.stem').classList.remove('hide');
+  const l=art.querySelector('.lis');l.dataset.en=1;l.querySelector('[data-act=en]').setAttribute('aria-pressed',true);
   ansx.innerHTML=x.n?`<p class="note"><b>难点：</b>${esc(x.n)}</p>`:'';save(ok);return}
  if(act==='chk'){
   const slot=art.querySelector('.slot'),left=art.querySelectorAll('.pool .tile').length;
@@ -359,8 +381,8 @@ function xclick(t,e){
  if(act==='show'){ansx.innerHTML=`<p class="ansl">参考答案：<b>${esc(x.a)}</b></p>`;return}
  if(act==='redo'){const i=+art.querySelector('.no').textContent-1;art.outerHTML=(t==='build'?wItem:lItem)(x,i);return}
  if(act==='star'){S.star[id]=!S.star[id];if(!S.star[id])delete S.star[id];store.set(S);e.target.closest('[data-act]').textContent=S.star[id]?'★ 已收藏':'☆ 收藏';return}
- if(act==='peek'){art.querySelector('.stem').classList.toggle('hide');return}
- if(act==='say'&&canSpeak){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(x.q);u.lang='en-US';u.rate=.95;speechSynthesis.speak(u)}
+ if(act==='en'||act==='zh'){const l=art.querySelector('.lis'),on=l.dataset[act]!=='1';l.dataset[act]=on?1:0;e.target.closest('[data-act]').setAttribute('aria-pressed',on);return}
+ if(act==='say'&&canSpeak){const b=e.target.closest('.play');speechSynthesis.cancel();document.querySelectorAll('.play.on').forEach(o=>o.classList.remove('on'));const u=new SpeechSynthesisUtterance(x.q);u.lang='en-US';u.rate=.95;u.onend=u.onerror=()=>b.classList.remove('on');b.classList.add('on');speechSynthesis.speak(u)}
 }
 S.mis=S.mis||{};
 function ctxOf(x,ti){
