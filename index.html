@@ -81,6 +81,35 @@ aside li small{display:block;color:var(--mute);font-size:12px;word-break:break-a
 .nav2 button{flex:1;min-height:40px;border-radius:999px;font-size:14px;border:1px solid var(--line);background:var(--card)}
 .soon{background:var(--card);border:1px dashed var(--line);border-radius:16px;padding:40px 24px;text-align:center;color:var(--mute)}
 .empty{color:var(--mute);padding:30px 0}
+.plan{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 20px;margin-bottom:14px}
+.plan.empty{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.plan b{font-weight:600}
+.plan.empty div,.ph>div:first-child{display:flex;flex-direction:column;gap:2px}
+.plan.empty span,.ph span{color:var(--mute);font-size:13px}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.pa{display:flex;gap:8px}
+.ghost{min-height:40px;border-radius:999px;padding:0 16px;border:1px solid var(--line);background:var(--card);font-size:14px}
+.ghost.sm{min-height:30px;font-size:13px;padding:0 12px;margin-left:8px}
+.pg{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px 24px}
+.pl{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;color:var(--mute);margin-bottom:6px}
+.pl b{color:var(--ink);font-size:15px;font-variant-numeric:tabular-nums}
+.pl b.ok,.pi small b.ok{color:var(--ok)}.pl b.bad,.pi small b.bad{color:var(--bad)}
+.pi small{display:block;color:var(--mute);font-size:12px;margin-top:6px}
+.pbar{height:6px;border-radius:99px;background:var(--teal2);overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--teal);border-radius:99px}
+.pbar.ok i{background:var(--ok)}.pbar.bad i{background:var(--bad)}
+.pe .fs{margin:18px 0 0}
+.pe .fs>label{display:block;font-weight:600;font-size:14px;margin-bottom:8px}
+.hintx{color:var(--mute);font-size:12px;font-weight:400;margin-left:8px}
+.pe input[type=date],.pe input[type=number]{min-height:40px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0 12px;font-size:15px}
+.pe input[type=number]{width:90px}
+.seg2,.mchips{display:flex;flex-wrap:wrap;gap:6px}
+.mchips{margin-top:8px}
+.ck{display:flex;align-items:center;gap:6px;font-size:13px;margin-top:8px;color:var(--mute)}
+.row2{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:14px}
+.tip{background:var(--teal2);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.8;margin-top:10px}
+.tip>b:first-child{display:inline-block;background:var(--teal);color:#fff;border-radius:6px;padding:0 8px;margin-right:8px;font-size:12px}
+.sum{margin-top:18px;font-size:14px;padding:10px 14px;border:1px dashed var(--line);border-radius:10px}
 mark.cue{background:color-mix(in srgb,var(--acc) 30%,transparent);color:inherit;border-radius:3px;padding:0 2px;box-shadow:0 2px 0 var(--acc)}
 .bl.on{background:color-mix(in srgb,var(--teal) 16%,transparent);border-radius:4px;box-shadow:0 0 0 2px var(--teal)}
 .bl.cue{background:color-mix(in srgb,var(--acc) 22%,transparent);border-radius:4px}
@@ -222,14 +251,15 @@ const monthOf=d=>d.k>=2000?'集':String(Math.floor(d.k/100));
 function months(){const m=new Set();DATA.forEach(x=>x.d.forEach(d=>m.add(monthOf(d))));return [...m].sort((a,b)=>(a==='集')-(b==='集')||a-b)}
 function allDates(){const m=new Map();DATA.forEach(x=>x.d.forEach(d=>m.set(d.l,d.k)));return [...m].sort((a,b)=>a[1]-b[1])}
 function list(){
+ if(status==='plan')return planItems('cloze').filter(x=>!(x.id in S.r)&&(!q||(x.t+' '+plain(x)).toLowerCase().includes(q)));
  let L=DATA.filter(x=>{
   if(q&&!(x.t+' '+plain(x)).toLowerCase().includes(q))return false;
   if(month!=='all'&&!x.d.some(d=>monthOf(d)===month))return false;
   if(date!=='all'&&!x.d.some(d=>d.l===date))return false;
   const r=S.r[x.id];
-  if(status==='todo'&&r)return false;
-  if(status==='done'&&!r)return false;
-  if(status==='wrong'&&!(r&&r<10))return false;
+  if(status==='todo'&&x.id in S.r)return false;
+  if(status==='done'&&!(x.id in S.r))return false;
+  if(status==='wrong'&&!(r!=null&&r<10))return false;
   if(status==='star'&&!S.star[x.id])return false;
   return true});
  const first=x=>x.d.length?x.d[0].k:9999;
@@ -254,11 +284,12 @@ const dateText=(m,d)=>d!=='all'?d:m!=='all'?monName(m):'全部';
 function ddWire(f){document.querySelectorAll('#app [data-set]').forEach(b=>b.onclick=()=>f(b.dataset.set,b.dataset.v))}
 document.addEventListener('click',e=>{const b=e.target.closest('.ddb');document.querySelectorAll('.dd.open').forEach(d=>{if(!b||d!==b.parentNode){d.classList.remove('open');d.firstChild.setAttribute('aria-expanded','false')}});if(b){const o=b.parentNode.classList.toggle('open');b.setAttribute('aria-expanded',o)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.dd.open').forEach(d=>d.classList.remove('open'))});
-const SORTS={hot:'高频优先',new:'最近考过',az:'按标题',cat:'按题型顺序'},STS={all:'全部',todo:'未练习',done:'已练习',wrong:'有错题',star:'收藏'};
+const SORTS={hot:'高频优先',new:'最近考过',az:'按标题',cat:'按题型顺序'},STS={all:'全部',plan:'计划内待做',todo:'未练习',done:'已练习',wrong:'有错题',star:'收藏'};
 const ctrl=(s,st,keys,dates,mOf,m,d)=>dd('排序',SORTS[s],keys.map(k=>ddo('sort',k,SORTS[k],s===k)).join(''))+dd('状态',STS[st],Object.keys(STS).map(k=>ddo('st',k,STS[k],st===k)).join(''))+dd('日期',dateText(m,d),datePanel(dates,mOf,m,d),true);
 function home(){
  const L=list(),ms=months(),ds=allDates().filter(([l,k])=>month==='all'||monthOf({k})===month);
  $('#app').innerHTML=`
+ ${planCard('cloze')}
  <div class="bar">
   <input id="q" type="search" placeholder="搜索标题或文章里的单词" value="${esc(q)}" aria-label="搜索">
   ${ctrl(sort,status,['hot','new','az'],allDates().map(a=>a[0]),l=>monthOf({k:allDates().find(a=>a[0]===l)[1]}),month,date)}
@@ -270,7 +301,7 @@ function home(){
  <div class="grid">${L.map(card).join('')||'<p class="empty">没有符合条件的文章。</p>'}</div>`;
 
  $('#q').oninput=e=>{q=e.target.value.trim().toLowerCase();const p=e.target.selectionStart;home();const n=$('#q');n.focus();n.setSelectionRange(p,p)};
- ddWire((k,v)=>{if(k==='sort')sort=v;if(k==='st')status=v;if(k==='mon'){month=v;date='all'}if(k==='dat'){date=v;month='all'}home()});
+ ddWire((k,v)=>{if(k==='sort')sort=v;if(k==='st')status=v;if(k==='mon'){month=v;date='all'}if(k==='dat'){date=v;month='all'}home()});wirePlan('cloze');
 
 
 
@@ -308,7 +339,7 @@ function view(id){
  ins.forEach((el,k)=>{el.oninput=()=>{el.classList.remove('ok','bad');if(el.value.length>=el.maxLength&&ins[k+1])ins[k+1].focus()};
   el.onkeydown=e=>{if(e.key==='Enter'){check();showExpl()}if(e.key==='Backspace'&&!el.value&&ins[k-1]){ins[k-1].focus();e.preventDefault()}}});
  function check(){let c=0;ins.forEach(el=>{const v=el.value.trim().toLowerCase(),ok=v===el.dataset.a;el.classList.toggle('ok',ok);el.classList.toggle('bad',!ok);c+=ok;if(el.nextElementSibling&&el.nextElementSibling.classList.contains('ans'))el.nextElementSibling.remove();if(!ok){addMis(x,+el.dataset.i,v);fixShow(el)}});
-  $('#score').textContent=`${c}/10`+(c<10?` · ${10-c} 个错词已收进错词本`:'');S.r[id]=c;store.set(S);stats();$('#nM').textContent=Object.keys(S.mis).length}
+  $('#score').textContent=`${c}/10`+(c<10?` · ${10-c} 个错词已收进错词本`:'');S.r[id]=c;logDone('cloze',id);store.set(S);stats();$('#nM').textContent=Object.keys(S.mis).length}
  const blIdx=x.x.map((t,ti)=>typeof t==='string'?-1:ti).filter(v=>v>=0);let HL=[];
  function showExpl(){
   if(!EX){fetch('expl.json').then(r=>r.json()).then(d=>{EX=d;showExpl()}).catch(()=>{});return}
@@ -357,6 +388,7 @@ function xstats(){
  $('#stats').innerHTML=`<div><b>${D.length}</b><span>道不同题目</span></div><div><b>${dates}</b><span>场考试/套题</span></div><div><b>${done}</b><span>已练习${done?'，对 '+ok:''}</span></div>`}
 function xlist(t){
  const F=XF[t],R=RS(t);
+ if(F.st==='plan')return planItems(t).filter(x=>!(x.id in R));
  let L=XD[t].filter(x=>{
   if(F.q){const s=[x.q,...(x.o||[]),x.a||'',...(x.x||[])].join(' ').toLowerCase();if(!s.includes(F.q))return false}
   if(F.c!=='all'&&x.c!==F.c)return false;
@@ -404,6 +436,7 @@ function xhome(t){
  const allD=[...new Set(D.flatMap(x=>x.d))].sort((a,b)=>dkey(a)-dkey(b));
  const ms=[...new Set(allD.map(dmon))],ds=allD.filter(l=>F.m==='all'||dmon(l)===F.m);
  $('#app').innerHTML=`
+ ${planCard(t)}
  <div class="bar">
   <input id="xq" type="search" placeholder="${t==='build'?'搜索题干或答案里的单词':'搜索题干或选项里的单词'}" value="${esc(F.q)}" aria-label="搜索">
   ${ctrl(F.sort,F.st,['hot','new','cat'],allD,dmon,F.m,F.d)}
@@ -419,7 +452,7 @@ function xhome(t){
 
  const re=()=>{F.n=20;xhome(t)};
  $('#xq').oninput=e=>{F.q=e.target.value.trim().toLowerCase();const p=e.target.selectionStart;re();const n=$('#xq');n.focus();n.setSelectionRange(p,p)};
- ddWire((k,v)=>{if(k==='sort')F.sort=v;if(k==='st')F.st=v;if(k==='mon'){F.m=v;F.d='all'}if(k==='dat'){F.d=v;F.m='all'}re()});
+ ddWire((k,v)=>{if(k==='sort')F.sort=v;if(k==='st')F.st=v;if(k==='mon'){F.m=v;F.d='all'}if(k==='dat'){F.d=v;F.m='all'}re()});wirePlan(t);
 
  const gset=(k,b)=>{F[k]=!F[k];b.setAttribute('aria-pressed',F[k]);document.querySelectorAll('.lis').forEach(l=>{l.dataset[k]=F[k]?1:0;l.querySelector(`[data-act=${k}]`).setAttribute('aria-pressed',F[k])})};
  if($('#gEn')){$('#gEn').onclick=e=>gset('en',e.currentTarget);$('#gZh').onclick=e=>gset('zh',e.currentTarget)}
@@ -432,7 +465,7 @@ function xclick(t,e){
  const art=e.target.closest('.qi');if(!art)return;
  const id=art.dataset.id,x=XD[t].find(o=>o.id===id),res=art.querySelector('.res'),ansx=art.querySelector('.ansx');
  const tile=e.target.closest('.tile'),opt=e.target.closest('.opt'),act=(e.target.closest('[data-act]')||{}).dataset?.act;
- const save=ok=>{RS(t)[id]=ok?1:0;store.set(S);xstats();art.classList.remove('done','wrong');art.classList.add(ok?'done':'wrong')};
+ const save=ok=>{RS(t)[id]=ok?1:0;logDone(t,id);store.set(S);xstats();art.classList.remove('done','wrong');art.classList.add(ok?'done':'wrong')};
  if(tile){const slot=art.querySelector('.slot'),pool=art.querySelector('.pool');(tile.parentNode===pool?slot:pool).appendChild(tile);slot.classList.remove('ok','bad');res.textContent='';res.className='res';return}
  if(opt&&!art.dataset.done){
   art.dataset.done=1;const ok=opt.dataset.k===x.a;
@@ -515,6 +548,98 @@ function dict(){
  if($('#say'))$('#say').onclick=()=>{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(o.w);u.lang='en-US';u.rate=.85;speechSynthesis.speak(u)};
 }
 function goCloze(id){tab='cloze';document.querySelectorAll('[data-tab]').forEach(o=>o.setAttribute('aria-selected',o.dataset.tab==='cloze'));if(location.hash==='#q-'+id)route();else location.hash='q-'+id}
+S.plan=S.plan||{};S.dl=S.dl||{};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dayN=s=>Math.round(new Date(s+'T12:00:00').getTime()/864e5);
+const fmtD=s=>{const [y,m,d]=s.split('-');return (+m)+'月'+(+d)+'日'};
+const CK=()=>{if(!CK.m)CK.m=new Map(allDates());return CK.m};
+const SEC={
+ cloze:{u:'篇',nm:'完形填空',all:()=>DATA,lab:x=>x.d.map(d=>d.l),mon:l=>monthOf({k:CK().get(l)}),key:l=>CK().get(l)||9999,sc:id=>id in S.r?[S.r[id],10]:null},
+ build:{u:'道',nm:'连词成句',all:()=>XD.build||[],lab:x=>x.d,mon:dmon,key:dkey,sc:id=>id in S.w?[S.w[id],1]:null},
+ resp:{u:'道',nm:'听力即时应答',all:()=>XD.resp||[],lab:x=>x.d,mon:dmon,key:dkey,sc:id=>id in S.l?[S.l[id],1]:null}};
+function logDone(sec,id){S.dl[sec]=S.dl[sec]||{};if(!S.dl[sec][id]){S.dl[sec][id]=today();store.set(S)}}
+const isHot=(C,x)=>C.lab(x).length>=3;
+function pickItems(sec,P){
+ const C=SEC[sec],res=new Set(P.res||[]);
+ const L=C.all().filter(x=>{const ls=C.lab(x);if(ls.some(l=>res.has(l)))return false;
+  if(P.mode==='all')return true;if(P.mode==='hot')return ls.length>=3;
+  return ls.some(l=>(P.months||[]).includes(C.mon(l)))||(P.hot&&ls.length>=3)});
+ const last=x=>Math.max(0,...C.lab(x).map(C.key).filter(k=>k<2000));
+ return L.sort((a,b)=>isHot(C,b)-isHot(C,a)||last(b)-last(a))}
+const planItems=sec=>S.plan[sec]?pickItems(sec,S.plan[sec]):[];
+function accOf(sec,L){const C=SEC[sec];let c=0,t=0;L.forEach(x=>{const s=C.sc(x.id);if(s){c+=s[0];t+=s[1]}});return t?c/t:null}
+function planStat(sec){
+ const P=S.plan[sec],C=SEC[sec],L=planItems(sec),dl=S.dl[sec]||{},T=dayN(today());
+ const done=L.filter(x=>C.sc(x.id)).length,left=L.length-done,daysLeft=Math.max(0,dayN(P.end)-T+1);
+ const cs=dayN(P.start)+Math.max(0,Math.floor((T-dayN(P.start))/P.cycle))*P.cycle;
+ const inCyc=L.filter(x=>dl[x.id]&&dayN(dl[x.id])>=cs).length;
+ const cycLeft=Math.max(1,Math.ceil(daysLeft/P.cycle));
+ return {L,done,left,daysLeft,inCyc,day:T-cs+1,need:Math.ceil(left/cycLeft),acc:accOf(sec,L)}}
+const bar=(v,max,cls)=>`<div class="pbar ${cls||''}"><i style="width:${max?Math.min(100,Math.round(v/max*100)):0}%"></i></div>`;
+const pct=v=>v==null?'—':Math.round(v*100)+'%';
+function planCard(sec){
+ const P=S.plan[sec],C=SEC[sec];
+ if(!P)return `<div class="plan empty"><div><b>目标与计划</b><span>还没有设置目标。定一个考试日期，我帮你算每天该刷多少${C.u}。</span></div><button class="big" data-plan="edit">设置目标</button></div>`;
+ const st=planStat(sec),per=P.per,cyc=P.cycle,ok=st.inCyc>=per;
+ const cycTxt=cyc===1?`今天目标 ${per} ${C.u}`:`每 ${cyc} 天 ${per} ${C.u} · 现在是第 ${Math.min(st.day,cyc)} 天`;
+ const hint=st.left===0?'计划内的题已经全部做完了':ok?'这个周期的任务完成了 ✓':`这个周期还差 ${per-st.inCyc} ${C.u}`+(cyc>1?`，今天建议做 ${Math.max(1,Math.ceil((per-st.inCyc)/Math.max(1,cyc-st.day+1)))} ${C.u}`:'');
+ const hot=st.L.filter(x=>isHot(C,x)),accH=accOf(sec,hot),tgt=P.acc/100;
+ const accCls=v=>v==null?'':v>=tgt?'ok':'bad';
+ return `<div class="plan">
+  <div class="ph"><div><b>目标与计划</b><span>${fmtD(P.end)}前 · ${st.daysLeft>0?'还剩 '+st.daysLeft+' 天':'已到期'}</span></div><div class="pa"><button class="big" data-plan="go">开始今天的任务</button><button class="ghost" data-plan="edit">修改</button></div></div>
+  <div class="pg">
+   <div class="pi"><div class="pl"><span>总进度</span><b>${st.done} / ${st.L.length} ${C.u}</b></div>${bar(st.done,st.L.length)}</div>
+   <div class="pi"><div class="pl"><span>${cycTxt}</span><b>${st.inCyc} / ${per}</b></div>${bar(st.inCyc,per,ok?'ok':'')}<small>${hint}</small></div>
+   <div class="pi"><div class="pl"><span>正确率 · 目标 ${P.acc}%</span><b class="${accCls(st.acc)}">${pct(st.acc)}</b></div>${bar(st.acc||0,1,accCls(st.acc))}<small>高频题 <b class="${accCls(accH)}">${pct(accH)}</b>${(P.res||[]).length?` · 模考预留：${P.res.map(esc).join('、')} <button class="lnk" data-plan="mock">去做模考</button>`:''}</small></div>
+  </div></div>`}
+function wirePlan(sec){
+ document.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>{const a=b.dataset.plan;
+  if(a==='edit')planEdit(sec);
+  if(a==='go'){if(sec==='cloze'){status='plan';q='';month='all';date='all';home()}else{Object.assign(XF[sec],{st:'plan',q:'',c:'all',m:'all',d:'all',n:20});xhome(sec)}}
+  if(a==='mock'){const l=S.plan[sec].res[0];if(sec==='cloze'){status='all';month='all';date=l;home()}else{Object.assign(XF[sec],{st:'all',m:'all',d:l,n:20});xhome(sec)}}})}
+function planEdit(sec){
+ const C=SEC[sec],old=S.plan[sec];
+ const all=C.all(),labs=[...new Set(all.flatMap(C.lab))].sort((a,b)=>C.key(a)-C.key(b));
+ const months=[...new Set(labs.map(C.mon))];
+ const real=labs.filter(l=>C.key(l)<2000);const rec=real.slice(-2);
+ let P=old?JSON.parse(JSON.stringify(old)):{end:'',mode:'all',months:[],hot:true,res:rec,cycle:1,per:0,acc:90};
+ const back=()=>{if(sec==='cloze')home();else xhome(sec)};
+ function render(){
+  const L=pickItems(sec,P),hot=all.filter(x=>isHot(C,x)).length,T=dayN(today());
+  const days=P.end?Math.max(1,dayN(P.end)-T+1):0,cycles=days?Math.max(1,Math.ceil(days/P.cycle)):0;
+  const sug=cycles?Math.ceil(L.length/cycles):0;
+  const recent=months.filter(m=>m!=='集'&&m!=='其他').slice(-3);
+  $('#app').innerHTML=`<button class="back" id="pback">← 返回${C.nm}</button>
+  <section class="paper pe"><h2>${C.nm} · 目标与计划</h2>
+   <div class="tip"><b>建议</b>先刷<b>高频题</b>（考过 3 次以上的 ${hot} ${C.u}，最可能再考），再按时间<b>从近到远</b>刷最近几个月（${recent.map(m=>m+'月').join('、')}），其余有时间再补。留<b>最近两场</b>（${rec.map(esc).join('、')}）不做，考前 3 到 5 天当模考，按真实时间做一遍。下面的「采用建议」会按这个方案帮你选好。<button class="ghost sm" id="usrec">采用建议</button></div>
+   <div class="fs"><label>考试日期 / 截止日期</label><input type="date" id="pend" value="${P.end}" min="${today()}">${days?`<span class="hintx">从今天算还有 ${days} 天</span>`:''}</div>
+   <div class="fs"><label>要刷哪些题</label>
+    <div class="seg2">${[['all','全部'],['hot','只刷高频题'],['months','按月份选']].map(([k,t])=>`<button class="tgl" data-mode="${k}" aria-pressed="${P.mode===k}">${t}</button>`).join('')}</div>
+    ${P.mode==='months'?`<div class="mchips">${months.map(m=>`<button class="tgl" data-mon="${m}" aria-pressed="${P.months.includes(m)}">${monName(m)}</button>`).join('')}</div><label class="ck"><input type="checkbox" id="phot" ${P.hot?'checked':''}> 另外加上所有高频题</label>`:''}
+   </div>
+   <div class="fs"><label>预留做模考的场次 <span class="hintx">这些场次里的题不会排进每日计划</span></label>
+    <div class="mchips">${real.slice(-12).reverse().map(l=>`<button class="tgl" data-res="${esc(l)}" aria-pressed="${P.res.includes(l)}">${esc(l)}</button>`).join('')}</div></div>
+   <div class="sum">计划内共 <b>${L.length}</b> ${C.u}，按「高频优先、再从近到远」排序。</div>
+   <div class="fs"><label>节奏 <span class="hintx">选 2 天或 3 天一个周期更灵活，今天没做完，周期内补上就行</span></label>
+    <div class="seg2">${[1,2,3].map(n=>`<button class="tgl" data-cyc="${n}" aria-pressed="${P.cycle===n}">${n===1?'每天':'每 '+n+' 天'}</button>`).join('')}</div>
+    <div class="row2"><input type="number" id="pper" min="1" value="${P.per||sug||''}" placeholder="${sug||''}"><span>${C.u} / ${P.cycle===1?'天':P.cycle+' 天'}</span>${sug?`<span class="hintx">按剩余天数，建议每${P.cycle===1?'天':' '+P.cycle+' 天'} ${sug} ${C.u}（约每天 ${Math.ceil(L.length/days)} ${C.u}）</span>`:'<span class="hintx">先选日期，我会算出建议量</span>'}</div></div>
+   <div class="fs"><label>正确率目标</label><div class="row2"><input type="number" id="pacc" min="50" max="100" value="${P.acc}"><span>%</span><span class="hintx">计划内所有做过的题，整体和高频题都会对照这个目标显示</span></div></div>
+   <div class="acts"><button class="pri" id="psave">保存计划</button>${old?'<button id="pdel">删除计划</button>':''}<span class="score" id="pmsg"></span></div>
+  </section>`;
+  const keep=()=>{P.end=$('#pend').value;P.per=+$('#pper').value||0;P.acc=+$('#pacc').value||90};
+  $('#pback').onclick=back;
+  $('#pend').onchange=()=>{keep();P.per=0;render()};
+  document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{keep();P.mode=b.dataset.mode;P.per=0;render()});
+  document.querySelectorAll('[data-mon]').forEach(b=>b.onclick=()=>{keep();const m=b.dataset.mon;P.months=P.months.includes(m)?P.months.filter(o=>o!==m):[...P.months,m];P.per=0;render()});
+  document.querySelectorAll('[data-res]').forEach(b=>b.onclick=()=>{keep();const l=b.dataset.res;P.res=P.res.includes(l)?P.res.filter(o=>o!==l):[...P.res,l];P.per=0;render()});
+  document.querySelectorAll('[data-cyc]').forEach(b=>b.onclick=()=>{keep();P.cycle=+b.dataset.cyc;P.per=0;render()});
+  if($('#phot'))$('#phot').onchange=e=>{keep();P.hot=e.target.checked;P.per=0;render()};
+  $('#usrec').onclick=()=>{keep();P.mode='months';P.months=recent;P.hot=true;P.res=rec;P.per=0;render()};
+  $('#psave').onclick=()=>{keep();if(!P.end){$('#pmsg').textContent='先选一个日期';return}if(!P.per)P.per=sug||1;
+   P.start=old&&old.start&&old.end===P.end&&old.cycle===P.cycle?old.start:today();S.plan[sec]=P;store.set(S);back()};
+  if($('#pdel'))$('#pdel').onclick=()=>{delete S.plan[sec];store.set(S);back()};
+ }
+ render();window.scrollTo(0,0)}
 function soon(name){$('#app').innerHTML=`<div class="soon"><h2>${name}</h2><p>这一栏的 2026 真题正在从你的文件夹里整理，整理好后会出现在这里。</p></div>`}
 function route(){
  setHead();
