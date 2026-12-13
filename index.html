@@ -81,6 +81,7 @@ aside li small{display:block;color:var(--mute);font-size:12px;word-break:break-a
 .nav2 button{flex:1;min-height:40px;border-radius:999px;font-size:14px;border:1px solid var(--line);background:var(--card)}
 .soon{background:var(--card);border:1px dashed var(--line);border-radius:16px;padding:40px 24px;text-align:center;color:var(--mute)}
 .empty{color:var(--mute);padding:30px 0}
+.ck2{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);cursor:pointer;white-space:nowrap}.ck2 input{width:16px;height:16px;margin:0;accent-color:var(--teal)}
 .plan{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 20px;margin-bottom:14px}
 .plan.empty{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .plan b{font-weight:600}
@@ -325,7 +326,7 @@ function view(id){
    <div class="txt">${body}</div>
    <div class="acts">
     <button class="pri" id="chk">检查答案</button><button id="show">显示答案</button><button id="reset">重做</button>
-    <button id="star">${S.star[id]?'★ 已收藏':'☆ 收藏'}</button><span class="score" id="score">${id in S.r?'上次 '+S.r[id]+'/10':''}</span>
+    <button id="star">${S.star[id]?'★ 已收藏':'☆ 收藏'}</button>${id in S.r?'<label class="ck2" title="不勾选时，这次只是练习，不会覆盖原来的成绩"><input type="checkbox" id="cnt"> 这次计入成绩</label>':''}<span class="score" id="score">${id in S.r?'记录成绩 '+S.r[id]+'/10':''}</span>
    </div>
   </section>
   <aside>
@@ -339,7 +340,7 @@ function view(id){
  ins.forEach((el,k)=>{el.oninput=()=>{el.classList.remove('ok','bad');if(el.value.length>=el.maxLength&&ins[k+1])ins[k+1].focus()};
   el.onkeydown=e=>{if(e.key==='Enter'){check();showExpl()}if(e.key==='Backspace'&&!el.value&&ins[k-1]){ins[k-1].focus();e.preventDefault()}}});
  function check(){let c=0;ins.forEach(el=>{const v=el.value.trim().toLowerCase(),ok=v===el.dataset.a;el.classList.toggle('ok',ok);el.classList.toggle('bad',!ok);c+=ok;if(el.nextElementSibling&&el.nextElementSibling.classList.contains('ans'))el.nextElementSibling.remove();if(!ok){addMis(x,+el.dataset.i,v);fixShow(el)}});
-  $('#score').textContent=`${c}/10`+(c<10?` · ${10-c} 个错词已收进错词本`:'');S.r[id]=c;logDone('cloze',id);store.set(S);stats();$('#nM').textContent=Object.keys(S.mis).length}
+  const counts=!(id in S.r)||($('#cnt')&&$('#cnt').checked);$('#score').textContent=`${c}/10`+(counts?'':` · 练习，不计入（记录仍为 ${S.r[id]}/10）`)+(c<10?` · ${10-c} 个错词已收进错词本`:'');if(counts){S.r[id]=c;logDone('cloze',id)}store.set(S);stats();$('#nM').textContent=Object.keys(S.mis).length}
  const blIdx=x.x.map((t,ti)=>typeof t==='string'?-1:ti).filter(v=>v>=0);let HL=[];
  function showExpl(){
   if(!EX){fetch('expl.json').then(r=>r.json()).then(d=>{EX=d;showExpl()}).catch(()=>{});return}
@@ -418,7 +419,7 @@ function wItem(x,i){
  ${x.p?`<p class="pat">${esc(x.p)}</p>`:''}
  <div class="slot" aria-label="你的回答"></div>
  <div class="pool">${shuffle(tiles).map(w=>`<button class="tile">${esc(w)}</button>`).join('')}</div>
- <div class="row"><button class="pri" data-act="chk">检查</button><button data-act="show">显示答案</button><button data-act="redo">重做</button>${starBtn(x.id)}<span class="res"></span></div>
+ <div class="row"><button class="pri" data-act="chk">检查</button><button data-act="show">显示答案</button><button data-act="redo">重做</button>${starBtn(x.id)}${x.id in S.w?'<label class="ck2" title="不勾选时，这次只是练习，不会覆盖原来的成绩"><input type="checkbox" data-cnt> 计入成绩</label>':''}<span class="res"></span></div>
  <div class="ansx"></div></article>`}
 function lItem(x,i){
  const F=XF.resp;
@@ -429,7 +430,7 @@ function lItem(x,i){
   <div class="tgs"><button class="tgl" data-act="en" aria-pressed="${!!F.en}">原文</button><button class="tgl" data-act="zh" aria-pressed="${!!F.zh}">中文</button></div>
  </div>
  <div class="opts">${x.x.map((o,k)=>`<button class="opt" data-k="${'ABCD'[k]}"><b>${'ABCD'[k]}.</b><span>${esc(o)}</span></button>`).join('')}</div>
- <div class="row"><button data-act="redo">重做</button>${starBtn(x.id)}<span class="res"></span></div>
+ <div class="row"><button data-act="redo">重做</button>${starBtn(x.id)}${x.id in S.l?'<label class="ck2" title="不勾选时，这次只是练习，不会覆盖原来的成绩"><input type="checkbox" data-cnt> 计入成绩</label>':''}<span class="res"></span></div>
  <div class="ansx"></div></article>`}
 function xhome(t){
  const F=XF[t],D=XD[t],L=xlist(t),cats=[...new Set(D.map(x=>x.c))];
@@ -465,7 +466,7 @@ function xclick(t,e){
  const art=e.target.closest('.qi');if(!art)return;
  const id=art.dataset.id,x=XD[t].find(o=>o.id===id),res=art.querySelector('.res'),ansx=art.querySelector('.ansx');
  const tile=e.target.closest('.tile'),opt=e.target.closest('.opt'),act=(e.target.closest('[data-act]')||{}).dataset?.act;
- const save=ok=>{RS(t)[id]=ok?1:0;logDone(t,id);store.set(S);xstats();art.classList.remove('done','wrong');art.classList.add(ok?'done':'wrong')};
+ const save=ok=>{const cb=art.querySelector('[data-cnt]');if(cb&&!cb.checked){res.textContent+=`（练习，不计入；记录仍为${RS(t)[id]?'对':'错'}）`;return}RS(t)[id]=ok?1:0;logDone(t,id);store.set(S);xstats();art.classList.remove('done','wrong');art.classList.add(ok?'done':'wrong')};
  if(tile){const slot=art.querySelector('.slot'),pool=art.querySelector('.pool');(tile.parentNode===pool?slot:pool).appendChild(tile);slot.classList.remove('ok','bad');res.textContent='';res.className='res';return}
  if(opt&&!art.dataset.done){
   art.dataset.done=1;const ok=opt.dataset.k===x.a;
