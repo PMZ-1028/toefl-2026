@@ -87,8 +87,11 @@ aside li small{display:block;color:var(--mute);font-size:12px;word-break:break-a
 .nav2 button{flex:1;min-height:40px;border-radius:999px;font-size:14px;border:1px solid var(--line);background:var(--card)}
 .soon{background:var(--card);border:1px dashed var(--line);border-radius:16px;padding:40px 24px;text-align:center;color:var(--mute)}
 .empty{color:var(--mute);padding:30px 0}
-.tmr{display:inline-flex;align-items:center;font:600 13px/1 ui-monospace,"SF Mono",Menlo,monospace;color:var(--teal);background:var(--teal2);border-radius:999px;padding:4px 10px;margin-left:10px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.tmr.idle{color:var(--mute);background:transparent;border:1px dashed var(--line);font-weight:500}
+.tmr{display:inline-flex;align-items:center;font:700 17px/1 ui-monospace,"SF Mono",Menlo,monospace;color:var(--teal);background:var(--teal2);border-radius:999px;padding:7px 14px;margin-left:10px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tmr.idle{color:var(--mute);background:transparent;border:1px dashed var(--line);font-weight:500;font-size:14px;padding:5px 11px}
+.tlh{font-size:12.5px;color:var(--mute);padding:6px 10px 8px;white-space:nowrap}.tlh b{color:var(--ok)}
+.ddo em{font-style:normal;font-size:11px;color:var(--ok);margin-left:8px}
+.tlc{display:flex;align-items:center;gap:5px;padding:8px 8px 4px;border-top:1px solid var(--line);margin-top:4px;font-size:13px;color:var(--mute);white-space:nowrap}.tlc span{margin-right:2px}.bar .tlc input{flex:none;width:52px;min-height:32px;padding:0 4px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font-size:14px;text-align:center}.tlc button{min-height:32px;padding:0 14px;margin-left:6px;border-radius:999px;border:1px solid var(--teal);background:var(--teal);color:#fff;font-weight:600;font-size:13px;cursor:pointer}
 .tmr.warn{color:light-dark(#b45309,#fbbf24);background:color-mix(in srgb,#f59e0b 14%,transparent)}
 .tmr.over{color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
 .tmr.fin{color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}.tmr.fin.over{color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
@@ -147,6 +150,7 @@ mark.cue{background:color-mix(in srgb,var(--acc) 30%,transparent);color:inherit;
 .dd.open .ddb{border-color:var(--teal)}.dd.open .chev{transform:rotate(180deg)}
 .ddp{display:none;position:absolute;z-index:30;top:calc(100% + 6px);left:0;min-width:160px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 36px rgb(0 0 0/.14);padding:6px}
 .dd.open .ddp{display:block}
+.dd.r .ddp{left:auto;right:0}
 .dd.wide .ddp{left:auto;right:0;width:min(520px,92vw);max-height:min(460px,70vh);overflow:auto;padding:8px}
 .ddo{display:flex;align-items:center;width:100%;text-align:left;border:0;background:none;padding:8px 12px;border-radius:8px;font-size:14px;gap:8px}
 .ddo:hover,.dmh:hover,.dmc:hover{background:var(--teal2)}
@@ -287,7 +291,7 @@ function stats(){
 const HEAD={mis:['错词本 · 完形填空里填错的单词自动收集 · 看原句默写整个单词','错词只保存在你这台设备的浏览器里，换浏览器或清除网站数据会清空。'],cloze:['新托福 Complete the Words 完形填空 · 按考试日期整理 · 在线填字母、对答案','题目来自「2026真题持续更新中」文件夹里的阅读与真题文件，截图版经文字识别后逐篇校对重排。参考答案按词义和空格数补全，少数截图不清的地方可能与原卷有出入，以原文件为准。'],build:['写作 Build a Sentence 连词成句 · 按句型和考试日期整理 · 点词块排出正确回答','题目来自文件夹里 1–11 月各场写作真题和新托福真题01–12，同一题出现在多场的已合并。有原题词块的用原词块，其余把参考答案拆成单词打乱。答案以各套自带答案为准。'],resp:['听力 Listen and Choose a Response 即时应答 · 92 道难题 · 选出最自然的回应','题目来自文件夹里有听力原文的各套真题，只收了需要判断说话意图、答案不直接回答、或含习语的难题。标 ※ 的题原答案页识别不清，答案是推断的。可以点「朗读题干」用浏览器语音听题，或隐藏题干练听力。']};
 function setHead(){$('#sub').textContent=HEAD[tab]?HEAD[tab][0]:'';$('#foot').textContent=HEAD[tab]?HEAD[tab][1]:'';if(tab==='cloze'){if(DATA.length)stats()}else if(XD[tab])xstats()}
 const CHEV='<svg class="chev" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-function dd(label,val,panel,wide){return `<div class="dd${wide?' wide':''}"><button class="ddb" aria-expanded="false" aria-haspopup="true"><span>${label}</span><b>${esc(val)}</b>${CHEV}</button><div class="ddp">${panel}</div></div>`}
+function dd(label,val,panel,wide,cls){return `<div class="dd${wide?' wide':''}${cls?' '+cls:''}"><button class="ddb" aria-expanded="false" aria-haspopup="true"><span>${label}</span><b>${esc(val)}</b>${CHEV}</button><div class="ddp">${panel}</div></div>`}
 const ddo=(k,v,t,on)=>`<button class="ddo" data-set="${k}" data-v="${esc(v)}" aria-pressed="${on}">${esc(t)}</button>`;
 const monName=m=>m==='集'?'新托福真题集':m==='其他'?'其他':m+'月';
 function datePanel(dates,mOf,m,d){
@@ -295,7 +299,7 @@ function datePanel(dates,mOf,m,d){
  return `<button class="ddo all" data-set="mon" data-v="all" aria-pressed="${m==='all'&&d==='all'}">全部日期</button>`+[...g].map(([k,ls])=>`<div class="dm"><button class="dmh" data-set="mon" data-v="${k}" aria-pressed="${m===k&&d==='all'}">${monName(k)}</button><div class="dmd">${ls.map(l=>`<button class="dmc" data-set="dat" data-v="${esc(l)}" aria-pressed="${d===l}">${esc(k==='集'?l.replace('新托福真题','真题'):l)}</button>`).join('')}</div></div>`).join('')}
 const dateText=(m,d)=>d!=='all'?d:m!=='all'?monName(m):'全部';
 function ddWire(f){document.querySelectorAll('#app [data-set]').forEach(b=>b.onclick=()=>f(b.dataset.set,b.dataset.v))}
-document.addEventListener('click',e=>{const b=e.target.closest('.ddb');document.querySelectorAll('.dd.open').forEach(d=>{if(!b||d!==b.parentNode){d.classList.remove('open');d.firstChild.setAttribute('aria-expanded','false')}});if(b){const o=b.parentNode.classList.toggle('open');b.setAttribute('aria-expanded',o)}});
+document.addEventListener('click',e=>{if(e.target.closest('.tlc input,.tlh'))return;const b=e.target.closest('.ddb');document.querySelectorAll('.dd.open').forEach(d=>{if(!b||d!==b.parentNode){d.classList.remove('open');d.firstChild.setAttribute('aria-expanded','false')}});if(b){const o=b.parentNode.classList.toggle('open');b.setAttribute('aria-expanded',o)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.dd.open').forEach(d=>d.classList.remove('open'))});
 const SORTS={hot:'高频优先',new:'最近考过',az:'按标题',cat:'按题型顺序'},STS={all:'全部',plan:'计划内待做',todo:'未练习',done:'已练习',wrong:'有错题',star:'收藏'};
 const ctrl=(s,st,keys,dates,mOf,m,d)=>dd('排序',SORTS[s],keys.map(k=>ddo('sort',k,SORTS[k],s===k)).join(''))+dd('状态',STS[st],Object.keys(STS).map(k=>ddo('st',k,STS[k],st===k)).join(''))+dd('日期',dateText(m,d),datePanel(dates,mOf,m,d),true);
@@ -305,7 +309,7 @@ function home(){
  ${planCard('cloze')}
  <div class="bar">
   <input id="q" type="search" placeholder="搜索标题或文章里的单词" value="${esc(q)}" aria-label="搜索">
-  ${ctrl(sort,status,['hot','new','az'],allDates().map(a=>a[0]),l=>monthOf({k:allDates().find(a=>a[0]===l)[1]}),month,date)}
+  ${ctrl(sort,status,['hot','new','az'],allDates().map(a=>a[0]),l=>monthOf({k:allDates().find(a=>a[0]===l)[1]}),month,date)}${dd('计时',tlLabel('cloze'),tlPanel('cloze'),0,'r')}
 
 
 
@@ -314,7 +318,7 @@ function home(){
  <div class="grid">${L.map(card).join('')||'<p class="empty">没有符合条件的文章。</p>'}</div>`;
 
  $('#q').oninput=e=>{q=e.target.value.trim().toLowerCase();const p=e.target.selectionStart;home();const n=$('#q');n.focus();n.setSelectionRange(p,p)};
- ddWire((k,v)=>{if(k==='sort')sort=v;if(k==='st')status=v;if(k==='mon'){month=v;date='all'}if(k==='dat'){date=v;month='all'}home()});wirePlan('cloze');
+ ddWire((k,v)=>{if(k==='sort')sort=v;if(k==='st')status=v;if(k==='mon'){month=v;date='all'}if(k==='dat'){date=v;month='all'}home()});wirePlan('cloze');tlWire(home);
 
 
 
@@ -426,7 +430,7 @@ function shuffle(a){const o=a.slice();for(let i=o.length-1;i>0;i--){const j=Math
 function wItem(x,i){
  let tiles=x.k?x.k.slice():x.a.replace(/[.?!]+$/,'').split(/\s+/);
  if(!x.k&&tiles[0]!=='I'&&!/^I'/.test(tiles[0]))tiles[0]=tiles[0][0].toLowerCase()+tiles[0].slice(1);
- return `<article class="qi${x.id in S.w?(S.w[x.id]?' done':' wrong'):''}" data-id="${x.id}"><div class="qh"><span class="no">${i+1}</span><span class="tag">${esc(x.c)}</span>${meta(x,S.w)}<span class="tmr idle">建议 ${fmtT(LIM.build)}</span></div>
+ return `<article class="qi${x.id in S.w?(S.w[x.id]?' done':' wrong'):''}" data-id="${x.id}"><div class="qh"><span class="no">${i+1}</span><span class="tag">${esc(x.c)}</span>${meta(x,S.w)}<span class="tmr idle">${LIM.build?'限时 '+fmtT(LIM.build):'计用时'}</span></div>
  <p class="stem">${esc(x.q)}</p>
  ${x.o?`<p class="alt">同一题的其他题干：${x.o.map(esc).join('；')}</p>`:''}
  ${x.p?`<p class="pat">${esc(x.p)}</p>`:''}
@@ -436,7 +440,7 @@ function wItem(x,i){
  <div class="ansx"></div></article>`}
 function lItem(x,i){
  const F=XF.resp;
- return `<article class="qi${x.id in S.l?(S.l[x.id]?' done':' wrong'):''}" data-id="${x.id}"><div class="qh"><span class="no">${i+1}</span><span class="tag">${esc(x.c)}</span>${x.m?'<span class="tag" title="原答案页识别不清，答案为推断">※ 答案推断</span>':''}${meta(x,S.l)}<span class="tmr idle">建议 ${fmtT(LIM.resp)}</span></div>
+ return `<article class="qi${x.id in S.l?(S.l[x.id]?' done':' wrong'):''}" data-id="${x.id}"><div class="qh"><span class="no">${i+1}</span><span class="tag">${esc(x.c)}</span>${x.m?'<span class="tag" title="原答案页识别不清，答案为推断">※ 答案推断</span>':''}${meta(x,S.l)}<span class="tmr idle">${LIM.resp?'限时 '+fmtT(LIM.resp):'计用时'}</span></div>
  <div class="lis" data-en="${F.en?1:0}" data-zh="${F.zh?1:0}">
   <button class="play" data-act="say" ${canSpeak?'':'disabled title="这个浏览器不支持朗读"'} aria-label="播放录音"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg></button>
   <div class="lb"><p class="ph">点播放听录音，再选出最合适的回应</p><p class="stem">${esc(x.q)}</p><p class="zh">${esc(x.z||'')}</p></div>
@@ -453,7 +457,7 @@ function xhome(t){
  ${planCard(t)}
  <div class="bar">
   <input id="xq" type="search" placeholder="${t==='build'?'搜索题干或答案里的单词':'搜索题干或选项里的单词'}" value="${esc(F.q)}" aria-label="搜索">
-  ${ctrl(F.sort,F.st,['hot','new','cat'],allD,dmon,F.m,F.d)}
+  ${ctrl(F.sort,F.st,['hot','new','cat'],allD,dmon,F.m,F.d)}${dd('计时',tlLabel(t),tlPanel(t),0,'r')}
 
 
 
@@ -466,7 +470,7 @@ function xhome(t){
 
  const re=()=>{F.n=20;xhome(t)};
  $('#xq').oninput=e=>{F.q=e.target.value.trim().toLowerCase();const p=e.target.selectionStart;re();const n=$('#xq');n.focus();n.setSelectionRange(p,p)};
- ddWire((k,v)=>{if(k==='sort')F.sort=v;if(k==='st')F.st=v;if(k==='mon'){F.m=v;F.d='all'}if(k==='dat'){F.d=v;F.m='all'}re()});wirePlan(t);
+ ddWire((k,v)=>{if(k==='sort')F.sort=v;if(k==='st')F.st=v;if(k==='mon'){F.m=v;F.d='all'}if(k==='dat'){F.d=v;F.m='all'}re()});wirePlan(t);tlWire(re);
 
  const gset=(k,b)=>{F[k]=!F[k];b.setAttribute('aria-pressed',F[k]);document.querySelectorAll('.lis').forEach(l=>{l.dataset[k]=F[k]?1:0;l.querySelector(`[data-act=${k}]`).setAttribute('aria-pressed',F[k])})};
  if($('#gEn')){$('#gEn').onclick=e=>gset('en',e.currentTarget);$('#gZh').onclick=e=>gset('zh',e.currentTarget)}
@@ -654,9 +658,15 @@ function planEdit(sec){
   if($('#pdel'))$('#pdel').onclick=()=>{delete S.plan[sec];store.set(S);back()};
  }
  render();window.scrollTo(0,0)}
-const TM={},LIM={cloze:180,build:40,resp:20};const fmtT=s=>{s=Math.abs(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
-function tStart(key,el,lim){if(TM[key]||!el)return;const t0=Date.now();const tick=()=>{if(!el.isConnected){clearInterval(TM[key]&&TM[key].iv);delete TM[key];return}const r=lim-Math.floor((Date.now()-t0)/1000);el.className='tmr'+(r<0?' over':r<=Math.min(30,lim/4)?' warn':'');el.textContent=r>=0?'⏱ '+fmtT(r):'已超时 '+fmtT(r)};TM[key]={t0,lim,el,iv:setInterval(tick,500)};tick()}
-function tStop(key){const T=TM[key];if(!T)return;clearInterval(T.iv);delete TM[key];const u=Math.floor((Date.now()-T.t0)/1000);if(T.el.isConnected){T.el.className='tmr fin'+(u>T.lim?' over':'');T.el.textContent=(u>T.lim?'超时 '+fmtT(u-T.lim)+' · ':'')+'用时 '+fmtT(u)}}
+const TM={},REC={cloze:180,build:40,resp:20},LIM=new Proxy({},{get:(_,k)=>{const v=S.tl&&S.tl[k];return v==null?REC[k]:v}});
+const TLO={cloze:[90,120,150,180,240,300],build:[30,40,50,60,90],resp:[15,20,30,45]};
+const tlLabel=k=>{const v=LIM[k];return v===0?'只计用时':fmtT(v)+(v===REC[k]?' 建议':'')};
+function tlPanel(k){const v=LIM[k];return `<div class="tlh">建议 <b>${fmtT(REC[k])}</b>　${k==='cloze'?'每篇':'每题'}倒计时，超时只提醒不拦截</div>`+TLO[k].map(o=>`<button class="ddo" data-tl="${k}" data-v="${o}" aria-pressed="${v===o}">${fmtT(o)}${o===REC[k]?'<em>建议</em>':''}</button>`).join('')+`<button class="ddo" data-tl="${k}" data-v="0" aria-pressed="${v===0}">不倒计时，只记用时</button><div class="tlc"><span>自定义</span><input type="number" min="0" max="59" value="${Math.floor(v/60)}" data-tm aria-label="分钟">分<input type="number" min="0" max="59" value="${v%60}" data-ts aria-label="秒">秒<button class="pri" data-tlset="${k}">设定</button></div>`}
+function tlWire(redraw){document.querySelectorAll('#app [data-tl]').forEach(b=>b.onclick=()=>{S.tl=S.tl||{};S.tl[b.dataset.tl]=+b.dataset.v;store.set(S);redraw()});
+ document.querySelectorAll('#app [data-tlset]').forEach(b=>b.onclick=()=>{const p=b.parentNode,m=+p.querySelector('[data-tm]').value||0,sec=+p.querySelector('[data-ts]').value||0,t=Math.max(0,Math.min(3600,m*60+sec));S.tl=S.tl||{};S.tl[b.dataset.tlset]=t;store.set(S);redraw()})}
+const fmtT=s=>{s=Math.abs(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function tStart(key,el,lim){if(TM[key]||!el)return;const t0=Date.now();const tick=()=>{if(!el.isConnected){clearInterval(TM[key]&&TM[key].iv);delete TM[key];return}const u=Math.floor((Date.now()-t0)/1000),r=lim-u;if(!lim){el.className='tmr';el.textContent='⏱ 用时 '+fmtT(u);return}el.className='tmr'+(r<0?' over':r<=Math.min(30,lim/4)?' warn':'');el.textContent=r>=0?'⏱ '+fmtT(r):'已超时 '+fmtT(r)};TM[key]={t0,lim,el,iv:setInterval(tick,500)};tick()}
+function tStop(key){const T=TM[key];if(!T)return;clearInterval(T.iv);delete TM[key];const u=Math.floor((Date.now()-T.t0)/1000);if(T.el.isConnected){const ov=T.lim&&u>T.lim;T.el.className='tmr fin'+(ov?' over':'');T.el.textContent=(ov?'超时 '+fmtT(u-T.lim)+' · ':'')+'用时 '+fmtT(u)}}
 function soon(name){$('#app').innerHTML=`<div class="soon"><h2>${name}</h2><p>这一栏的 2026 真题正在从你的文件夹里整理，整理好后会出现在这里。</p></div>`}
 function route(){
  setHead();
