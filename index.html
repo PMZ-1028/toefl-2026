@@ -6,79 +6,98 @@
 <title>2026 托福真题库</title>
 <meta name="claude:search" content="A TOEFL 2026 real-exam practice site in Chinese, with three practice sections: Complete the Words cloze (146 passages, type missing letters), Build a Sentence (405 items, click word tiles into order) and Listen and Choose a Response (92 hard items, pick A-D with explanations). Filter by exam date and category, check answers, track mistakes. Teal header band with tabs, card grid and a reading pane, similar to a test-prep question bank.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#f6f7f5,#0d1716);--card:light-dark(#fff,#13211f);--ink:light-dark(#122120,#e6efed);--mute:light-dark(#5b6b69,#94a8a5);
 --line:light-dark(#dfe5e3,#24413d);--teal:#0f5e5c;--teal2:light-dark(#e3f0ee,#173a37);--acc:#ff6b4a;--ok:light-dark(#11865a,#4fd39b);--bad:light-dark(#d63b2f,#ff7b6e)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;letter-spacing:.01em}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 header{background:var(--teal);color:#fff}
 .wrap{max-width:1240px;margin:0 auto;padding:0 16px}
-.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;padding:28px 0 18px}
-h1{margin:0;font-size:clamp(30px,5vw,46px);line-height:1.05;font-weight:700}
-.sub{margin:8px 0 0;opacity:.85;font-size:15px}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;padding:24px 0 16px}
+h1{margin:0;font-size:clamp(24px,3.4vw,32px);line-height:1.15;font-weight:600;letter-spacing:.02em}
+.sub{margin:6px 0 0;opacity:.75;font-size:13px}
 .stats{display:flex;gap:22px}
-.stats b{display:block;font-size:30px;line-height:1.1}
-.stats span{font-size:13px;opacity:.8}
+.stats b{display:block;font-size:22px;line-height:1.15;font-weight:600;font-variant-numeric:tabular-nums}
+.stats span{font-size:12px;opacity:.7}
 nav{display:flex;gap:4px;overflow-x:auto}
-nav button{flex:none;border:0;background:transparent;color:#fff;opacity:.75;padding:12px 16px;border-radius:10px 10px 0 0;min-height:44px}
-nav button[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1;font-weight:700}
-nav small{margin-left:6px;font-size:12px;opacity:.7}
+nav button{flex:none;border:0;background:transparent;color:#fff;opacity:.72;padding:10px 16px;border-radius:10px 10px 0 0;min-height:44px;font-size:14px}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1;font-weight:600}
+nav small{margin-left:5px;font-size:11px;opacity:.6;font-variant-numeric:tabular-nums}
 main{padding:20px 0 60px}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
-.bar input,.bar select{min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0 12px;font-size:16px}
+.bar input,.bar select{min-height:40px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:0 16px;font-size:14px}
+.bar input::placeholder{color:var(--mute)}
 .bar input{flex:1 1 220px}
 .bar label{white-space:nowrap;flex:none}.bar label input{flex:none;min-height:0;width:18px;height:18px;padding:0;margin:0}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px}
-.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:14px;min-height:36px}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 14px;font-size:13px;min-height:34px;color:var(--mute)}
 .chip[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
 .dates{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
 .dates .chip{font-size:13px;padding:4px 10px;min-height:32px}
 .info{color:var(--mute);font-size:14px;margin:0 0 12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
-.card{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;min-height:120px}
+.card{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:16px 18px;box-shadow:0 1px 2px rgb(0 0 0/.03);display:flex;flex-direction:column;gap:8px;min-height:120px}
 .card:hover{border-color:var(--teal)}
-.card h3{margin:0;font-size:17px;line-height:1.3}
+.card h3{margin:0;font-size:16px;line-height:1.35;font-weight:600}
 .card p{margin:0;color:var(--mute);font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:auto;font-size:12px}
-.tag{background:var(--teal2);border-radius:6px;padding:2px 7px}
-.hot{background:var(--acc);color:#fff;border-radius:6px;padding:2px 7px;font-weight:700}
+.tag{background:var(--teal2);border-radius:6px;padding:1px 7px;color:var(--mute)}
+.hot{background:color-mix(in srgb,var(--acc) 14%,transparent);color:light-dark(#c4421f,#ff9a80);border-radius:6px;padding:1px 7px;font-weight:600}
 .st{margin-left:auto;font-weight:700}
 .st.ok{color:var(--ok)}.st.bad{color:var(--bad)}
 .view{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px}
 @media(max-width:860px){.view{grid-template-columns:minmax(0,1fr)}}
-.back{border:0;background:none;color:var(--teal);padding:8px 0;min-height:44px;font-weight:700}
+.back{border:0;background:none;color:var(--teal);padding:8px 0;min-height:44px;font-weight:600;font-size:14px}
 :root[data-theme=dark] .back{color:#7fd1c9}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .back{color:#7fd1c9}}
 .paper{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px clamp(16px,4vw,36px)}
-.paper h2{margin:0 0 4px;font-size:clamp(24px,4vw,32px);line-height:1.15}
+.paper h2{margin:0 0 4px;font:600 clamp(22px,3vw,28px)/1.2 "Source Serif 4",Georgia,serif}
 .ins{color:var(--mute);margin:0 0 16px;font-size:14px}
-.txt{font:19px/2.15 "Source Serif 4",Georgia,serif}
+.txt{font:18px/2.1 "Source Serif 4",Georgia,serif;color:var(--ink)}
 .bl{white-space:nowrap}
-.bl input{border:0;border-bottom:2px solid var(--teal);background:var(--teal2);border-radius:3px 3px 0 0;padding:0 2px;margin:0 1px;font:600 17px/1.25 ui-monospace,Menlo,monospace;letter-spacing:.04em;text-transform:lowercase;vertical-align:baseline}
+.bl input{--c:var(--teal);border:0;padding:0 0 1px;margin:0 2px 0 1px;font:500 17px/1.2 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.45ch;text-transform:lowercase;vertical-align:baseline;color:var(--c);background:repeating-linear-gradient(90deg,var(--c) 0 1ch,transparent 1ch 1.45ch) left bottom/100% 2px no-repeat;border-radius:0}
 .bl input:focus-visible{outline:2px solid var(--acc);outline-offset:0}
-.bl input::placeholder{letter-spacing:.04em;opacity:.55}
-.bl input.ok{border-color:var(--ok);color:var(--ok);background:transparent}
-.bl input.bad{border-color:var(--bad);color:var(--bad)}
+.bl input::placeholder{color:transparent}
+.bl input.ok{--c:var(--ok)}
+.bl input.bad{--c:var(--bad)}
 .bl .ans{font:600 13px/1 "Noto Sans SC";color:var(--ok);margin-left:2px;vertical-align:super}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
-.acts button{min-height:44px;border-radius:10px;padding:0 18px;border:1px solid var(--line);background:var(--card)}
-.acts .pri{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700}
-.score{font-size:22px;font-weight:700;margin-left:auto;align-self:center}
+.acts button{min-height:40px;border-radius:999px;padding:0 18px;border:1px solid var(--line);background:var(--card);font-size:14px}
+.acts .pri{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:600}
+.score{font-size:15px;font-weight:600;margin-left:auto;align-self:center}
 aside .box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
 aside h4{margin:0 0 8px;font-size:15px}
 aside ul{margin:0;padding-left:18px;font-size:14px}
 aside li{margin:4px 0}
 aside li small{display:block;color:var(--mute);font-size:12px;word-break:break-all}
 .nav2{display:flex;gap:8px}
-.nav2 button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card)}
+.nav2 button{flex:1;min-height:40px;border-radius:999px;font-size:14px;border:1px solid var(--line);background:var(--card)}
 .soon{background:var(--card);border:1px dashed var(--line);border-radius:16px;padding:40px 24px;text-align:center;color:var(--mute)}
 .empty{color:var(--mute);padding:30px 0}
+.dd{position:relative;flex:none}
+.ddb{display:flex;align-items:center;gap:6px;min-height:40px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:0 14px;font-size:14px;color:var(--mute)}
+.ddb b{color:var(--ink);font-weight:500;max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ddb .chev{transition:transform .15s}
+.dd.open .ddb{border-color:var(--teal)}.dd.open .chev{transform:rotate(180deg)}
+.ddp{display:none;position:absolute;z-index:30;top:calc(100% + 6px);left:0;min-width:160px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 36px rgb(0 0 0/.14);padding:6px}
+.dd.open .ddp{display:block}
+.dd.wide .ddp{left:auto;right:0;width:min(520px,92vw);max-height:min(460px,70vh);overflow:auto;padding:8px}
+.ddo{display:flex;align-items:center;width:100%;text-align:left;border:0;background:none;padding:8px 12px;border-radius:8px;font-size:14px;gap:8px}
+.ddo:hover,.dmh:hover,.dmc:hover{background:var(--teal2)}
+.ddo[aria-pressed=true]{color:var(--teal);font-weight:600}
+.ddo[aria-pressed=true]::after{content:"✓";margin-left:auto}
+.dm{display:grid;grid-template-columns:88px 1fr;gap:8px;padding:8px 4px;border-top:1px solid var(--line)}
+.dmh{border:0;background:none;text-align:left;font-size:13px;font-weight:600;padding:4px 8px;border-radius:8px;align-self:start}
+.dmd{display:flex;flex-wrap:wrap;gap:4px}
+.dmc{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:2px 10px;font-size:12px;min-height:28px}
+.dmh[aria-pressed=true],.dmc[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+:root[data-theme=dark] .ddo[aria-pressed=true]{color:#7fd1c9}
 .lis{display:flex;gap:14px;align-items:center;margin:2px 0 8px}
 .play{flex:none;width:52px;height:52px;border-radius:50%;border:0;background:var(--teal);color:#fff;display:grid;place-items:center}
 .play.on{background:var(--acc)}
@@ -96,17 +115,17 @@ aside li small{display:block;color:var(--mute);font-size:12px;word-break:break-a
 .seg{display:flex;align-items:center;gap:6px;flex:none;font-size:14px;color:var(--mute)}
 .seg .tgl{min-height:44px;font-size:14px}
 @media(max-width:600px){.lis{flex-wrap:wrap}.tgs{width:100%;justify-content:flex-end}}
-.badge{align-self:flex-start;font-size:12px;font-weight:700;border-radius:6px;padding:2px 8px;color:#fff}
+.badge{align-self:flex-start;font-size:11px;font-weight:600;border-radius:6px;padding:2px 8px;color:#fff}
 .badge.ok{background:var(--ok)}.badge.bad{background:var(--bad)}
 .qh .badge{margin-left:auto}
 .card.done,.qi.done{border-left:6px solid var(--ok)}
 .card.wrong,.qi.wrong{border-left:6px solid var(--bad)}
-.big{min-height:44px;border-radius:10px;padding:0 18px;border:1px solid var(--teal);background:var(--teal);color:#fff;font-weight:700}
+.big{min-height:40px;border-radius:999px;padding:0 18px;border:1px solid var(--teal);background:var(--teal);color:#fff;font-weight:600;font-size:14px}
 .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
 .mw{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--bad);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
 .mw.done{border-left-color:var(--ok);opacity:.75}
 .mwt{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px}
-.mwt b{font:600 22px "Source Serif 4",Georgia,serif}
+.mwt b{font:600 20px "Source Serif 4",Georgia,serif}
 .mwt u{text-decoration-color:var(--bad);text-underline-offset:4px}
 .mw p{margin:0;font:15px/1.5 "Source Serif 4",Georgia,serif;color:var(--mute)}
 .mw mark{background:var(--teal2);color:var(--ink);padding:0 2px;border-radius:3px}
@@ -118,10 +137,10 @@ aside li small{display:block;color:var(--mute);font-size:12px;word-break:break-a
 .qs{display:grid;gap:12px}
 .qi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px clamp(14px,3vw,24px)}
 .qh{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;margin-bottom:8px}
-.qh .no{font-weight:700;color:var(--teal);font-size:14px;margin-right:4px}
+.qh .no{font-weight:600;color:var(--teal);font-size:14px;margin-right:4px}
 :root[data-theme=dark] .qh .no{color:#7fd1c9}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .qh .no{color:#7fd1c9}}
-.stem{font:18px/1.5 "Source Serif 4",Georgia,serif;margin:0 0 6px}
+.stem{font:17px/1.5 "Source Serif 4",Georgia,serif;margin:0 0 6px}
 .stem.hide{filter:blur(6px);user-select:none}
 .alt{color:var(--mute);font-size:13px;margin:0 0 8px}
 .pat{font:15px/1.4 ui-monospace,Menlo,monospace;color:var(--mute);margin:0 0 8px}
@@ -134,12 +153,13 @@ aside li small{display:block;color:var(--mute);font-size:12px;word-break:break-a
 .ansl{margin:8px 0 0;font-size:15px}
 .ansl b{color:var(--ok)}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
-.row button{min-height:40px;border-radius:10px;padding:0 14px;border:1px solid var(--line);background:var(--card)}
-.row .pri{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700}
-.res{font-weight:700;margin-left:auto}.res.ok{color:var(--ok)}.res.bad{color:var(--bad)}
+.row button{min-height:36px;border-radius:999px;padding:0 14px;border:1px solid var(--line);background:var(--card);font-size:13px}
+.row .pri{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:600}
+.res{font-weight:600;margin-left:auto;font-size:14px}.res.ok{color:var(--ok)}.res.bad{color:var(--bad)}
 .opts{display:grid;gap:8px;margin-top:8px}
-.opt{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 14px;min-height:44px;display:flex;gap:10px}
-.opt b{flex:none;width:1.4em}
+.opt{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px;min-height:44px;display:flex;gap:10px;font-size:15px}
+.opt:hover:not(:disabled){border-color:var(--teal)}
+.opt b{flex:none;width:1.4em;font-weight:600;color:var(--mute)}
 .opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--card))}
 .opt.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--card))}
 .opt:disabled{cursor:default;color:inherit}
@@ -205,24 +225,37 @@ function stats(){
  $('#nC').textContent=DATA.length}
 const HEAD={mis:['错词本 · 完形填空里填错的单词自动收集 · 看原句默写整个单词','错词只保存在你这台设备的浏览器里，换浏览器或清除网站数据会清空。'],cloze:['新托福 Complete the Words 完形填空 · 按考试日期整理 · 在线填字母、对答案','题目来自「2026真题持续更新中」文件夹里的阅读与真题文件，截图版经文字识别后逐篇校对重排。参考答案按词义和空格数补全，少数截图不清的地方可能与原卷有出入，以原文件为准。'],build:['写作 Build a Sentence 连词成句 · 按句型和考试日期整理 · 点词块排出正确回答','题目来自文件夹里 1–11 月各场写作真题和新托福真题01–12，同一题出现在多场的已合并。有原题词块的用原词块，其余把参考答案拆成单词打乱。答案以各套自带答案为准。'],resp:['听力 Listen and Choose a Response 即时应答 · 92 道难题 · 选出最自然的回应','题目来自文件夹里有听力原文的各套真题，只收了需要判断说话意图、答案不直接回答、或含习语的难题。标 ※ 的题原答案页识别不清，答案是推断的。可以点「朗读题干」用浏览器语音听题，或隐藏题干练听力。']};
 function setHead(){$('#sub').textContent=HEAD[tab]?HEAD[tab][0]:'';$('#foot').textContent=HEAD[tab]?HEAD[tab][1]:'';if(tab==='cloze'){if(DATA.length)stats()}else if(XD[tab])xstats()}
+const CHEV='<svg class="chev" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function dd(label,val,panel,wide){return `<div class="dd${wide?' wide':''}"><button class="ddb" aria-expanded="false" aria-haspopup="true"><span>${label}</span><b>${esc(val)}</b>${CHEV}</button><div class="ddp">${panel}</div></div>`}
+const ddo=(k,v,t,on)=>`<button class="ddo" data-set="${k}" data-v="${esc(v)}" aria-pressed="${on}">${esc(t)}</button>`;
+const monName=m=>m==='集'?'新托福真题集':m==='其他'?'其他':m+'月';
+function datePanel(dates,mOf,m,d){
+ const g=new Map();dates.forEach(l=>{const k=mOf(l);if(!g.has(k))g.set(k,[]);g.get(k).push(l)});
+ return `<button class="ddo all" data-set="mon" data-v="all" aria-pressed="${m==='all'&&d==='all'}">全部日期</button>`+[...g].map(([k,ls])=>`<div class="dm"><button class="dmh" data-set="mon" data-v="${k}" aria-pressed="${m===k&&d==='all'}">${monName(k)}</button><div class="dmd">${ls.map(l=>`<button class="dmc" data-set="dat" data-v="${esc(l)}" aria-pressed="${d===l}">${esc(k==='集'?l.replace('新托福真题','真题'):l)}</button>`).join('')}</div></div>`).join('')}
+const dateText=(m,d)=>d!=='all'?d:m!=='all'?monName(m):'全部';
+function ddWire(f){document.querySelectorAll('#app [data-set]').forEach(b=>b.onclick=()=>f(b.dataset.set,b.dataset.v))}
+document.addEventListener('click',e=>{const b=e.target.closest('.ddb');document.querySelectorAll('.dd.open').forEach(d=>{if(!b||d!==b.parentNode){d.classList.remove('open');d.firstChild.setAttribute('aria-expanded','false')}});if(b){const o=b.parentNode.classList.toggle('open');b.setAttribute('aria-expanded',o)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.dd.open').forEach(d=>d.classList.remove('open'))});
+const SORTS={hot:'高频优先',new:'最近考过',az:'按标题',cat:'按题型顺序'},STS={all:'全部',todo:'未练习',done:'已练习',wrong:'有错题',star:'收藏'};
+const ctrl=(s,st,keys,dates,mOf,m,d)=>dd('排序',SORTS[s],keys.map(k=>ddo('sort',k,SORTS[k],s===k)).join(''))+dd('状态',STS[st],Object.keys(STS).map(k=>ddo('st',k,STS[k],st===k)).join(''))+dd('日期',dateText(m,d),datePanel(dates,mOf,m,d),true);
 function home(){
  const L=list(),ms=months(),ds=allDates().filter(([l,k])=>month==='all'||monthOf({k})===month);
  $('#app').innerHTML=`
  <div class="bar">
   <input id="q" type="search" placeholder="搜索标题或文章里的单词" value="${esc(q)}" aria-label="搜索">
-  <select id="sort" aria-label="排序"><option value="hot">高频优先</option><option value="new">最近考过</option><option value="az">按标题</option></select>
-  <select id="status" aria-label="练习状态"><option value="all">全部状态</option><option value="todo">未练习</option><option value="done">已练习</option><option value="wrong">有错题</option><option value="star">收藏</option></select>
-  <select id="mon" aria-label="月份"><option value="all">全部月份</option>${ms.map(m=>`<option value="${m}">${m==='集'?'新托福真题集':m+'月'}</option>`).join('')}</select>
-  <select id="dat" aria-label="考试日期"><option value="all">全部日期</option>${ds.map(([l])=>`<option value="${esc(l)}">${esc(l)}</option>`).join('')}</select>
+  ${ctrl(sort,status,['hot','new','az'],allDates().map(a=>a[0]),l=>monthOf({k:allDates().find(a=>a[0]===l)[1]}),month,date)}
+
+
+
  </div>
  <p class="info">共 ${L.length} 篇${date!=='all'?`，${esc(date)} 这场考到的完形`:''}。点开任意一篇开始填空。</p>
  <div class="grid">${L.map(card).join('')||'<p class="empty">没有符合条件的文章。</p>'}</div>`;
- $('#sort').value=sort;$('#status').value=status;
+
  $('#q').oninput=e=>{q=e.target.value.trim().toLowerCase();const p=e.target.selectionStart;home();const n=$('#q');n.focus();n.setSelectionRange(p,p)};
- $('#sort').onchange=e=>{sort=e.target.value;home()};
- $('#status').onchange=e=>{status=e.target.value;home()};
- $('#mon').value=month;$('#mon').onchange=e=>{month=e.target.value;date='all';home()};
- $('#dat').value=date;$('#dat').onchange=e=>{date=e.target.value;home()};
+ ddWire((k,v)=>{if(k==='sort')sort=v;if(k==='st')status=v;if(k==='mon'){month=v;date='all'}if(k==='dat'){date=v;month='all'}home()});
+
+
+
  document.querySelectorAll('.card').forEach(b=>b.onclick=()=>{location.hash='q-'+b.dataset.id});
 }
 function card(x){
@@ -233,13 +266,13 @@ function card(x){
 function view(id){
  const L=list(),x=DATA.find(o=>o.id===id);if(!x){location.hash='';return}
  const i=L.findIndex(o=>o.id===id);let b=0;
- const body=x.x.map((t,ti)=>typeof t==='string'?esc(t):`<span class="bl">${esc(t[0])}<input data-i="${ti}" data-a="${esc(t[1].toLowerCase())}" maxlength="${t[1].length}" size="${t[1].length}" style="width:calc(${t[1].length}*0.66em + 6px)" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="第${++b}空，缺 ${t[1].length} 个字母" placeholder="${'_'.repeat(t[1].length)}"></span>`).join('');
+ const body=x.x.map((t,ti)=>typeof t==='string'?esc(t):`<span class="bl">${esc(t[0])}<input data-i="${ti}" data-a="${esc(t[1].toLowerCase())}" maxlength="${t[1].length}" size="${t[1].length}" style="width:calc(${t[1].length}*1.45ch)" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="第${++b}空，缺 ${t[1].length} 个字母" placeholder="${'_'.repeat(t[1].length)}"></span>`).join('');
  $('#app').innerHTML=`
  <button class="back" id="back">← 返回列表</button>
  <div class="view">
   <section class="paper">
    <h2>${esc(x.t)}</h2>
-   <p class="ins">Fill in the missing letters in the paragraph. 每个空格的长度就是缺少的字母数。</p>
+   <p class="ins">Fill in the missing letters in the paragraph. 每条短横线代表一个缺少的字母。</p>
    <div class="txt">${body}</div>
    <div class="acts">
     <button class="pri" id="chk">检查答案</button><button id="show">显示答案</button><button id="reset">重做</button>
@@ -334,26 +367,26 @@ function xhome(t){
  $('#app').innerHTML=`
  <div class="bar">
   <input id="xq" type="search" placeholder="${t==='build'?'搜索题干或答案里的单词':'搜索题干或选项里的单词'}" value="${esc(F.q)}" aria-label="搜索">
-  <select id="xsort" aria-label="排序"><option value="hot">高频优先</option><option value="new">最近考过</option><option value="cat">按题型顺序</option></select>
-  <select id="xst" aria-label="练习状态"><option value="all">全部状态</option><option value="todo">未练习</option><option value="done">已练习</option><option value="wrong">做错的</option><option value="star">收藏</option></select>
-  <select id="xmon" aria-label="月份"><option value="all">全部月份</option>${ms.map(m=>`<option value="${m}">${m==='集'?'新托福真题集':m==='其他'?'其他':m+'月'}</option>`).join('')}</select>
-  <select id="xdat" aria-label="考试日期"><option value="all">全部日期</option>${ds.map(l=>`<option value="${esc(l)}">${esc(l)}</option>`).join('')}</select>
+  ${ctrl(F.sort,F.st,['hot','new','cat'],allD,dmon,F.m,F.d)}
+
+
+
   ${t==='resp'?`<div class="seg" role="group" aria-label="全部题目"><span>全部：</span><button class="tgl" id="gEn" aria-pressed="${!!F.en}">显示原文</button><button class="tgl" id="gZh" aria-pressed="${!!F.zh}">显示中文</button></div>`:''}
  </div>
  <div class="chips" role="group" aria-label="按题型筛选"><button class="chip" data-xc="all" aria-pressed="${F.c==='all'}">全部题型</button>${cats.map(c=>`<button class="chip" data-xc="${esc(c)}" aria-pressed="${F.c===c}">${esc(c)} · ${D.filter(x=>x.c===c).length}</button>`).join('')}</div>
  <p class="info">共 ${L.length} 道${F.d!=='all'?`，${esc(F.d)} 这场考到的`:''}。${t==='build'?'按顺序点词块组成回答，点已放上去的词块可以退回，然后点「检查」。':'点一个选项马上判对错，并显示难点解析。'}</p>
  <div class="qs" id="qs">${L.slice(0,F.n).map((x,i)=>(t==='build'?wItem:lItem)(x,i)).join('')||'<p class="empty">没有符合条件的题目。</p>'}</div>
  ${L.length>F.n?`<button class="more" id="more">再显示 ${Math.min(20,L.length-F.n)} 道（还剩 ${L.length-F.n} 道）</button>`:''}`;
- $('#xsort').value=F.sort;$('#xst').value=F.st;
+
  const re=()=>{F.n=20;xhome(t)};
  $('#xq').oninput=e=>{F.q=e.target.value.trim().toLowerCase();const p=e.target.selectionStart;re();const n=$('#xq');n.focus();n.setSelectionRange(p,p)};
- $('#xsort').onchange=e=>{F.sort=e.target.value;re()};
- $('#xst').onchange=e=>{F.st=e.target.value;re()};
+ ddWire((k,v)=>{if(k==='sort')F.sort=v;if(k==='st')F.st=v;if(k==='mon'){F.m=v;F.d='all'}if(k==='dat'){F.d=v;F.m='all'}re()});
+
  const gset=(k,b)=>{F[k]=!F[k];b.setAttribute('aria-pressed',F[k]);document.querySelectorAll('.lis').forEach(l=>{l.dataset[k]=F[k]?1:0;l.querySelector(`[data-act=${k}]`).setAttribute('aria-pressed',F[k])})};
  if($('#gEn')){$('#gEn').onclick=e=>gset('en',e.currentTarget);$('#gZh').onclick=e=>gset('zh',e.currentTarget)}
  document.querySelectorAll('[data-xc]').forEach(b=>b.onclick=()=>{F.c=b.dataset.xc;re()});
- $('#xmon').value=F.m;$('#xmon').onchange=e=>{F.m=e.target.value;F.d='all';re()};
- $('#xdat').value=F.d;$('#xdat').onchange=e=>{F.d=e.target.value;re()};
+
+
  if($('#more'))$('#more').onclick=()=>{const y=window.scrollY;F.n+=20;xhome(t);window.scrollTo(0,y)};
  $('#qs').onclick=e=>xclick(t,e)}
 function xclick(t,e){
