@@ -33,6 +33,7 @@ main{padding:20px 0 60px}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
 .bar input,.bar select{min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0 12px;font-size:16px}
 .bar input{flex:1 1 220px}
+.bar label{white-space:nowrap;flex:none}.bar label input{flex:none;min-height:0;width:18px;height:18px;padding:0;margin:0}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px}
 .chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:14px;min-height:36px}
 .chip[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
@@ -59,7 +60,9 @@ main{padding:20px 0 60px}
 .ins{color:var(--mute);margin:0 0 16px;font-size:14px}
 .txt{font:19px/2.15 "Source Serif 4",Georgia,serif}
 .bl{white-space:nowrap}
-.bl input{border:0;border-bottom:2px solid var(--teal);background:var(--teal2);border-radius:4px 4px 0 0;padding:0 3px;font:600 18px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.18em;text-transform:lowercase}
+.bl input{border:0;border-bottom:2px solid var(--teal);background:var(--teal2);border-radius:3px 3px 0 0;padding:0 2px;margin:0 1px;font:600 17px/1.25 ui-monospace,Menlo,monospace;letter-spacing:.04em;text-transform:lowercase;vertical-align:baseline}
+.bl input:focus-visible{outline:2px solid var(--acc);outline-offset:0}
+.bl input::placeholder{letter-spacing:.04em;opacity:.55}
 .bl input.ok{border-color:var(--ok);color:var(--ok);background:transparent}
 .bl input.bad{border-color:var(--bad);color:var(--bad)}
 .bl .ans{font:600 13px/1 "Noto Sans SC";color:var(--ok);margin-left:2px;vertical-align:super}
@@ -76,6 +79,25 @@ aside li small{display:block;color:var(--mute);font-size:12px;word-break:break-a
 .nav2 button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card)}
 .soon{background:var(--card);border:1px dashed var(--line);border-radius:16px;padding:40px 24px;text-align:center;color:var(--mute)}
 .empty{color:var(--mute);padding:30px 0}
+.badge{align-self:flex-start;font-size:12px;font-weight:700;border-radius:6px;padding:2px 8px;color:#fff}
+.badge.ok{background:var(--ok)}.badge.bad{background:var(--bad)}
+.qh .badge{margin-left:auto}
+.card.done,.qi.done{border-left:6px solid var(--ok)}
+.card.wrong,.qi.wrong{border-left:6px solid var(--bad)}
+.big{min-height:44px;border-radius:10px;padding:0 18px;border:1px solid var(--teal);background:var(--teal);color:#fff;font-weight:700}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.mw{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--bad);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.mw.done{border-left-color:var(--ok);opacity:.75}
+.mwt{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px}
+.mwt b{font:600 22px "Source Serif 4",Georgia,serif}
+.mwt u{text-decoration-color:var(--bad);text-underline-offset:4px}
+.mw p{margin:0;font:15px/1.5 "Source Serif 4",Georgia,serif;color:var(--mute)}
+.mw mark{background:var(--teal2);color:var(--ink);padding:0 2px;border-radius:3px}
+.lnk{border:0;background:none;padding:2px 0;color:var(--teal);text-decoration:underline;font-size:12px;text-align:left}
+.lnk.del{margin-left:auto;color:var(--mute)}
+.gap{font:600 19px ui-monospace,Menlo,monospace;letter-spacing:.12em;color:var(--teal);white-space:nowrap}
+.din{width:100%;max-width:420px;min-height:52px;font:600 22px ui-monospace,Menlo,monospace;border:2px solid var(--line);border-radius:12px;padding:0 14px;background:var(--card);margin:6px 0}
+.din.ok{border-color:var(--ok);color:var(--ok)}.din.bad{border-color:var(--bad);color:var(--bad)}
 .qs{display:grid;gap:12px}
 .qi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px clamp(14px,3vw,24px)}
 .qh{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;margin-bottom:8px}
@@ -124,6 +146,7 @@ footer{color:var(--mute);font-size:13px;padding:0 0 30px}
    <button role="tab" data-tab="cloze" aria-selected="true">完形填空<small id="nC"></small></button>
    <button role="tab" data-tab="build" aria-selected="false">连词成句<small>405</small></button>
    <button role="tab" data-tab="resp" aria-selected="false">听力即时应答<small>92</small></button>
+   <button role="tab" data-tab="mis" aria-selected="false">错词本<small id="nM">0</small></button>
    <button role="tab" data-tab="disc" aria-selected="false">学术讨论<small>整理中</small></button>
    <button role="tab" data-tab="mail" aria-selected="false">邮件写作<small>整理中</small></button>
    <button role="tab" data-tab="talk" aria-selected="false">口语面试<small>整理中</small></button>
@@ -163,7 +186,7 @@ function stats(){
  const done=Object.keys(S.r).length,dates=allDates().length;
  $('#stats').innerHTML=`<div><b>${DATA.length}</b><span>篇不同文章</span></div><div><b>${dates}</b><span>场考试/套题</span></div><div><b>${done}</b><span>已练习</span></div>`;
  $('#nC').textContent=DATA.length}
-const HEAD={cloze:['新托福 Complete the Words 完形填空 · 按考试日期整理 · 在线填字母、对答案','题目来自「2026真题持续更新中」文件夹里的阅读与真题文件，截图版经文字识别后逐篇校对重排。参考答案按词义和空格数补全，少数截图不清的地方可能与原卷有出入，以原文件为准。'],build:['写作 Build a Sentence 连词成句 · 按句型和考试日期整理 · 点词块排出正确回答','题目来自文件夹里 1–11 月各场写作真题和新托福真题01–12，同一题出现在多场的已合并。有原题词块的用原词块，其余把参考答案拆成单词打乱。答案以各套自带答案为准。'],resp:['听力 Listen and Choose a Response 即时应答 · 92 道难题 · 选出最自然的回应','题目来自文件夹里有听力原文的各套真题，只收了需要判断说话意图、答案不直接回答、或含习语的难题。标 ※ 的题原答案页识别不清，答案是推断的。可以点「朗读题干」用浏览器语音听题，或隐藏题干练听力。']};
+const HEAD={mis:['错词本 · 完形填空里填错的单词自动收集 · 看原句默写整个单词','错词只保存在你这台设备的浏览器里，换浏览器或清除网站数据会清空。'],cloze:['新托福 Complete the Words 完形填空 · 按考试日期整理 · 在线填字母、对答案','题目来自「2026真题持续更新中」文件夹里的阅读与真题文件，截图版经文字识别后逐篇校对重排。参考答案按词义和空格数补全，少数截图不清的地方可能与原卷有出入，以原文件为准。'],build:['写作 Build a Sentence 连词成句 · 按句型和考试日期整理 · 点词块排出正确回答','题目来自文件夹里 1–11 月各场写作真题和新托福真题01–12，同一题出现在多场的已合并。有原题词块的用原词块，其余把参考答案拆成单词打乱。答案以各套自带答案为准。'],resp:['听力 Listen and Choose a Response 即时应答 · 92 道难题 · 选出最自然的回应','题目来自文件夹里有听力原文的各套真题，只收了需要判断说话意图、答案不直接回答、或含习语的难题。标 ※ 的题原答案页识别不清，答案是推断的。可以点「朗读题干」用浏览器语音听题，或隐藏题干练听力。']};
 function setHead(){$('#sub').textContent=HEAD[tab]?HEAD[tab][0]:'';$('#foot').textContent=HEAD[tab]?HEAD[tab][1]:'';if(tab==='cloze'){if(DATA.length)stats()}else if(XD[tab])xstats()}
 function home(){
  const L=list(),ms=months(),ds=allDates().filter(([l,k])=>month==='all'||monthOf({k})===month);
@@ -171,15 +194,9 @@ function home(){
  <div class="bar">
   <input id="q" type="search" placeholder="搜索标题或文章里的单词" value="${esc(q)}" aria-label="搜索">
   <select id="sort" aria-label="排序"><option value="hot">高频优先</option><option value="new">最近考过</option><option value="az">按标题</option></select>
-  <select id="status" aria-label="练习状态"><option value="all">全部</option><option value="todo">未练习</option><option value="done">已练习</option><option value="wrong">有错题</option><option value="star">收藏</option></select>
- </div>
- <div class="chips" role="group" aria-label="按月份筛选">
-  <button class="chip" data-m="all" aria-pressed="${month==='all'}">全部月份</button>
-  ${ms.map(m=>`<button class="chip" data-m="${m}" aria-pressed="${month===m}">${m==='集'?'新托福真题集':m+'月'}</button>`).join('')}
- </div>
- <div class="dates" role="group" aria-label="按考试日期筛选">
-  <button class="chip" data-d="all" aria-pressed="${date==='all'}">全部日期</button>
-  ${ds.map(([l])=>`<button class="chip" data-d="${esc(l)}" aria-pressed="${date===l}">${esc(l)}</button>`).join('')}
+  <select id="status" aria-label="练习状态"><option value="all">全部状态</option><option value="todo">未练习</option><option value="done">已练习</option><option value="wrong">有错题</option><option value="star">收藏</option></select>
+  <select id="mon" aria-label="月份"><option value="all">全部月份</option>${ms.map(m=>`<option value="${m}">${m==='集'?'新托福真题集':m+'月'}</option>`).join('')}</select>
+  <select id="dat" aria-label="考试日期"><option value="all">全部日期</option>${ds.map(([l])=>`<option value="${esc(l)}">${esc(l)}</option>`).join('')}</select>
  </div>
  <p class="info">共 ${L.length} 篇${date!=='all'?`，${esc(date)} 这场考到的完形`:''}。点开任意一篇开始填空。</p>
  <div class="grid">${L.map(card).join('')||'<p class="empty">没有符合条件的文章。</p>'}</div>`;
@@ -187,19 +204,19 @@ function home(){
  $('#q').oninput=e=>{q=e.target.value.trim().toLowerCase();const p=e.target.selectionStart;home();const n=$('#q');n.focus();n.setSelectionRange(p,p)};
  $('#sort').onchange=e=>{sort=e.target.value;home()};
  $('#status').onchange=e=>{status=e.target.value;home()};
- document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{month=b.dataset.m;date='all';home()});
- document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{date=b.dataset.d;home()});
+ $('#mon').value=month;$('#mon').onchange=e=>{month=e.target.value;date='all';home()};
+ $('#dat').value=date;$('#dat').onchange=e=>{date=e.target.value;home()};
  document.querySelectorAll('.card').forEach(b=>b.onclick=()=>{location.hash='q-'+b.dataset.id});
 }
 function card(x){
  const r=S.r[x.id],n=x.d.length;
- const st=r?`<span class="st ${r===10?'ok':'bad'}">${r}/10</span>`:'';
+ const has=x.id in S.r,st='';
  const ds=x.d.slice(0,3).map(d=>`<span class="tag">${esc(d.l)}</span>`).join('')+(n>3?`<span class="tag">+${n-3}</span>`:'');
- return `<button class="card" data-id="${x.id}"><h3>${S.star[x.id]?'★ ':''}${esc(x.t)}</h3><p>${esc(plain(x).slice(0,140))}</p><div class="meta">${n>=3?`<span class="hot">考过 ${n} 次</span>`:`<span>考过 ${n} 次</span>`}${ds}${st}</div></button>`}
+ return `<button class="card${has?(r===10?' done':' wrong'):''}" data-id="${x.id}">${has?`<span class="badge ${r===10?'ok':'bad'}">✓ 已练习 · ${r}/10</span>`:''}<h3>${S.star[x.id]?'★ ':''}${esc(x.t)}</h3><p>${esc(plain(x).slice(0,140))}</p><div class="meta">${n>=3?`<span class="hot">考过 ${n} 次</span>`:`<span>考过 ${n} 次</span>`}${ds}${st}</div></button>`}
 function view(id){
  const L=list(),x=DATA.find(o=>o.id===id);if(!x){location.hash='';return}
  const i=L.findIndex(o=>o.id===id);let b=0;
- const body=x.x.map(t=>typeof t==='string'?esc(t):`<span class="bl">${esc(t[0])}<input data-a="${esc(t[1].toLowerCase())}" maxlength="${t[1].length}" size="${t[1].length}" style="width:calc(${t[1].length}*1.05em + 10px)" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="第${++b}空，缺 ${t[1].length} 个字母" placeholder="${'_'.repeat(t[1].length)}"></span>`).join('');
+ const body=x.x.map((t,ti)=>typeof t==='string'?esc(t):`<span class="bl">${esc(t[0])}<input data-i="${ti}" data-a="${esc(t[1].toLowerCase())}" maxlength="${t[1].length}" size="${t[1].length}" style="width:calc(${t[1].length}*0.66em + 6px)" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="第${++b}空，缺 ${t[1].length} 个字母" placeholder="${'_'.repeat(t[1].length)}"></span>`).join('');
  $('#app').innerHTML=`
  <button class="back" id="back">← 返回列表</button>
  <div class="view">
@@ -209,7 +226,7 @@ function view(id){
    <div class="txt">${body}</div>
    <div class="acts">
     <button class="pri" id="chk">检查答案</button><button id="show">显示答案</button><button id="reset">重做</button>
-    <button id="star">${S.star[id]?'★ 已收藏':'☆ 收藏'}</button><span class="score" id="score">${S.r[id]?'上次 '+S.r[id]+'/10':''}</span>
+    <button id="star">${S.star[id]?'★ 已收藏':'☆ 收藏'}</button><span class="score" id="score">${id in S.r?'上次 '+S.r[id]+'/10':''}</span>
    </div>
   </section>
   <aside>
@@ -221,8 +238,8 @@ function view(id){
  const ins=[...document.querySelectorAll('.bl input')];
  ins.forEach((el,k)=>{el.oninput=()=>{el.classList.remove('ok','bad');if(el.value.length>=el.maxLength&&ins[k+1])ins[k+1].focus()};
   el.onkeydown=e=>{if(e.key==='Enter')check();if(e.key==='Backspace'&&!el.value&&ins[k-1]){ins[k-1].focus();e.preventDefault()}}});
- function check(){let c=0;ins.forEach(el=>{const ok=el.value.trim().toLowerCase()===el.dataset.a;el.classList.toggle('ok',ok);el.classList.toggle('bad',!ok);c+=ok});
-  $('#score').textContent=`${c}/10`;S.r[id]=c;store.set(S);stats()}
+ function check(){let c=0;ins.forEach(el=>{const v=el.value.trim().toLowerCase(),ok=v===el.dataset.a;el.classList.toggle('ok',ok);el.classList.toggle('bad',!ok);c+=ok;if(!ok)addMis(x,+el.dataset.i,v)});
+  $('#score').textContent=`${c}/10`+(c<10?` · ${10-c} 个错词已收进错词本`:'');S.r[id]=c;store.set(S);stats();$('#nM').textContent=Object.keys(S.mis).length}
  $('#chk').onclick=check;
  $('#show').onclick=()=>{ins.forEach(el=>{if(el.value.trim().toLowerCase()!==el.dataset.a&&!el.nextElementSibling){el.insertAdjacentHTML('afterend',`<span class="ans">${esc(el.dataset.a)}</span>`)}})};
  $('#reset').onclick=()=>view(id);
@@ -268,13 +285,13 @@ function xlist(t){
  return L}
 function meta(x,R){
  const n=x.d.length,r=R[x.id];
- return `${n>=3?`<span class="hot">考过 ${n} 次</span>`:`<span>考过 ${n} 次</span>`}${x.d.slice(0,4).map(l=>`<span class="tag">${esc(l)}</span>`).join('')}${n>4?`<span class="tag" title="${esc(x.d.slice(4).join('、'))}">+${n-4}</span>`:''}${r!==undefined?`<span class="st ${r?'ok':'bad'}">${r?'上次对了':'上次错了'}</span>`:''}`}
+ return `${n>=3?`<span class="hot">考过 ${n} 次</span>`:`<span>考过 ${n} 次</span>`}${x.d.slice(0,4).map(l=>`<span class="tag">${esc(l)}</span>`).join('')}${n>4?`<span class="tag" title="${esc(x.d.slice(4).join('、'))}">+${n-4}</span>`:''}${r!==undefined?`<span class="badge ${r?'ok':'bad'}">✓ 已练习 · ${r?'上次对了':'上次错了'}</span>`:''}`}
 const starBtn=id=>`<button data-act="star">${S.star[id]?'★ 已收藏':'☆ 收藏'}</button>`;
 function shuffle(a){const o=a.slice();for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}if(o.length>1&&o.every((v,i)=>v===a[i]))o.reverse();return o}
 function wItem(x,i){
  let tiles=x.k?x.k.slice():x.a.replace(/[.?!]+$/,'').split(/\s+/);
  if(!x.k&&tiles[0]!=='I'&&!/^I'/.test(tiles[0]))tiles[0]=tiles[0][0].toLowerCase()+tiles[0].slice(1);
- return `<article class="qi" data-id="${x.id}"><div class="qh"><span class="no">${i+1}</span><span class="tag">${esc(x.c)}</span>${meta(x,S.w)}</div>
+ return `<article class="qi${x.id in S.w?(S.w[x.id]?' done':' wrong'):''}" data-id="${x.id}"><div class="qh"><span class="no">${i+1}</span><span class="tag">${esc(x.c)}</span>${meta(x,S.w)}</div>
  <p class="stem">${esc(x.q)}</p>
  ${x.o?`<p class="alt">同一题的其他题干：${x.o.map(esc).join('；')}</p>`:''}
  ${x.p?`<p class="pat">${esc(x.p)}</p>`:''}
@@ -284,7 +301,7 @@ function wItem(x,i){
  <div class="ansx"></div></article>`}
 function lItem(x,i){
  const F=XF.resp;
- return `<article class="qi" data-id="${x.id}"><div class="qh"><span class="no">${i+1}</span><span class="tag">${esc(x.c)}</span>${x.m?'<span class="tag" title="原答案页识别不清，答案为推断">※ 答案推断</span>':''}${meta(x,S.l)}</div>
+ return `<article class="qi${x.id in S.l?(S.l[x.id]?' done':' wrong'):''}" data-id="${x.id}"><div class="qh"><span class="no">${i+1}</span><span class="tag">${esc(x.c)}</span>${x.m?'<span class="tag" title="原答案页识别不清，答案为推断">※ 答案推断</span>':''}${meta(x,S.l)}</div>
  <p class="stem${F.hide?' hide':''}">${esc(x.q)}</p>
  <div class="opts">${x.x.map((o,k)=>`<button class="opt" data-k="${'ABCD'[k]}"><b>${'ABCD'[k]}.</b><span>${esc(o)}</span></button>`).join('')}</div>
  <div class="row">${canSpeak?'<button data-act="say">🔊 朗读题干</button>':''}${F.hide?'<button data-act="peek">显示题干</button>':''}<button data-act="redo">重做</button>${starBtn(x.id)}<span class="res"></span></div>
@@ -297,12 +314,12 @@ function xhome(t){
  <div class="bar">
   <input id="xq" type="search" placeholder="${t==='build'?'搜索题干或答案里的单词':'搜索题干或选项里的单词'}" value="${esc(F.q)}" aria-label="搜索">
   <select id="xsort" aria-label="排序"><option value="hot">高频优先</option><option value="new">最近考过</option><option value="cat">按题型顺序</option></select>
-  <select id="xst" aria-label="练习状态"><option value="all">全部</option><option value="todo">未练习</option><option value="done">已练习</option><option value="wrong">做错的</option><option value="star">收藏</option></select>
+  <select id="xst" aria-label="练习状态"><option value="all">全部状态</option><option value="todo">未练习</option><option value="done">已练习</option><option value="wrong">做错的</option><option value="star">收藏</option></select>
+  <select id="xmon" aria-label="月份"><option value="all">全部月份</option>${ms.map(m=>`<option value="${m}">${m==='集'?'新托福真题集':m==='其他'?'其他':m+'月'}</option>`).join('')}</select>
+  <select id="xdat" aria-label="考试日期"><option value="all">全部日期</option>${ds.map(l=>`<option value="${esc(l)}">${esc(l)}</option>`).join('')}</select>
   ${t==='resp'?`<label class="chip" style="display:flex;align-items:center;gap:6px;min-height:44px"><input type="checkbox" id="xhide" ${F.hide?'checked':''}>隐藏题干，只听</label>`:''}
  </div>
  <div class="chips" role="group" aria-label="按题型筛选"><button class="chip" data-xc="all" aria-pressed="${F.c==='all'}">全部题型</button>${cats.map(c=>`<button class="chip" data-xc="${esc(c)}" aria-pressed="${F.c===c}">${esc(c)} · ${D.filter(x=>x.c===c).length}</button>`).join('')}</div>
- <div class="chips" role="group" aria-label="按月份筛选"><button class="chip" data-xm="all" aria-pressed="${F.m==='all'}">全部月份</button>${ms.map(m=>`<button class="chip" data-xm="${m}" aria-pressed="${F.m===m}">${m==='集'?'新托福真题集':m==='其他'?'其他':m+'月'}</button>`).join('')}</div>
- <div class="dates" role="group" aria-label="按考试日期筛选"><button class="chip" data-xd="all" aria-pressed="${F.d==='all'}">全部日期</button>${ds.map(l=>`<button class="chip" data-xd="${esc(l)}" aria-pressed="${F.d===l}">${esc(l)}</button>`).join('')}</div>
  <p class="info">共 ${L.length} 道${F.d!=='all'?`，${esc(F.d)} 这场考到的`:''}。${t==='build'?'按顺序点词块组成回答，点已放上去的词块可以退回，然后点「检查」。':'点一个选项马上判对错，并显示难点解析。'}</p>
  <div class="qs" id="qs">${L.slice(0,F.n).map((x,i)=>(t==='build'?wItem:lItem)(x,i)).join('')||'<p class="empty">没有符合条件的题目。</p>'}</div>
  ${L.length>F.n?`<button class="more" id="more">再显示 ${Math.min(20,L.length-F.n)} 道（还剩 ${L.length-F.n} 道）</button>`:''}`;
@@ -313,15 +330,15 @@ function xhome(t){
  $('#xst').onchange=e=>{F.st=e.target.value;re()};
  if($('#xhide'))$('#xhide').onchange=e=>{F.hide=e.target.checked;document.querySelectorAll('.stem').forEach(s=>s.classList.toggle('hide',F.hide));xhome(t)};
  document.querySelectorAll('[data-xc]').forEach(b=>b.onclick=()=>{F.c=b.dataset.xc;re()});
- document.querySelectorAll('[data-xm]').forEach(b=>b.onclick=()=>{F.m=b.dataset.xm;F.d='all';re()});
- document.querySelectorAll('[data-xd]').forEach(b=>b.onclick=()=>{F.d=b.dataset.xd;re()});
+ $('#xmon').value=F.m;$('#xmon').onchange=e=>{F.m=e.target.value;F.d='all';re()};
+ $('#xdat').value=F.d;$('#xdat').onchange=e=>{F.d=e.target.value;re()};
  if($('#more'))$('#more').onclick=()=>{const y=window.scrollY;F.n+=20;xhome(t);window.scrollTo(0,y)};
  $('#qs').onclick=e=>xclick(t,e)}
 function xclick(t,e){
  const art=e.target.closest('.qi');if(!art)return;
  const id=art.dataset.id,x=XD[t].find(o=>o.id===id),res=art.querySelector('.res'),ansx=art.querySelector('.ansx');
  const tile=e.target.closest('.tile'),opt=e.target.closest('.opt'),act=(e.target.closest('[data-act]')||{}).dataset?.act;
- const save=ok=>{RS(t)[id]=ok?1:0;store.set(S);xstats()};
+ const save=ok=>{RS(t)[id]=ok?1:0;store.set(S);xstats();art.classList.remove('done','wrong');art.classList.add(ok?'done':'wrong')};
  if(tile){const slot=art.querySelector('.slot'),pool=art.querySelector('.pool');(tile.parentNode===pool?slot:pool).appendChild(tile);slot.classList.remove('ok','bad');res.textContent='';res.className='res';return}
  if(opt&&!art.dataset.done){
   art.dataset.done=1;const ok=opt.dataset.k===x.a;
@@ -345,15 +362,76 @@ function xclick(t,e){
  if(act==='peek'){art.querySelector('.stem').classList.toggle('hide');return}
  if(act==='say'&&canSpeak){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(x.q);u.lang='en-US';u.rate=.95;speechSynthesis.speak(u)}
 }
+S.mis=S.mis||{};
+function ctxOf(x,ti){
+ const s=i=>{const t=x.x[i];return typeof t==='string'?t:t[0]+t[1]};
+ let b='';for(let i=ti-1;i>=0;i--){const t=s(i),m=t.match(/[.!?]["”’)]?\s+(?=[^.!?]*$)/);if(m){b=t.slice(m.index+m[0].length)+b;break}b=t+b}
+ let a='';for(let i=ti+1;i<x.x.length;i++){const t=s(i),m=t.match(/[.!?]/);if(m){a+=t.slice(0,m.index+1);break}a+=t}
+ return [b.trimStart(),a]}
+function addMis(x,ti,typed){
+ const t=x.x[ti],w=t[0]+t[1],k=w.toLowerCase()+'|'+x.id,o=S.mis[k];
+ if(o){o.n++;o.ok=0;o.at=Date.now();o.y=typed}else S.mis[k]={w,p:t[0].length,c:ctxOf(x,ti),id:x.id,t:x.t,n:1,ok:0,at:Date.now(),y:typed}}
+let MF={sort:'n',only:false},DQ=null;
+const misList=()=>{let L=Object.entries(S.mis).map(([k,v])=>({k,...v}));if(MF.only)L=L.filter(o=>o.ok<3);
+ L.sort(MF.sort==='n'?(a,b)=>b.n-a.n||b.at-a.at:MF.sort==='new'?(a,b)=>b.at-a.at:(a,b)=>a.w.localeCompare(b.w));return L};
+function misStats(){const L=Object.values(S.mis),m=L.filter(o=>o.ok>=3).length;
+ $('#stats').innerHTML=`<div><b>${L.length}</b><span>个错词</span></div><div><b>${L.length-m}</b><span>待复习</span></div><div><b>${m}</b><span>已掌握</span></div>`;$('#nM').textContent=L.length}
+function misHome(){
+ DQ=null;misStats();const L=misList();
+ if(!Object.keys(S.mis).length){$('#app').innerHTML='<div class="soon"><h2>错词本还是空的</h2><p>在「完形填空」里做题、点「检查答案」后，填错的单词会自动收进这里，之后可以集中默写。</p></div>';return}
+ $('#app').innerHTML=`
+ <div class="bar">
+  <button class="pri big" id="dAll">开始默写（${L.length} 个）</button>
+  <select id="msort" aria-label="排序"><option value="n">错得最多</option><option value="new">最近错的</option><option value="az">按字母</option></select>
+  <label class="chip" style="display:flex;align-items:center;gap:6px;min-height:44px"><input type="checkbox" id="monly" ${MF.only?'checked':''}>只看没掌握的</label>
+ </div>
+ <p class="info">默写时会给出原句和字母数，可以点「朗读」听发音。连续默写对 3 次算「已掌握」。</p>
+ <div class="mgrid">${L.map(o=>`<div class="mw${o.ok>=3?' done':''}"><div class="mwt"><b>${esc(o.w.slice(0,o.p))}<u>${esc(o.w.slice(o.p))}</u></b><span class="${o.ok>=3?'st ok':'hot'}">${o.ok>=3?'已掌握':'错 '+o.n+' 次'}</span></div>
+  <p>${esc(o.c[0])}<mark>${esc(o.w)}</mark>${esc(o.c[1])}</p>
+  <div class="meta"><button class="lnk" data-go="${o.id}">${esc(o.t)}</button>${o.y?`<span class="tag">你填的：${esc(o.w.slice(0,o.p)+o.y)}</span>`:''}<button class="lnk del" data-del="${esc(o.k)}" aria-label="删除">删除</button></div></div>`).join('')||'<p class="empty">没有符合条件的单词。</p>'}</div>`;
+ $('#msort').value=MF.sort;
+ $('#msort').onchange=e=>{MF.sort=e.target.value;misHome()};
+ $('#monly').onchange=e=>{MF.only=e.target.checked;misHome()};
+ $('#dAll').onclick=()=>{if(L.length){DQ={L:L.slice().sort(()=>Math.random()-.5),i:0,c:0};dict()}};
+ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>goCloze(b.dataset.go));
+ document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{delete S.mis[b.dataset.del];store.set(S);misHome()});
+}
+function dict(){
+ const {L,i}=DQ;if(i>=L.length){$('#app').innerHTML=`<div class="soon"><h2>这一轮默写完了</h2><p>${L.length} 个里对了 ${DQ.c} 个。</p><div class="row" style="justify-content:center"><button class="pri" id="again">再来一轮</button><button id="bk">回到错词本</button></div></div>`;
+  $('#again').onclick=()=>{DQ={L:misList().sort(()=>Math.random()-.5),i:0,c:0};dict()};$('#bk').onclick=misHome;return}
+ const o=L[i];
+ $('#app').innerHTML=`<button class="back" id="back">← 回到错词本</button>
+ <section class="paper dict"><p class="info">第 ${i+1} / ${L.length} 个 · 对了 ${DQ.c} 个</p>
+  <p class="txt">${esc(o.c[0])}<span class="gap">${o.w[0]}${'_'.repeat(o.w.length-1)}</span>${esc(o.c[1])}</p>
+  <p class="info">共 ${o.w.length} 个字母，首字母已给出。<span id="hint"></span></p>
+  <input id="din" class="din" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="默写整个单词" placeholder="输入整个单词，按回车检查">
+  <div class="row">${canSpeak?'<button id="say">🔊 朗读</button>':''}<button id="hb">提示：显示原题给的部分</button><button class="pri" id="dchk">检查</button><button id="skip">跳过</button><span class="res" id="dres"></span></div>
+ </section>`;
+ const inp=$('#din');inp.focus();let done=false;
+ const next=()=>{DQ.i++;dict()};
+ const chk=()=>{if(done){next();return}const v=inp.value.trim().toLowerCase();if(!v)return;done=true;
+  const ok=v===o.w.toLowerCase(),m=S.mis[o.k];
+  if(m){if(ok)m.ok++;else{m.ok=0;m.n++}store.set(S)}
+  if(ok)DQ.c++;
+  $('#dres').className='res '+(ok?'ok':'bad');$('#dres').innerHTML=ok?`正确${m&&m.ok>=3?'，已掌握':''}`:`正确拼写：${esc(o.w)}`;
+  $('#dchk').textContent='下一个';inp.classList.add(ok?'ok':'bad')};
+ inp.onkeydown=e=>{if(e.key==='Enter')chk()};
+ $('#dchk').onclick=chk;$('#skip').onclick=next;$('#back').onclick=misHome;
+ $('#hb').onclick=()=>{$('#hint').textContent=' 原题给的部分：'+o.w.slice(0,o.p)};
+ if($('#say'))$('#say').onclick=()=>{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(o.w);u.lang='en-US';u.rate=.85;speechSynthesis.speak(u)};
+}
+function goCloze(id){tab='cloze';document.querySelectorAll('[data-tab]').forEach(o=>o.setAttribute('aria-selected',o.dataset.tab==='cloze'));if(location.hash==='#q-'+id)route();else location.hash='q-'+id}
 function soon(name){$('#app').innerHTML=`<div class="soon"><h2>${name}</h2><p>这一栏的 2026 真题正在从你的文件夹里整理，整理好后会出现在这里。</p></div>`}
 function route(){
  setHead();
  if(tab==='build'||tab==='resp'){loadX(tab);return}
+ if(tab==='mis'){misHome();return}
  if(tab!=='cloze'){soon({disc:'学术讨论',mail:'邮件写作',talk:'口语面试'}[tab]);return}
  const h=location.hash.slice(1);
  if(h.startsWith('q-'))view(h.slice(2));else home()}
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(o=>o.setAttribute('aria-selected',o===b));if(tab==='cloze')location.hash='';route()});
 window.addEventListener('hashchange',()=>{if(tab==='cloze')route()});
+$('#nM').textContent=Object.keys(S.mis).length;
 fetch('cloze.json').then(r=>r.json()).then(d=>{DATA=d;if(tab==='cloze')route()}).catch(()=>{$('#app').innerHTML='<p class="empty">题目加载失败，请刷新页面。</p>'});
 }
 </script>
