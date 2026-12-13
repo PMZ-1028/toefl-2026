@@ -262,7 +262,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let EX=null,DATA=[],tab='cloze',q='',month='all',date='all',sort='hot',status='all';
 const store={get(){try{return JSON.parse(localStorage.getItem('toefl26')||'{}')}catch(e){return{}}},set(v){try{localStorage.setItem('toefl26',JSON.stringify(v))}catch(e){}}};
-let S=store.get();S.r=S.r||{};S.star=S.star||{};
+let S=store.get();S.r=S.r||{};S.tt=S.tt||{};S.star=S.star||{};
 const plain=x=>x.x.map(t=>typeof t==='string'?t:t[0]+t[1]).join('');
 const monthOf=d=>d.k>=2000?'集':String(Math.floor(d.k/100));
 function months(){const m=new Set();DATA.forEach(x=>x.d.forEach(d=>m.add(monthOf(d))));return [...m].sort((a,b)=>(a==='集')-(b==='集')||a-b)}
@@ -328,7 +328,7 @@ function card(x){
  const r=S.r[x.id],n=x.d.length;
  const has=x.id in S.r,st='';
  const ds=x.d.slice(0,3).map(d=>`<span class="tag">${esc(d.l)}</span>`).join('')+(n>3?`<span class="tag">+${n-3}</span>`:'');
- return `<button class="card${has?(r===10?' done':' wrong'):''}" data-id="${x.id}">${has?`<span class="badge ${r===10?'ok':'bad'}">✓ 已练习 · ${r}/10</span>`:''}<h3>${S.star[x.id]?'★ ':''}${esc(x.t)}</h3><p>${esc(plain(x).slice(0,140))}</p><div class="meta">${n>=3?`<span class="hot">考过 ${n} 次</span>`:`<span>考过 ${n} 次</span>`}${ds}${st}</div></button>`}
+ return `<button class="card${has?(r===10?' done':' wrong'):''}" data-id="${x.id}">${has?`<span class="badge ${r===10?'ok':'bad'}">✓ 已练习 · ${r}/10${S.tt[x.id]!=null?' · '+fmtT(S.tt[x.id]):''}</span>`:''}<h3>${S.star[x.id]?'★ ':''}${esc(x.t)}</h3><p>${esc(plain(x).slice(0,140))}</p><div class="meta">${n>=3?`<span class="hot">考过 ${n} 次</span>`:`<span>考过 ${n} 次</span>`}${ds}${st}</div></button>`}
 function view(id){
  const L=list(),x=DATA.find(o=>o.id===id);if(!x){location.hash='';return}
  const i=L.findIndex(o=>o.id===id);let b=0;
@@ -342,7 +342,7 @@ function view(id){
    <div class="txt">${body}</div>
    <div class="acts">
     <button class="pri" id="chk">检查答案</button><button id="show">显示答案</button><button id="reset">重做</button>
-    <button id="star">${S.star[id]?'★ 已收藏':'☆ 收藏'}</button>${id in S.r?'<label class="ck2" title="不勾选时，这次只是练习，不会覆盖原来的成绩"><input type="checkbox" id="cnt"> 这次计入成绩</label>':''}<span class="score" id="score">${id in S.r?'记录成绩 '+S.r[id]+'/10':''}</span>
+    <button id="star">${S.star[id]?'★ 已收藏':'☆ 收藏'}</button>${id in S.r?'<label class="ck2" title="不勾选时，这次只是练习，不会覆盖原来的成绩"><input type="checkbox" id="cnt"> 这次计入成绩</label>':''}<span class="score" id="score">${id in S.r?'记录成绩 '+S.r[id]+'/10'+(S.tt[id]!=null?' · 用时 '+fmtT(S.tt[id]):''):''}</span>
    </div>
   </section>
   <aside>
@@ -355,8 +355,8 @@ function view(id){
  const fixShow=el=>{if(el.nextElementSibling&&el.nextElementSibling.classList.contains('ans'))return;const t=x.x[+el.dataset.i];el.insertAdjacentHTML('afterend',`<span class="ans">${esc(t[0]+t[1])}</span>`)};
  ins.forEach((el,k)=>{el.oninput=()=>{el.classList.remove('ok','bad');if(el.value.length>=el.maxLength&&ins[k+1])ins[k+1].focus()};
   el.onkeydown=e=>{if(e.key==='Enter'){check();showExpl()}if(e.key==='Backspace'&&!el.value&&ins[k-1]){ins[k-1].focus();e.preventDefault()}}});
- function check(){tStop('c');let c=0;ins.forEach(el=>{const v=el.value.trim().toLowerCase(),ok=v===el.dataset.a;el.classList.toggle('ok',ok);el.classList.toggle('bad',!ok);c+=ok;if(el.nextElementSibling&&el.nextElementSibling.classList.contains('ans'))el.nextElementSibling.remove();if(!ok){addMis(x,+el.dataset.i,v);fixShow(el)}});
-  const counts=!(id in S.r)||($('#cnt')&&$('#cnt').checked);$('#score').textContent=`${c}/10`+(counts?'':` · 练习，不计入（记录仍为 ${S.r[id]}/10）`)+(c<10?` · ${10-c} 个错词已收进错词本`:'');const sc=$('#score'),pap=$('.paper');sc.classList.toggle('win',c===10);sc.classList.toggle('part',c<10);pap.classList.toggle('win',c===10);pap.querySelector('.winbar')?.remove();if(c===10){sc.textContent='🎉 全对 10/10'+(counts?'':' · 练习，不计入');pap.querySelector('.ins').insertAdjacentHTML('afterend','<div class="winbar"><b>✓</b> 10 个空全部正确，干得漂亮！</div>')}if(counts){S.r[id]=c;logDone('cloze',id)}store.set(S);stats();$('#nM').textContent=Object.keys(S.mis).length}
+ let used=null;function check(){const u0=tStop('c');if(u0!=null)used=u0;let c=0;ins.forEach(el=>{const v=el.value.trim().toLowerCase(),ok=v===el.dataset.a;el.classList.toggle('ok',ok);el.classList.toggle('bad',!ok);c+=ok;if(el.nextElementSibling&&el.nextElementSibling.classList.contains('ans'))el.nextElementSibling.remove();if(!ok){addMis(x,+el.dataset.i,v);fixShow(el)}});
+  const counts=!(id in S.r)||($('#cnt')&&$('#cnt').checked);$('#score').textContent=`${c}/10`+(counts?'':` · 练习，不计入（记录仍为 ${S.r[id]}/10）`)+(c<10?` · ${10-c} 个错词已收进错词本`:'');const sc=$('#score'),pap=$('.paper');sc.classList.toggle('win',c===10);sc.classList.toggle('part',c<10);pap.classList.toggle('win',c===10);pap.querySelector('.winbar')?.remove();if(c===10){sc.textContent='🎉 全对 10/10'+(counts?'':' · 练习，不计入');pap.querySelector('.ins').insertAdjacentHTML('afterend','<div class="winbar"><b>✓</b> 10 个空全部正确，干得漂亮！</div>')}if(counts){S.r[id]=c;if(used!=null)S.tt[id]=used;else delete S.tt[id];logDone('cloze',id)}if(used!=null)sc.textContent+=' · 用时 '+fmtT(used);store.set(S);stats();$('#nM').textContent=Object.keys(S.mis).length}
  const blIdx=x.x.map((t,ti)=>typeof t==='string'?-1:ti).filter(v=>v>=0);let HL=[];
  function showExpl(){
   if(!EX){fetch('expl.json').then(r=>r.json()).then(d=>{EX=d;showExpl()}).catch(()=>{});return}
@@ -424,7 +424,7 @@ function xlist(t){
  return L}
 function meta(x,R){
  const n=x.d.length,r=R[x.id];
- return `${n>=3?`<span class="hot">考过 ${n} 次</span>`:`<span>考过 ${n} 次</span>`}${x.d.slice(0,4).map(l=>`<span class="tag">${esc(l)}</span>`).join('')}${n>4?`<span class="tag" title="${esc(x.d.slice(4).join('、'))}">+${n-4}</span>`:''}${r!==undefined?`<span class="badge ${r?'ok':'bad'}">✓ 已练习 · ${r?'上次对了':'上次错了'}</span>`:''}`}
+ return `${n>=3?`<span class="hot">考过 ${n} 次</span>`:`<span>考过 ${n} 次</span>`}${x.d.slice(0,4).map(l=>`<span class="tag">${esc(l)}</span>`).join('')}${n>4?`<span class="tag" title="${esc(x.d.slice(4).join('、'))}">+${n-4}</span>`:''}${r!==undefined?`<span class="badge ${r?'ok':'bad'}">✓ 已练习 · ${r?'上次对了':'上次错了'}${S.tt[x.id]!=null?' · '+fmtT(S.tt[x.id]):''}</span>`:''}`}
 const starBtn=id=>`<button data-act="star">${S.star[id]?'★ 已收藏':'☆ 收藏'}</button>`;
 function shuffle(a){const o=a.slice();for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}if(o.length>1&&o.every((v,i)=>v===a[i]))o.reverse();return o}
 function wItem(x,i){
@@ -484,16 +484,16 @@ function xclick(t,e){
  const id=art.dataset.id,x=XD[t].find(o=>o.id===id),res=art.querySelector('.res'),ansx=art.querySelector('.ansx');
  const tile=e.target.closest('.tile'),opt=e.target.closest('.opt'),act=(e.target.closest('[data-act]')||{}).dataset?.act;
  if(!art.dataset.timed&&(t==='build'?tile:(act==='say'||act==='en'||act==='zh')))tStart(id,art.querySelector('.tmr'),LIM[t]);
- const save=ok=>{const cb=art.querySelector('[data-cnt]');if(cb&&!cb.checked){res.textContent+=`（练习，不计入；记录仍为${RS(t)[id]?'对':'错'}）`;return}RS(t)[id]=ok?1:0;logDone(t,id);store.set(S);xstats();art.classList.remove('done','wrong');art.classList.add(ok?'done':'wrong')};
+ const save=ok=>{const cb=art.querySelector('[data-cnt]');if(cb&&!cb.checked){res.textContent+=`（练习，不计入；记录仍为${RS(t)[id]?'对':'错'}）`;return}RS(t)[id]=ok?1:0;if(art.dataset.used!=null)S.tt[id]=+art.dataset.used;else delete S.tt[id];logDone(t,id);store.set(S);xstats();art.classList.remove('done','wrong');art.classList.add(ok?'done':'wrong')};
  if(tile){const slot=art.querySelector('.slot'),pool=art.querySelector('.pool');(tile.parentNode===pool?slot:pool).appendChild(tile);slot.classList.remove('ok','bad');res.textContent='';res.className='res';art.classList.remove('win');return}
- if(opt&&!art.dataset.done){tStop(id);art.dataset.timed=1;
+ if(opt&&!art.dataset.done){const u0=tStop(id);if(u0!=null)art.dataset.used=u0;art.dataset.timed=1;
   art.dataset.done=1;const ok=opt.dataset.k===x.a;
   art.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.dataset.k===x.a)b.classList.add('ok')});
   if(!ok)opt.classList.add('bad');
   res.textContent=ok?'🎉 答对了':'答错了，正确答案 '+x.a;res.className='res '+(ok?'ok win':'bad');art.classList.toggle('win',ok);
   const l=art.querySelector('.lis');l.dataset.en=1;l.querySelector('[data-act=en]').setAttribute('aria-pressed',true);
   ansx.innerHTML=x.n?`<p class="note"><b>难点：</b>${esc(x.n)}</p>`:'';save(ok);return}
- if(act==='chk'){tStop(id);art.dataset.timed=1;
+ if(act==='chk'){const u0=tStop(id);if(u0!=null)art.dataset.used=u0;art.dataset.timed=1;
   const slot=art.querySelector('.slot'),left=art.querySelectorAll('.pool .tile').length;
   const built=[...slot.querySelectorAll('.tile')].map(b=>b.textContent).join(' ');
   if(!built){res.textContent='先点词块排一排';res.className='res';return}
@@ -592,7 +592,7 @@ function planStat(sec){
  const done=L.filter(x=>C.sc(x.id)).length,left=L.length-done,daysLeft=Math.max(0,dayN(P.end)-T+1);
  const cs=dayN(P.start)+Math.max(0,Math.floor((T-dayN(P.start))/P.cycle))*P.cycle;
  const inCyc=L.filter(x=>dl[x.id]&&dayN(dl[x.id])>=cs).length;
- return {L,done,left,daysLeft,inCyc,day:T-cs+1,need:Math.min(left,Math.ceil(left/Math.max(1,daysLeft))*P.cycle),acc:accOf(sec,L)}}
+ return {L,done,left,daysLeft,inCyc,day:T-cs+1,need:Math.min(left,Math.ceil(left/Math.max(1,daysLeft))*P.cycle),acc:accOf(sec,L),avg:(a=>a.length?Math.round(a.reduce((p,q)=>p+q,0)/a.length):null)(L.filter(x=>C.sc(x.id)&&S.tt[x.id]!=null).map(x=>S.tt[x.id]))}}
 const bar=(v,max,cls)=>`<div class="pbar ${cls||''}"><i style="width:${max?Math.min(100,Math.round(v/max*100)):0}%"></i></div>`;
 const pct=v=>v==null?'—':Math.round(v*100)+'%';
 function planCard(sec){
@@ -608,7 +608,7 @@ function planCard(sec){
   <div class="pg">
    <div class="pi"><div class="pl"><span>总进度</span><b>${st.done} / ${st.L.length} ${C.u}</b></div>${bar(st.done,st.L.length)}</div>
    <div class="pi"><div class="pl"><span>${cycTxt}</span><b>${st.inCyc} / ${per}</b></div>${bar(st.inCyc,per,ok?'ok':'')}<small>${hint}</small></div>
-   <div class="pi"><div class="pl"><span>正确率 · 目标 ${P.acc}%</span><b class="${accCls(st.acc)}">${pct(st.acc)}</b></div>${bar(st.acc||0,1,accCls(st.acc))}<small>高频题 <b class="${accCls(accH)}">${pct(accH)}</b>${(P.res||[]).length?` · 模考预留：${P.res.map(esc).join('、')} <button class="lnk" data-plan="mock">去做模考</button>`:''}</small></div>
+   <div class="pi"><div class="pl"><span>正确率 · 目标 ${P.acc}%</span><b class="${accCls(st.acc)}">${pct(st.acc)}</b></div>${bar(st.acc||0,1,accCls(st.acc))}<small>${st.avg!=null?`平均用时 <b class="${LIM[sec]&&st.avg>LIM[sec]?'bad':'ok'}">${fmtT(st.avg)}</b>（${LIM[sec]?'限时 '+fmtT(LIM[sec]):'未限时'}） · `:''}高频题 <b class="${accCls(accH)}">${pct(accH)}</b>${(P.res||[]).length?` · 模考预留：${P.res.map(esc).join('、')} <button class="lnk" data-plan="mock">去做模考</button>`:''}</small></div>
   </div></div>`}
 function wirePlan(sec){
  document.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>{const a=b.dataset.plan;
@@ -666,7 +666,7 @@ function tlWire(redraw){document.querySelectorAll('#app [data-tl]').forEach(b=>b
  document.querySelectorAll('#app [data-tlset]').forEach(b=>b.onclick=()=>{const p=b.parentNode,m=+p.querySelector('[data-tm]').value||0,sec=+p.querySelector('[data-ts]').value||0,t=Math.max(0,Math.min(3600,m*60+sec));S.tl=S.tl||{};S.tl[b.dataset.tlset]=t;store.set(S);redraw()})}
 const fmtT=s=>{s=Math.abs(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function tStart(key,el,lim){if(TM[key]||!el)return;const t0=Date.now();const tick=()=>{if(!el.isConnected){clearInterval(TM[key]&&TM[key].iv);delete TM[key];return}const u=Math.floor((Date.now()-t0)/1000),r=lim-u;if(!lim){el.className='tmr';el.textContent='⏱ 用时 '+fmtT(u);return}el.className='tmr'+(r<0?' over':r<=Math.min(30,lim/4)?' warn':'');el.textContent=r>=0?'⏱ '+fmtT(r):'已超时 '+fmtT(r)};TM[key]={t0,lim,el,iv:setInterval(tick,500)};tick()}
-function tStop(key){const T=TM[key];if(!T)return;clearInterval(T.iv);delete TM[key];const u=Math.floor((Date.now()-T.t0)/1000);if(T.el.isConnected){const ov=T.lim&&u>T.lim;T.el.className='tmr fin'+(ov?' over':'');T.el.textContent=(ov?'超时 '+fmtT(u-T.lim)+' · ':'')+'用时 '+fmtT(u)}}
+function tStop(key){const T=TM[key];if(!T)return;clearInterval(T.iv);delete TM[key];const u=Math.floor((Date.now()-T.t0)/1000);if(T.el.isConnected){const ov=T.lim&&u>T.lim;T.el.className='tmr fin'+(ov?' over':'');T.el.textContent=(ov?'超时 '+fmtT(u-T.lim)+' · ':'')+'用时 '+fmtT(u)}return u}
 function soon(name){$('#app').innerHTML=`<div class="soon"><h2>${name}</h2><p>这一栏的 2026 真题正在从你的文件夹里整理，整理好后会出现在这里。</p></div>`}
 function route(){
  setHead();
