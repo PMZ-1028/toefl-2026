@@ -673,13 +673,14 @@ function planCard(sec){
  return `<div class="plan">
   <div class="ph"><div><b>目标与计划</b><span>${fmtD(P.end)}前 · ${st.daysLeft>0?'还剩 '+st.daysLeft+' 天':'已到期'}</span></div><div class="pa"><button class="big" data-plan="go">开始今天的任务</button><button class="ghost" data-plan="edit">修改</button></div></div>
   <div class="pg">
-   <div class="pi"><div class="pl"><span>总进度</span><b>${st.done} / ${st.L.length} ${C.u}</b></div>${bar(st.done,st.L.length)}</div>
+   <div class="pi"><div class="pl"><span>总进度 · 目标内已做</span><b>${st.done} / ${st.L.length} ${C.u}</b></div>${bar(st.done,st.L.length)}${(()=>{const ids=new Set(st.L.map(x=>x.id)),out=C.all().filter(x=>C.sc(x.id)&&!ids.has(x.id));return `<small>${out.length?`另有 ${out.length} ${C.u}做过但不在目标内（${out.slice(0,3).map(x=>esc(x.t||x.q||'')).join('、')}${out.length>3?' 等':''}），不算进度 · `:''}<button class="lnk" data-plan="donelist">看目标内做过的</button></small>`})()}</div>
    <div class="pi"><div class="pl"><span>${cycTxt}</span><b>${st.inCyc} / ${per}</b></div>${bar(st.inCyc,per,ok?'ok':'')}<small>${hint}</small></div>
    <div class="pi"><div class="pl"><span>正确率 · 目标 ${P.acc}%</span><b class="${accCls(st.acc)}">${pct(st.acc)}</b></div>${bar(st.acc||0,1,accCls(st.acc))}<small>${st.avg!=null?`用时中位数 <b class="${LIM[sec]&&st.avg>LIM[sec]?'bad':'ok'}">${fmtT(st.avg)}</b>（${LIM[sec]?'限时 '+fmtT(LIM[sec]):'未限时'}） · `:''}高频题 <b class="${accCls(accH)}">${pct(accH)}</b>${(P.res||[]).length?` · 模考预留：${P.res.map(esc).join('、')} <button class="lnk" data-plan="mock">去做模考</button>`:''}</small></div>
   </div></div>`}
 function wirePlan(sec){
  document.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>{const a=b.dataset.plan;
   if(a==='edit')planEdit(sec);
+  if(a==='donelist'){S.sc=S.sc||{};S.sc[sec]='plan';store.set(S);if(sec==='cloze'){status='done';q='';month='all';date='all';home()}else{Object.assign(XF[sec],{st:'done',q:'',c:'all',m:'all',d:'all',n:200});xhome(sec)}}
   if(a==='go'){if(sec==='cloze'){status='plan';q='';month='all';date='all';home()}else{Object.assign(XF[sec],{st:'plan',q:'',c:'all',m:'all',d:'all',n:20});xhome(sec)}}
   if(a==='mock'){const l=S.plan[sec].res[0];if(sec==='cloze'){status='all';month='all';date=l;home()}else{Object.assign(XF[sec],{st:'all',m:'all',d:l,n:20});xhome(sec)}}})}
 function planEdit(sec){
