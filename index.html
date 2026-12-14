@@ -83,6 +83,10 @@ aside h4{margin:0 0 8px;font-size:15px}
 aside ul{margin:0;padding-left:18px;font-size:14px}
 aside li{margin:4px 0}
 aside li small{display:block;color:var(--mute);font-size:12px;word-break:break-all}
+.hrec{max-height:420px;overflow:auto}.hr{padding:10px 0;border-top:1px solid var(--line)}.hr:first-child{border-top:0;padding-top:2px}
+.hs{display:flex;justify-content:space-between;align-items:baseline}.hk{font-size:13px;color:var(--mute)}.hk em{font-style:normal;font-size:11px;border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-left:6px}.hs b{font-size:17px}.hs b.ok{color:var(--ok)}.hs b.bad{color:var(--bad)}
+.hr dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:6px 0 4px;font-size:13.5px}.hr dt{color:var(--mute)}.hr dd{margin:0;font-variant-numeric:tabular-nums}
+.hr .wcap{margin-top:6px}
 .ht{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}.ht th{text-align:left;font-weight:500;color:var(--mute);font-size:12px;padding:0 0 6px;border-bottom:1px solid var(--line)}.ht th:nth-child(n+2),.ht td:nth-child(n+2){text-align:right}
 .ht td{padding:7px 0;border-top:1px solid var(--line)}.ht tr.hasw td{padding-bottom:3px}.ht tr.wr td{border-top:0;padding:0 0 7px;text-align:left!important}.ht td.ok{color:var(--ok);font-weight:600}.ht td.bad{color:var(--bad);font-weight:600}
 .ht em{font-style:normal;font-size:11px;color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-left:6px}.hn{font-weight:400;color:var(--mute);font-size:12px;margin-left:4px}
@@ -343,10 +347,12 @@ function card(x){
  const r=S.r[x.id],n=x.d.length;
  const has=x.id in S.r,st='';
  const ds=x.d.slice(0,3).map(d=>`<span class="tag">${esc(d.l)}</span>`).join('')+(n>3?`<span class="tag">+${n-3}</span>`:'');
- return `<button class="card${has?(r===10?' done':' wrong'):''}" data-id="${x.id}">${has?`<span class="badge ${r===10?'ok':'bad'}">✓ 已练习 · ${r}/10${S.tt[x.id]!=null?' · '+fmtT(S.tt[x.id]):''}</span>`:''}<h3>${S.star[x.id]?'★ ':''}${esc(x.t)}</h3><p>${esc(plain(x).slice(0,140))}</p><div class="meta">${n>=3?`<span class="hot">考过 ${n} 次</span>`:`<span>考过 ${n} 次</span>`}${ds}${st}</div></button>`}
+ return `<button class="card${has?(r===10?' done':' wrong'):''}" data-id="${x.id}">${has?`<span class="badge ${r===10?'ok':'bad'}">✓ 已练习 · ${r}/10${S.tt[x.id]!=null?' · 用时 '+fmtT(S.tt[x.id]):''}</span>`:''}<h3>${S.star[x.id]?'★ ':''}${esc(x.t)}</h3><p>${esc(plain(x).slice(0,140))}</p><div class="meta">${n>=3?`<span class="hot">考过 ${n} 次</span>`:`<span>考过 ${n} 次</span>`}${ds}${st}</div></button>`}
 function histBox(id){let H=(S.h[id]||[]).slice();if(!H.length&&id in S.r)H=[{at:null,c:S.r[id],u:S.tt[id],cnt:true,wr:[]}];H.reverse();
- const dt=t=>{if(!t)return '未记录';const d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
- return `<h4>做题记录${H.length?` <small class="hn">${H.length} 次</small>`:''}</h4>`+(H.length?`<table class="ht"><thead><tr><th>做题日期</th><th>成绩</th><th>答题用时</th></tr></thead><tbody>${H.map(h=>`<tr${h.wr.length?' class="hasw"':''}><td>${dt(h.at)}${h.cnt?'':'<em>练习</em>'}</td><td class="${h.c===10?'ok':'bad'}">${h.c}/10</td><td>${h.u!=null?fmtT(h.u):'—'}</td></tr>${h.wr.length?`<tr class="wr"><td colspan="3"><div class="wcap"><span>你的答案</span><span></span><span>正确答案</span></div>${h.wr.map(([w,y])=>`<div class="wrow"><span class="yw${y?'':' e'}">${y?esc(y):'没填'}</span><span class="ar">→</span><span class="cw">${esc(w)}</span></div>`).join('')}</td></tr>`:''}`).join('')}</tbody></table>`:'<p class="info">暂无记录</p>')}
+ const dt=t=>{if(!t)return '未记录';const d=new Date(t);return (d.getMonth()+1)+'月'+d.getDate()+'日 '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+ const dur=u=>u==null?'未记录':(u>=60?Math.floor(u/60)+' 分 ':'')+(u%60)+' 秒';
+ return `<h4>做题记录${H.length?` <small class="hn">共 ${H.length} 次</small>`:''}</h4>`+(H.length?`<div class="hrec">${H.map((h,k)=>`<div class="hr"><div class="hs"><span class="hk">第 ${H.length-k} 次${h.cnt?'':'<em>练习</em>'}</span><b class="${h.c===10?'ok':'bad'}">${h.c}/10</b></div>
+ <dl><dt>做题日期</dt><dd>${dt(h.at)}</dd><dt>答题用时</dt><dd>${dur(h.u)}</dd></dl>${h.wr.length?`<div class="wcap"><span>你的答案</span><span></span><span>正确答案</span></div>${h.wr.map(([w,y])=>`<div class="wrow"><span class="yw${y?'':' e'}">${y?esc(y):'没填'}</span><span class="ar">→</span><span class="cw">${esc(w)}</span></div>`).join('')}`:''}</div>`).join('')}</div>`:'<p class="info">暂无记录</p>')}
 function view(id){
  const L=list(),x=DATA.find(o=>o.id===id);if(!x){location.hash='';return}
  const i=L.findIndex(o=>o.id===id);let b=0;
@@ -443,7 +449,7 @@ function xlist(t){
  return L}
 function meta(x,R){
  const n=x.d.length,r=R[x.id];
- return `${n>=3?`<span class="hot">考过 ${n} 次</span>`:`<span>考过 ${n} 次</span>`}${x.d.slice(0,4).map(l=>`<span class="tag">${esc(l)}</span>`).join('')}${n>4?`<span class="tag" title="${esc(x.d.slice(4).join('、'))}">+${n-4}</span>`:''}${r!==undefined?`<span class="badge ${r?'ok':'bad'}">✓ 已练习 · ${r?'上次对了':'上次错了'}${S.tt[x.id]!=null?' · '+fmtT(S.tt[x.id]):''}</span>`:''}`}
+ return `${n>=3?`<span class="hot">考过 ${n} 次</span>`:`<span>考过 ${n} 次</span>`}${x.d.slice(0,4).map(l=>`<span class="tag">${esc(l)}</span>`).join('')}${n>4?`<span class="tag" title="${esc(x.d.slice(4).join('、'))}">+${n-4}</span>`:''}${r!==undefined?`<span class="badge ${r?'ok':'bad'}">✓ 已练习 · ${r?'上次对了':'上次错了'}${S.tt[x.id]!=null?' · 用时 '+fmtT(S.tt[x.id]):''}</span>`:''}`}
 const starBtn=id=>`<button data-act="star">${S.star[id]?'★ 已收藏':'☆ 收藏'}</button>`;
 function shuffle(a){const o=a.slice();for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}if(o.length>1&&o.every((v,i)=>v===a[i]))o.reverse();return o}
 function wItem(x,i){
