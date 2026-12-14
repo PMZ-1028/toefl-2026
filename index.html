@@ -247,6 +247,8 @@ mark.cue{background:color-mix(in srgb,var(--acc) 30%,transparent);color:inherit;
 .opt:disabled{cursor:default;color:inherit}
 .note{margin:10px 0 0;font-size:14px;background:var(--teal2);border-radius:10px;padding:10px 12px}
 .card.flash{box-shadow:0 0 0 3px var(--acc);transition:box-shadow .3s}
+.vtop{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.vtop .back{margin:0}
+.vnav{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute)}.vnav button{min-height:36px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font-size:14px;cursor:pointer}.vnav button:hover:not(:disabled){border-color:var(--teal);color:var(--teal)}.vnav button:disabled{opacity:.4;cursor:default}
 .more{display:block;margin:16px auto 0;min-height:44px;border-radius:10px;padding:0 24px;border:1px solid var(--line);background:var(--card)}
 footer{color:var(--mute);font-size:13px;padding:0 0 30px}
 @media(prefers-reduced-motion:no-preference){.card{transition:border-color .15s}}
@@ -358,7 +360,7 @@ function view(id){
  const i=L.findIndex(o=>o.id===id);let b=0;
  const body=x.x.map((t,ti)=>typeof t==='string'?`<span class="tx" data-t="${ti}">${esc(t)}</span>`:`<span class="bl">${esc(t[0])}<input data-i="${ti}" data-a="${esc(t[1].toLowerCase())}" maxlength="${t[1].length}" size="${t[1].length}" style="width:calc(${t[1].length}*1.3ch)" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="第${++b}空，缺 ${t[1].length} 个字母" placeholder="${'_'.repeat(t[1].length)}"></span>`).join('');
  $('#app').innerHTML=`
- <button class="back" id="back">← 返回列表</button>
+ <div class="vtop"><button class="back" id="back">← 返回列表</button><div class="vnav"><button id="prev" ${i<=0?'disabled':''}>← 上一篇</button>${i>=0?`<span>第 ${i+1} / ${L.length} 篇</span>`:''}<button id="next" ${i<0||i>=L.length-1?'disabled':''}>下一篇 →</button></div></div>
  <div class="view">
   <section class="paper">
    <h2>${esc(x.t)}</h2>
@@ -372,8 +374,6 @@ function view(id){
   <aside>
    <div class="box hist" id="hist">${histBox(id)}</div>
    <div class="box"><h4>考过 ${x.d.length} 次</h4><ul>${x.d.map(d=>`<li>${esc(d.l)}${d.f.map(f=>`<small>${esc(f)}</small>`).join('')}</li>`).join('')}</ul></div>
-   <div class="box nav2"><button id="prev" ${i<=0?'disabled':''}>上一篇</button><button id="next" ${i<0||i>=L.length-1?'disabled':''}>下一篇</button></div>
-   <p class="info">${i>=0?`当前列表第 ${i+1} / ${L.length} 篇`:''}</p>
   </aside>
  </div>`;
  const ins=[...document.querySelectorAll('.bl input')];
