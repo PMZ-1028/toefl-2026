@@ -83,6 +83,9 @@ aside h4{margin:0 0 8px;font-size:15px}
 aside ul{margin:0;padding-left:18px;font-size:14px}
 aside li{margin:4px 0}
 aside li small{display:block;color:var(--mute);font-size:12px;word-break:break-all}
+.hist ol.hl{list-style:none;padding:0;margin:0;max-height:340px;overflow:auto}.hist .hl li{padding:8px 0;border-top:1px solid var(--line);margin:0}.hist .hl li:first-child{border-top:0;padding-top:2px}
+.hh{display:flex;justify-content:space-between;align-items:baseline;font-size:14px}.hh b{font-size:15px}.hh b.ok{color:var(--ok)}.hh b.bad{color:var(--bad)}
+.hw2{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.hw2 span{font-size:12px;background:color-mix(in srgb,var(--bad) 9%,transparent);border-radius:6px;padding:1px 6px}.hw2 s{color:var(--bad)}
 .nav2{display:flex;gap:8px}
 .nav2 button{flex:1;min-height:40px;border-radius:999px;font-size:14px;border:1px solid var(--line);background:var(--card)}
 .soon{background:var(--card);border:1px dashed var(--line);border-radius:16px;padding:40px 24px;text-align:center;color:var(--mute)}
@@ -270,7 +273,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let EX=null,DATA=[],tab='cloze',q='',month='all',date='all',sort='hot',status='all';
 const store={get(){try{return JSON.parse(localStorage.getItem('toefl26')||'{}')}catch(e){return{}}},set(v){try{localStorage.setItem('toefl26',JSON.stringify(v))}catch(e){}}};
-let S=store.get();S.r=S.r||{};S.tt=S.tt||{};S.star=S.star||{};
+let S=store.get();S.r=S.r||{};S.tt=S.tt||{};S.h=S.h||{};S.star=S.star||{};
 const plain=x=>x.x.map(t=>typeof t==='string'?t:t[0]+t[1]).join('');
 const monthOf=d=>d.k>=2000?'集':String(Math.floor(d.k/100));
 function months(){const m=new Set();DATA.forEach(x=>x.d.forEach(d=>m.add(monthOf(d))));return [...m].sort((a,b)=>(a==='集')-(b==='集')||a-b)}
@@ -337,6 +340,9 @@ function card(x){
  const has=x.id in S.r,st='';
  const ds=x.d.slice(0,3).map(d=>`<span class="tag">${esc(d.l)}</span>`).join('')+(n>3?`<span class="tag">+${n-3}</span>`:'');
  return `<button class="card${has?(r===10?' done':' wrong'):''}" data-id="${x.id}">${has?`<span class="badge ${r===10?'ok':'bad'}">✓ 已练习 · ${r}/10${S.tt[x.id]!=null?' · '+fmtT(S.tt[x.id]):''}</span>`:''}<h3>${S.star[x.id]?'★ ':''}${esc(x.t)}</h3><p>${esc(plain(x).slice(0,140))}</p><div class="meta">${n>=3?`<span class="hot">考过 ${n} 次</span>`:`<span>考过 ${n} 次</span>`}${ds}${st}</div></button>`}
+function histBox(id){const H=(S.h[id]||[]).slice().reverse(),old=!H.length&&id in S.r;
+ const dt=t=>{const d=new Date(t);return (d.getMonth()+1)+'月'+d.getDate()+'日 '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+ return `<h4>做题记录${H.length?` · ${H.length} 次`:''}</h4>`+(H.length?`<ol class="hl">${H.map((h,k)=>`<li><div class="hh"><span>${dt(h.at)}</span><b class="${h.c===10?'ok':'bad'}">${h.c}/10</b></div><small>${h.u!=null?'用时 '+fmtT(h.u):'没有计时'}${h.cnt?'':' · 练习，不计入'}</small>${h.wr.length?`<div class="hw2">${h.wr.map(([w,y])=>`<span title="正确：${esc(w)}"><s>${y?esc(y):'空'}</s> → ${esc(w)}</span>`).join('')}</div>`:''}</li>`).join('')}</ol>`:old?`<p class="info">更早做过一次，成绩 ${S.r[id]}/10（那时还没有记录时间）。</p>`:'<p class="info">还没做过。点「检查答案」后，每一次的成绩、错的词和做题时间都会记在这里。</p>')}
 function view(id){
  const L=list(),x=DATA.find(o=>o.id===id);if(!x){location.hash='';return}
  const i=L.findIndex(o=>o.id===id);let b=0;
@@ -354,6 +360,7 @@ function view(id){
    </div>
   </section>
   <aside>
+   <div class="box hist" id="hist">${histBox(id)}</div>
    <div class="box"><h4>考过 ${x.d.length} 次</h4><ul>${x.d.map(d=>`<li>${esc(d.l)}${d.f.map(f=>`<small>${esc(f)}</small>`).join('')}</li>`).join('')}</ul></div>
    <div class="box nav2"><button id="prev" ${i<=0?'disabled':''}>上一篇</button><button id="next" ${i<0||i>=L.length-1?'disabled':''}>下一篇</button></div>
    <p class="info">${i>=0?`当前列表第 ${i+1} / ${L.length} 篇`:''}</p>
@@ -363,8 +370,8 @@ function view(id){
  const fixShow=el=>{if(el.nextElementSibling&&el.nextElementSibling.classList.contains('ans'))return;const t=x.x[+el.dataset.i];el.insertAdjacentHTML('afterend',`<span class="ans">${esc(t[0]+t[1])}</span>`)};
  ins.forEach((el,k)=>{el.oninput=()=>{el.classList.remove('ok','bad');if(el.value.length>=el.maxLength&&ins[k+1])ins[k+1].focus()};
   el.onkeydown=e=>{if(e.key==='Enter'){check();showExpl()}if(e.key==='Backspace'&&!el.value&&ins[k-1]){ins[k-1].focus();e.preventDefault()}}});
- let used=null;function check(){const u0=tStop('c');if(u0!=null)used=u0;let c=0;ins.forEach(el=>{const v=el.value.trim().toLowerCase(),ok=v===el.dataset.a;el.classList.toggle('ok',ok);el.classList.toggle('bad',!ok);c+=ok;if(el.nextElementSibling&&el.nextElementSibling.classList.contains('ans'))el.nextElementSibling.remove();if(!ok){addMis(x,+el.dataset.i,v);fixShow(el)}});
-  const counts=!(id in S.r)||($('#cnt')&&$('#cnt').checked);$('#score').textContent=`${c}/10`+(counts?'':` · 练习，不计入（记录仍为 ${S.r[id]}/10）`)+(c<10?` · ${10-c} 个错已收进错题本`:'');const sc=$('#score'),pap=$('.paper');sc.classList.toggle('win',c===10);sc.classList.toggle('part',c<10);pap.classList.toggle('win',c===10);pap.querySelector('.winbar')?.remove();if(c===10){sc.textContent='🎉 全对 10/10'+(counts?'':' · 练习，不计入');pap.querySelector('.ins').insertAdjacentHTML('afterend','<div class="winbar"><b>✓</b> 10 个空全部正确，干得漂亮！</div>')}if(counts){S.r[id]=c;if(used!=null)S.tt[id]=used;else delete S.tt[id];logDone('cloze',id)}if(used!=null)sc.textContent+=' · 用时 '+fmtT(used);store.set(S);stats();$('#nM').textContent=Object.keys(S.mis).length}
+ let used=null,hRec=null;function check(){const u0=tStop('c');if(u0!=null)used=u0;let c=0;const wr=[];ins.forEach(el=>{const v=el.value.trim().toLowerCase(),ok=v===el.dataset.a;el.classList.toggle('ok',ok);el.classList.toggle('bad',!ok);c+=ok;if(el.nextElementSibling&&el.nextElementSibling.classList.contains('ans'))el.nextElementSibling.remove();if(!ok){addMis(x,+el.dataset.i,v);fixShow(el);const tk=x.x[+el.dataset.i];wr.push([tk[0]+tk[1],v?tk[0]+v:''])}});
+  const counts=!(id in S.r)||($('#cnt')&&$('#cnt').checked);$('#score').textContent=`${c}/10`+(counts?'':` · 练习，不计入（记录仍为 ${S.r[id]}/10）`)+(c<10?` · ${10-c} 个错已收进错题本`:'');const sc=$('#score'),pap=$('.paper');sc.classList.toggle('win',c===10);sc.classList.toggle('part',c<10);pap.classList.toggle('win',c===10);pap.querySelector('.winbar')?.remove();if(c===10){sc.textContent='🎉 全对 10/10'+(counts?'':' · 练习，不计入');pap.querySelector('.ins').insertAdjacentHTML('afterend','<div class="winbar"><b>✓</b> 10 个空全部正确，干得漂亮！</div>')}{const H=S.h[id]=S.h[id]||[];if(!hRec){hRec={at:Date.now()};H.push(hRec)}Object.assign(hRec,{c,u:used,cnt:counts,wr});$('#hist').innerHTML=histBox(id)}if(counts){S.r[id]=c;if(used!=null)S.tt[id]=used;else delete S.tt[id];logDone('cloze',id)}if(used!=null)sc.textContent+=' · 用时 '+fmtT(used);store.set(S);stats();$('#nM').textContent=Object.keys(S.mis).length}
  const blIdx=x.x.map((t,ti)=>typeof t==='string'?-1:ti).filter(v=>v>=0);let HL=[];
  function showExpl(){
   if(!EX){fetch('expl.json').then(r=>r.json()).then(d=>{EX=d;showExpl()}).catch(()=>{});return}
