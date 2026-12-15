@@ -238,7 +238,7 @@ mark.cue{background:color-mix(in srgb,var(--acc) 30%,transparent);color:inherit;
 .stem{font:17px/1.5 "Source Serif 4",Georgia,serif;margin:0 0 6px}
 .stem.hide{filter:blur(6px);user-select:none}
 .alt{color:var(--mute);font-size:13px;margin:0 0 8px}
-.pat{font:15px/1.4 ui-monospace,Menlo,monospace;color:var(--mute);margin:0 0 8px}.fxn{font:12.5px system-ui,sans-serif;color:var(--mute)}.slot .bk:not(:empty){min-width:0}
+.pat{font:15px/1.4 ui-monospace,Menlo,monospace;color:var(--mute);margin:0 0 8px}.fxn{font:12.5px system-ui,sans-serif;color:var(--mute)}.slot .bk:not(:empty){min-width:0}.slot .bk:empty{cursor:pointer;transition:box-shadow .15s,background .15s}.slot .bk:empty:hover{background:color-mix(in srgb,var(--teal) 8%,transparent)}.slot .bk.sel:empty{background:color-mix(in srgb,var(--teal) 12%,transparent);box-shadow:inset 0 -2px 0 var(--teal),0 0 0 2px color-mix(in srgb,var(--teal) 35%,transparent);border-radius:6px 6px 0 0}
 .slot{min-height:52px;border:2px dashed var(--line);border-radius:12px;padding:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
 .slot.ok{border-color:var(--ok);border-style:solid}.slot.bad{border-color:var(--bad);border-style:solid}
 .slot:empty::before{content:"点下面的词块，按顺序组成回答";color:var(--mute);font-size:13px;padding:0 6px}
@@ -557,7 +557,6 @@ function wItem(x,i){
  return `<article class="qi${x.id in S.w?(S.w[x.id]?' done':' wrong'):''}" data-id="${x.id}"><div class="qh"><span class="no">${i+1}</span><span class="tag">${esc(x.c)}</span>${meta(x,S.w)}<span class="tmr idle">${LIM.build?'限时 '+fmtT(LIM.build):'计用时'}</span></div>
  <p class="stem">${esc(x.q)}</p>
  ${x.o?`<p class="alt">同一题的其他题干：${x.o.map(esc).join('；')}</p>`:''}
- <p class="pat">${esc(x.p||fr.map(f=>f===null?'___':f).join(' ').replace(/\s+([.?!,])/g,'$1'))}<span class="fxn">${fr.some(f=>f&&!/^[.?!,]+$/.test(f))?' · 已给出的词不在选项里':''}</span></p>
  <div class="slot" aria-label="你的回答">${fr.map(f=>f===null?'<span class="bk"></span>':`<span class="fx${/^[.?!,]+$/.test(f)?' pn':''}" title="题目已给出">${esc(f)}</span>`).join('')}</div>
  <div class="pool">${shuffle(tiles.map((w,j)=>[w,j])).map(([w,j])=>`<button class="tile" data-j="${j}">${esc(w)}</button>`).join('')}</div>
  <div class="row"><button class="pri" data-act="chk">检查</button><button data-act="show">显示答案</button><button data-act="redo">重做</button>${starBtn(x.id)}${x.id in S.w?'<label class="ck2" title="不勾选时，这次只是练习，不会覆盖原来的成绩"><input type="checkbox" data-cnt> 计入成绩</label>':''}<span class="res"></span></div>
@@ -589,7 +588,7 @@ function xhome(t){
   ${t==='resp'?`<span id="vsel" class="vsel"></span><div class="seg" role="group" aria-label="全部题目"><span>全部：</span><button class="tgl" id="gEn" aria-pressed="${!!F.en}">显示原文</button><button class="tgl" id="gZh" aria-pressed="${!!F.zh}">显示中文</button></div>`:''}
  </div>
  <div class="chips" role="group" aria-label="按题型筛选"><button class="chip" data-xc="all" aria-pressed="${F.c==='all'}">全部题型</button>${cats.map(c=>`<button class="chip" data-xc="${esc(c)}" aria-pressed="${F.c===c}">${esc(c)} · ${D.filter(x=>x.c===c).length}</button>`).join('')}</div>
- <div class="lhead">${scopeSeg(t)}<p class="info">共 ${L.length} 道${F.d!=='all'?`，${esc(F.d)} 这场考到的`:''}。${t==='build'?'按顺序点词块组成回答，点已放上去的词块可以退回，然后点「检查」。':'点一个选项马上判对错，并显示难点解析。'}</p></div>
+ <div class="lhead">${scopeSeg(t)}<p class="info">共 ${L.length} 道${F.d!=='all'?`，${esc(F.d)} 这场考到的`:''}。${t==='build'?'点词块会放进第一个空；想放进某个空，就先点那个空再点词块。点已放上去的词块可以退回，然后点「检查」。':'点一个选项马上判对错，并显示难点解析。'}</p></div>
  <div class="qs" id="qs">${L.slice(0,F.n).map((x,i)=>(t==='build'?wItem:lItem)(x,i)).join('')||'<p class="empty">没有符合条件的题目。</p>'}</div>
  ${L.length>F.n?`<button class="more" id="more">再显示 ${Math.min(20,L.length-F.n)} 道（还剩 ${L.length-F.n} 道）</button>`:''}`;
 
@@ -610,8 +609,10 @@ function xclick(t,e){
  const tile=e.target.closest('.tile'),opt=e.target.closest('.opt'),act=(e.target.closest('[data-act]')||{}).dataset?.act;
  if(!art.dataset.timed&&(t==='build'?tile:(act==='say'||act==='en'||act==='zh')))tStart(id,art.querySelector('.tmr'),LIM[t]);
  const save=(ok,y)=>{const cb=art.querySelector('[data-cnt]'),cnt=!(cb&&!cb.checked);(S.xh[id]=S.xh[id]||[]).push({at:Date.now(),ok:ok?1:0,u:art.dataset.used!=null?+art.dataset.used:null,y,cnt:cnt?1:0});store.set(S);const xh=art.querySelector('.xh');if(xh)xh.innerHTML=xhist(t,x);if(!cnt){res.textContent+=`（练习，不计入；记录仍为${RS(t)[id]?'对':'错'}）`;return}RS(t)[id]=ok?1:0;if(art.dataset.used!=null)S.tt[id]=+art.dataset.used;else delete S.tt[id];logDone(t,id);store.set(S);xstats();art.classList.remove('done','wrong');art.classList.add(ok?'done':'wrong')};
+ const bk0=e.target.closest('.bk');
+ if(bk0&&!tile&&t==='build'){if(art.dataset.done||bk0.firstChild)return;const on=!bk0.classList.contains('sel');art.querySelectorAll('.bk.sel').forEach(b=>b.classList.remove('sel'));if(on)bk0.classList.add('sel');if(!art.dataset.timed)tStart(id,art.querySelector('.tmr'),LIM[t]);return}
  if(tile){const slot=art.querySelector('.slot'),pool=art.querySelector('.pool');if(art.dataset.done)return;
-  if(tile.parentNode===pool){const b=slot.querySelector('.bk:empty');if(!b)return;b.appendChild(tile)}else pool.appendChild(tile);
+  if(tile.parentNode===pool){const b=slot.querySelector('.bk.sel:empty')||slot.querySelector('.bk:empty');if(!b)return;b.classList.remove('sel');b.appendChild(tile)}else{const b=tile.parentNode;pool.appendChild(tile);slot.querySelectorAll('.bk.sel').forEach(o=>o.classList.remove('sel'));b.classList.add('sel')}
   slot.classList.remove('ok','bad');slot.querySelectorAll('.bk').forEach(b=>b.classList.remove('ok','bad'));res.textContent='';res.className='res';art.classList.remove('win');ansx.innerHTML='';return}
  if(opt&&!art.dataset.done){const u0=tStop(id);if(u0!=null)art.dataset.used=u0;art.dataset.timed=1;
   art.dataset.done=1;const ok=opt.dataset.k===x.a;
