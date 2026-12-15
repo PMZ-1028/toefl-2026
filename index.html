@@ -466,7 +466,7 @@ function view(id){
   const counts=!(id in S.r)||($('#cnt')&&$('#cnt').checked);$('#score').textContent=`${c}/10`+(counts?'':` · 练习，不计入（记录仍为 ${S.r[id]}/10）`)+(c<10?` · ${10-c} 个错已收进错题本`:'');const sc=$('#score'),pap=$('.paper');sc.classList.toggle('win',c===10);sc.classList.toggle('part',c<10);pap.classList.toggle('win',c===10);pap.querySelector('.winbar')?.remove();if(c===10){sc.textContent='🎉 全对 10/10'+(counts?'':' · 练习，不计入');pap.querySelector('.ins').insertAdjacentHTML('afterend','<div class="winbar"><b>✓</b> 10 个空全部正确，干得漂亮！</div>')}{const H=S.h[id]=S.h[id]||[];if(!H.length&&id in S.r)H.push({at:null,c:S.r[id],u:S.tt[id],cnt:true,wr:[]});if(!hRec){hRec={at:Date.now()};H.push(hRec)}Object.assign(hRec,{c,u:used,cnt:counts,wr});$('#hist').innerHTML=histBox(id)}if(counts){S.r[id]=c;if(used!=null)S.tt[id]=used;else delete S.tt[id];logDone('cloze',id)}if(used!=null)sc.textContent+=' · 用时 '+fmtT(used);store.set(S);stats();$('#nM').textContent=Object.keys(S.mis).length}
  const blIdx=x.x.map((t,ti)=>typeof t==='string'?-1:ti).filter(v=>v>=0);let HL=[];
  function showExpl(){
-  if(!EX){fetch('expl.json').then(r=>r.json()).then(d=>{EX=d;showExpl()}).catch(()=>{});return}
+  if(!EX){fetch('expl.json').then(r=>r.json()).then(d=>{EX=d;if(CHKD||$('#show')?.dataset.on)showExpl()}).catch(()=>{});return}
   const E=EX[id];if(!E)return;
   const bad=i=>{const el=document.querySelector(`.bl input[data-i="${blIdx[i]}"]`);return el&&el.classList.contains('bad')};
   const setOpen=()=>{const nb=E.filter((_,i)=>bad(i)).length;document.querySelectorAll('#expl li').forEach(li=>{const w=bad(+li.dataset.i);li.classList.toggle('open',w);li.classList.toggle('wrong',w)});$('#expl .note2').textContent=(nb?`做错的 ${nb} 个空已经展开，`:'')+'其余的点一下展开。点开时原文里的提示词会高亮。解析由 Claude 编写，不是原卷内容。'};
@@ -487,8 +487,11 @@ function view(id){
   marks.forEach((rs,k)=>{const t=x.x[k],el=document.querySelector(`.tx[data-t="${k}"]`);HL.push([el,el.innerHTML]);
    rs.sort((a,b)=>a[0]-b[0]);let h='',p=0;rs.forEach(([s,e])=>{if(s<p)return;h+=esc(t.slice(p,s))+'<mark class="cue">'+esc(t.slice(s,e))+'</mark>';p=e});el.innerHTML=h+esc(t.slice(p))});
   me.scrollIntoView({block:'nearest',behavior:'smooth'})}
- $('#chk').onclick=()=>{check();showExpl()};
- $('#show').onclick=()=>{ins.forEach(el=>{if(el.value.trim().toLowerCase()!==el.dataset.a)fixShow(el)});showExpl()};
+ let CHKD=false;const shB=()=>$('#show');
+ $('#chk').onclick=()=>{document.querySelectorAll('.ans.peek').forEach(e=>e.remove());const b=shB();delete b.dataset.on;b.textContent='显示答案';CHKD=true;check();showExpl()};
+ $('#show').onclick=()=>{const b=shB();
+  if(b.dataset.on){document.querySelectorAll('.ans.peek').forEach(e=>e.remove());if(!CHKD)$('#expl')?.remove();delete b.dataset.on;b.textContent='显示答案';return}
+  ins.forEach(el=>{if(el.value.trim().toLowerCase()!==el.dataset.a&&!(el.nextElementSibling&&el.nextElementSibling.classList.contains('ans'))){const t=x.x[+el.dataset.i];el.insertAdjacentHTML('afterend',`<span class="ans peek">${esc(t[0]+t[1])}</span>`)}});showExpl();b.dataset.on=1;b.textContent='收起答案'};
  $('#reset').onclick=()=>view(id);
  $('#star').onclick=()=>{S.star[id]=!S.star[id];if(!S.star[id])delete S.star[id];store.set(S);$('#star').textContent=S.star[id]?'★ 已收藏':'☆ 收藏'};
  $('#back').onclick=()=>{if(RET&&RET.to==='mis'){const r=RET;RET=null;tab='mis';document.querySelectorAll('[data-tab]').forEach(o=>o.setAttribute('aria-selected',o.dataset.tab==='mis'));history.replaceState(null,'',location.pathname+location.search);misHome();backTo(r.y);return}location.hash=''};
@@ -652,7 +655,7 @@ function xclick(t,e){
  if(bk0&&!tile&&t==='build'){if(art.dataset.done||bk0.firstChild)return;const on=!bk0.classList.contains('sel');art.querySelectorAll('.bk.sel').forEach(b=>b.classList.remove('sel'));if(on)bk0.classList.add('sel');if(!art.dataset.timed)tStart(id,art.querySelector('.tmr'),LIM[t]);return}
  if(tile){const slot=art.querySelector('.slot'),pool=art.querySelector('.pool');if(art.dataset.done)return;
   if(tile.parentNode===pool){const b=slot.querySelector('.bk.sel:empty')||slot.querySelector('.bk:empty');if(!b)return;b.classList.remove('sel');b.appendChild(tile)}else{const b=tile.parentNode;pool.appendChild(tile);slot.querySelectorAll('.bk.sel').forEach(o=>o.classList.remove('sel'));b.classList.add('sel')}
-  slot.classList.remove('ok','bad');slot.querySelectorAll('.bk').forEach(b=>b.classList.remove('ok','bad'));res.textContent='';res.className='res';art.classList.remove('win');ansx.innerHTML='';return}
+  slot.classList.remove('ok','bad');slot.querySelectorAll('.bk').forEach(b=>b.classList.remove('ok','bad'));res.textContent='';res.className='res';art.classList.remove('win');ansx.innerHTML='';const sb0=art.querySelector('[data-act=show]');if(sb0)sb0.textContent='显示答案';return}
  if(opt&&!art.dataset.done){const u0=tStop(id);if(u0!=null)art.dataset.used=u0;art.dataset.timed=1;
   art.dataset.done=1;const ok=opt.dataset.k===x.a;
   art.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.dataset.k===x.a)b.classList.add('ok')});
@@ -669,8 +672,8 @@ function xclick(t,e){
   slot.classList.toggle('ok',ok);slot.classList.toggle('bad',!ok);art.dataset.done=1;
   res.textContent=ok?'🎉 正确':`✗ 不对 · ${nb} 个位置放错了`;res.className='res '+(ok?'ok win':'bad');art.classList.toggle('win',ok);
   const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
-  ansx.innerHTML=ok?`<p class="ansl ok">✓ 你的句子：<b>${esc(cap(built))}</b></p>${isA?'':`<p class="ansl">这个顺序也对，两部分可以互换。标准答案的顺序是：<b>${esc(x.a)}</b></p>`}`:`<p class="ansl bad">✗ 你的句子：<b>${esc(cap(built))}</b></p><p class="ansl">✓ 正确答案：<b>${esc(x.a)}</b></p>`;save(ok,cap(built));return}
- if(act==='show'){ansx.innerHTML=`<p class="ansl">参考答案：<b>${esc(x.a)}</b></p>`;return}
+  ansx.innerHTML=ok?`<p class="ansl ok">✓ 你的句子：<b>${esc(cap(built))}</b></p>${isA?'':`<p class="ansl">这个顺序也对，两部分可以互换。标准答案的顺序是：<b>${esc(x.a)}</b></p>`}`:`<p class="ansl bad">✗ 你的句子：<b>${esc(cap(built))}</b></p><p class="ansl">✓ 正确答案：<b>${esc(x.a)}</b></p>`;const sb1=art.querySelector('[data-act=show]');if(sb1)sb1.textContent='显示答案';save(ok,cap(built));return}
+ if(act==='show'){const b=e.target.closest('[data-act]'),pk=ansx.querySelector('.peek');if(pk){pk.remove();b.textContent='显示答案'}else{ansx.insertAdjacentHTML('beforeend',`<p class="ansl peek">参考答案：<b>${esc(x.a)}</b></p>`);b.textContent='收起答案'}return}
  if(act==='redo'){tStop(id);const i=+art.querySelector('.no').textContent-1;art.outerHTML=(t==='build'?wItem:lItem)(x,i);return}
  if(act==='star'){S.star[id]=!S.star[id];if(!S.star[id])delete S.star[id];store.set(S);e.target.closest('[data-act]').textContent=S.star[id]?'★ 已收藏':'☆ 收藏';return}
  if(act==='en'||act==='zh'){const l=art.querySelector('.lis'),on=l.dataset[act]!=='1';l.dataset[act]=on?1:0;e.target.closest('[data-act]').setAttribute('aria-pressed',on);return}
