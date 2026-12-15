@@ -247,6 +247,12 @@ mark.cue{background:color-mix(in srgb,var(--acc) 30%,transparent);color:inherit;
 .opt:disabled{cursor:default;color:inherit}
 .note{margin:10px 0 0;font-size:14px;background:var(--teal2);border-radius:10px;padding:10px 12px}
 .card.flash{box-shadow:0 0 0 3px var(--acc);transition:box-shadow .3s}
+.vpos{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.nextb{display:inline-flex;align-items:center;gap:8px;background:var(--acc)!important;border-color:var(--acc)!important;color:#fff!important;font-weight:600;animation:pop .3s ease}.nextb span{transition:transform .15s}.nextb:hover span{transform:translateX(3px)}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}
+.pg{display:flex;flex-direction:column;gap:4px;text-align:left;padding:14px 18px;border:1px solid var(--line);border-radius:14px;background:var(--card);cursor:pointer;color:var(--ink);transition:border-color .15s,box-shadow .15s}
+.pg:hover{border-color:var(--teal);box-shadow:0 4px 14px rgb(0 0 0/.06)}.pg small{font-size:12px;color:var(--mute)}.pg b{font:600 16px/1.35 "Source Serif 4",Georgia,serif}
+.pg.next{grid-column:2;text-align:right;align-items:flex-end}
 .vtop{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.vtop .back{margin:0}
 .vnav{display:flex;align-items:center;gap:2px;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}.vnav span{padding:0 8px}.vnav button{border:0;background:none;color:var(--teal);font-weight:600;font-size:14px;padding:8px 6px;min-height:44px;cursor:pointer}.vnav button:hover:not(:disabled){text-decoration:underline;text-underline-offset:4px}.vnav button:disabled{color:var(--mute);opacity:.45;cursor:default}
 .lhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px}.lhead p.info{margin:0}
@@ -366,7 +372,7 @@ function view(id){
  const i=L.findIndex(o=>o.id===id);let b=0;
  const body=x.x.map((t,ti)=>typeof t==='string'?`<span class="tx" data-t="${ti}">${esc(t)}</span>`:`<span class="bl">${esc(t[0])}<input data-i="${ti}" data-a="${esc(t[1].toLowerCase())}" maxlength="${t[1].length}" size="${t[1].length}" style="width:calc(${t[1].length}*1.3ch)" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="第${++b}空，缺 ${t[1].length} 个字母" placeholder="${'_'.repeat(t[1].length)}"></span>`).join('');
  $('#app').innerHTML=`
- <div class="vtop"><button class="back" id="back">← 返回列表</button><div class="vnav"><button id="prev" ${i<=0?'disabled':''}>‹ 上一篇</button>${i>=0?`<span>${i+1} / ${L.length}</span>`:''}<button id="next" ${i<0||i>=L.length-1?'disabled':''}>下一篇 ›</button></div></div>
+ <div class="vtop"><button class="back" id="back">← 返回列表</button>${i>=0?`<span class="vpos">${i+1} / ${L.length}</span>`:''}</div>
  <div class="view">
   <section class="paper">
    <h2>${esc(x.t)}</h2>
@@ -374,8 +380,9 @@ function view(id){
    <div class="txt">${body}</div>
    <div class="acts">
     <button class="pri" id="chk">检查答案</button><button id="show">显示答案</button><button id="reset">重做</button>
-    <button id="star">${S.star[id]?'★ 已收藏':'☆ 收藏'}</button>${id in S.r?'<label class="ck2" title="不勾选时，这次只是练习，不会覆盖原来的成绩"><input type="checkbox" id="cnt"> 这次计入成绩</label>':''}<span class="score" id="score">${id in S.r?'记录成绩 '+S.r[id]+'/10'+(S.tt[id]!=null?' · 用时 '+fmtT(S.tt[id]):''):''}</span>
+    <button id="star">${S.star[id]?'★ 已收藏':'☆ 收藏'}</button>${id in S.r?'<label class="ck2" title="不勾选时，这次只是练习，不会覆盖原来的成绩"><input type="checkbox" id="cnt"> 这次计入成绩</label>':''}${i>=0&&i<L.length-1?'<button class="nextb" id="nextb" hidden>下一篇 <span>→</span></button>':''}<span class="score" id="score">${id in S.r?'记录成绩 '+S.r[id]+'/10'+(S.tt[id]!=null?' · 用时 '+fmtT(S.tt[id]):''):''}</span>
    </div>
+   <nav class="pager" id="pager">${i>0?`<button class="pg prev" id="prev"><small>← 上一篇</small><b>${esc(L[i-1].t)}</b></button>`:'<span></span>'}${i>=0&&i<L.length-1?`<button class="pg next" id="next"><small>下一篇 →</small><b>${esc(L[i+1].t)}</b></button>`:''}</nav>
   </section>
   <aside>
    <div class="box hist" id="hist">${histBox(id)}</div>
@@ -386,13 +393,13 @@ function view(id){
  const fixShow=el=>{if(el.nextElementSibling&&el.nextElementSibling.classList.contains('ans'))return;const t=x.x[+el.dataset.i];el.insertAdjacentHTML('afterend',`<span class="ans">${esc(t[0]+t[1])}</span>`)};
  ins.forEach((el,k)=>{el.oninput=()=>{el.classList.remove('ok','bad');if(el.value.length>=el.maxLength&&ins[k+1])ins[k+1].focus()};
   el.onkeydown=e=>{if(e.key==='Enter'){check();showExpl()}if(e.key==='Backspace'&&!el.value&&ins[k-1]){ins[k-1].focus();e.preventDefault()}}});
- let used=null,hRec=null;function check(){const u0=tStop('c');if(u0!=null)used=u0;let c=0;const wr=[];ins.forEach(el=>{const v=el.value.trim().toLowerCase(),ok=v===el.dataset.a;el.classList.toggle('ok',ok);el.classList.toggle('bad',!ok);c+=ok;if(el.nextElementSibling&&el.nextElementSibling.classList.contains('ans'))el.nextElementSibling.remove();if(!ok){addMis(x,+el.dataset.i,v);fixShow(el);const tk=x.x[+el.dataset.i];wr.push([tk[0]+tk[1],v?tk[0]+v:''])}});
+ let used=null,hRec=null;function check(){const nb=$('#nextb');if(nb){nb.hidden=false;setTimeout(()=>nb.focus({preventScroll:true}),0)}const u0=tStop('c');if(u0!=null)used=u0;let c=0;const wr=[];ins.forEach(el=>{const v=el.value.trim().toLowerCase(),ok=v===el.dataset.a;el.classList.toggle('ok',ok);el.classList.toggle('bad',!ok);c+=ok;if(el.nextElementSibling&&el.nextElementSibling.classList.contains('ans'))el.nextElementSibling.remove();if(!ok){addMis(x,+el.dataset.i,v);fixShow(el);const tk=x.x[+el.dataset.i];wr.push([tk[0]+tk[1],v?tk[0]+v:''])}});
   const counts=!(id in S.r)||($('#cnt')&&$('#cnt').checked);$('#score').textContent=`${c}/10`+(counts?'':` · 练习，不计入（记录仍为 ${S.r[id]}/10）`)+(c<10?` · ${10-c} 个错已收进错题本`:'');const sc=$('#score'),pap=$('.paper');sc.classList.toggle('win',c===10);sc.classList.toggle('part',c<10);pap.classList.toggle('win',c===10);pap.querySelector('.winbar')?.remove();if(c===10){sc.textContent='🎉 全对 10/10'+(counts?'':' · 练习，不计入');pap.querySelector('.ins').insertAdjacentHTML('afterend','<div class="winbar"><b>✓</b> 10 个空全部正确，干得漂亮！</div>')}{const H=S.h[id]=S.h[id]||[];if(!H.length&&id in S.r)H.push({at:null,c:S.r[id],u:S.tt[id],cnt:true,wr:[]});if(!hRec){hRec={at:Date.now()};H.push(hRec)}Object.assign(hRec,{c,u:used,cnt:counts,wr});$('#hist').innerHTML=histBox(id)}if(counts){S.r[id]=c;if(used!=null)S.tt[id]=used;else delete S.tt[id];logDone('cloze',id)}if(used!=null)sc.textContent+=' · 用时 '+fmtT(used);store.set(S);stats();$('#nM').textContent=Object.keys(S.mis).length}
  const blIdx=x.x.map((t,ti)=>typeof t==='string'?-1:ti).filter(v=>v>=0);let HL=[];
  function showExpl(){
   if(!EX){fetch('expl.json').then(r=>r.json()).then(d=>{EX=d;showExpl()}).catch(()=>{});return}
   const E=EX[id];if(!E||$('#expl'))return;
-  $('.paper').insertAdjacentHTML('beforeend',`<div class="expl" id="expl"><h3>提示词解析</h3><p class="note2">解析由 Claude 编写，不是原卷内容。点任意一条，原文里的提示词会高亮。</p><ol>${E.map(([c,e],i)=>{const t=x.x[blIdx[i]];return `<li data-i="${i}" tabindex="0"><div class="eh"><b>${esc(t[0])}<u>${esc(t[1])}</u></b>${c.length?`<span class="cl">提示词${c.map(w=>`<em>${esc(w)}</em>`).join('')}</span>`:''}</div><p>${esc(e)}</p></li>`}).join('')}</ol></div>`);
+  $('#pager').insertAdjacentHTML('beforebegin',`<div class="expl" id="expl"><h3>提示词解析</h3><p class="note2">解析由 Claude 编写，不是原卷内容。点任意一条，原文里的提示词会高亮。</p><ol>${E.map(([c,e],i)=>{const t=x.x[blIdx[i]];return `<li data-i="${i}" tabindex="0"><div class="eh"><b>${esc(t[0])}<u>${esc(t[1])}</u></b>${c.length?`<span class="cl">提示词${c.map(w=>`<em>${esc(w)}</em>`).join('')}</span>`:''}</div><p>${esc(e)}</p></li>`}).join('')}</ol></div>`);
   document.querySelectorAll('#expl li').forEach(li=>{li.onclick=()=>hl(+li.dataset.i,li);li.onkeydown=e=>{if(e.key==='Enter')hl(+li.dataset.i,li)}})}
  function hl(i,li){
   HL.forEach(([el,h])=>{el.innerHTML=h});HL=[];
@@ -414,7 +421,8 @@ function view(id){
  $('#star').onclick=()=>{S.star[id]=!S.star[id];if(!S.star[id])delete S.star[id];store.set(S);$('#star').textContent=S.star[id]?'★ 已收藏':'☆ 收藏'};
  $('#back').onclick=()=>{if(RET&&RET.to==='mis'){const r=RET;RET=null;tab='mis';document.querySelectorAll('[data-tab]').forEach(o=>o.setAttribute('aria-selected',o.dataset.tab==='mis'));history.replaceState(null,'',location.pathname+location.search);misHome();backTo(r.y);return}location.hash=''};
  if(i>0)$('#prev').onclick=()=>{location.hash='q-'+L[i-1].id};
- if(i>=0&&i<L.length-1)$('#next').onclick=()=>{location.hash='q-'+L[i+1].id};
+ if(i>=0&&i<L.length-1){const go=()=>{location.hash='q-'+L[i+1].id};$('#next').onclick=go;$('#nextb').onclick=go}
+ document.onkeydown=e=>{if(!location.hash.startsWith('#q-'))return;const tg=e.target;if(tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA'))return;if(e.key==='ArrowRight'&&i>=0&&i<L.length-1)location.hash='q-'+L[i+1].id;if(e.key==='ArrowLeft'&&i>0)location.hash='q-'+L[i-1].id};
  tStop('c');tStart('c',$('#tmr'),LIM.cloze);
  ins[0]&&ins[0].focus({preventScroll:true});window.scrollTo(0,0)}
 const XD={};
