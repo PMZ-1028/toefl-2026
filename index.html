@@ -386,7 +386,7 @@ function list(){
  return L}
 function stats(){
  const done=Object.keys(S.r).length,dates=allDates().length;
- $('#stats').innerHTML=`<div><b>${DATA.length}</b><span>篇不同文章</span></div><div><b>${dates}</b><span>场考试/套题</span></div><div><b>${done}</b><span>已练习</span></div>`;
+ $('#stats').innerHTML=`<div><b>${DATA.length}</b><span>篇不同文章</span></div><div><b>${dates}</b><span>场考试/套题</span></div><div><b>${done}</b><span>已练习</span></div><div><b>${done?Math.round(Object.values(S.r).reduce((a,b)=>a+b,0)/done/10*100)+'%':'—'}</b><span>正确率</span></div>`;
  $('#nC').textContent=DATA.length}
 const HEAD={disc:['Academic Discussion 学术讨论 · 读教授和同学的发言，写出你的观点 · 建议 10 分钟、100 词以上','题目来自「2026真题持续更新中」文件夹，按考试日期整理。写的内容和草稿只保存在这台设备的浏览器里。'],mail:['Write an Email 邮件写作 · 按情境和三个要点写一封邮件 · 建议 7 分钟','题目来自「2026真题持续更新中」文件夹，按考试日期整理。写的内容和草稿只保存在这台设备的浏览器里。'],talk:['Take an Interview 口语面试 · 听研究员提问，每题限时作答，可以录音回听','题目来自「2026真题持续更新中」文件夹，按考试日期整理。录音和做题记录只存在这台设备的浏览器里。语音转文字用的是浏览器自带的识别功能（Chrome 会把声音发给 Google 的识别服务）。'],mis:['错题本 · 完形填空里填错的空自动收集 · 拼错的进「词错」默写，没想到 / 用错的进「题错」回原句练','错题只保存在你这台设备的浏览器里，换浏览器或清除网站数据会清空。'],cloze:['新托福 Complete the Words 完形填空 · 按考试日期整理 · 在线填字母、对答案','题目来自「2026真题持续更新中」文件夹里的阅读与真题文件，截图版经文字识别后逐篇校对重排。参考答案按词义和空格数补全，少数截图不清的地方可能与原卷有出入，以原文件为准。'],build:['写作 Build a Sentence 连词成句 · 按句型和考试日期整理 · 点词块排出正确回答','题目来自文件夹里 1–11 月各场写作真题和新托福真题01–12，同一题出现在多场的已合并。有原题词块的用原词块，其余把参考答案拆成单词打乱。答案以各套自带答案为准。'],resp:['听力 Listen and Choose a Response 即时应答 · 92 道难题 · 选出最自然的回应','题目来自文件夹里有听力原文的各套真题，只收了需要判断说话意图、答案不直接回答、或含习语的难题。标 ※ 的题原答案页识别不清，答案是推断的。可以点「朗读题干」用浏览器语音听题，或隐藏题干练听力。']};
 function setHead(){$('#sub').textContent=HEAD[tab]?HEAD[tab][0]:'';$('#foot').textContent=HEAD[tab]?HEAD[tab][1]:'';if(tab==='cloze'){if(DATA.length)stats()}else if(XD[tab])xstats()}
@@ -530,7 +530,7 @@ function loadX(t){
   .catch(()=>{if(tab===t)$('#app').innerHTML='<p class="empty">题目加载失败，请刷新页面。</p>'})}
 function xstats(){
  const D=XD[tab];if(!D)return;const R=RS(tab),done=D.filter(x=>x.id in R).length,ok=D.filter(x=>R[x.id]===1).length,dates=new Set(D.flatMap(x=>x.d)).size;if(WS[tab]){$('#stats').innerHTML=`<div><b>${D.length}</b><span>${WS[tab].u}不同题目</span></div><div><b>${dates}</b><span>场考试/套题</span></div><div><b>${done}</b><span>已做过</span></div>`;return}
- $('#stats').innerHTML=`<div><b>${D.length}</b><span>道不同题目</span></div><div><b>${dates}</b><span>场考试/套题</span></div><div><b>${done}</b><span>已练习${done?'，对 '+ok:''}</span></div>`}
+ $('#stats').innerHTML=`<div><b>${D.length}</b><span>道不同题目</span></div><div><b>${dates}</b><span>场考试/套题</span></div><div><b>${done}</b><span>已练习${done?'，对 '+ok:''}</span></div><div><b>${done?Math.round(ok/done*100)+'%':'—'}</b><span>正确率</span></div>`}
 // ===== 组题计时 =====
 let SET=null;
 const perQ=t=>LIM[t]||REC[t];
