@@ -238,12 +238,12 @@ mark.cue{background:color-mix(in srgb,var(--acc) 30%,transparent);color:inherit;
 .stem{font:17px/1.5 "Source Serif 4",Georgia,serif;margin:0 0 6px}
 .stem.hide{filter:blur(6px);user-select:none}
 .alt{color:var(--mute);font-size:13px;margin:0 0 8px}
-.pat{font:15px/1.4 ui-monospace,Menlo,monospace;color:var(--mute);margin:0 0 8px}
+.pat{font:15px/1.4 ui-monospace,Menlo,monospace;color:var(--mute);margin:0 0 8px}.fxn{font:12.5px system-ui,sans-serif;color:var(--mute)}.slot .bk:not(:empty){min-width:0}
 .slot{min-height:52px;border:2px dashed var(--line);border-radius:12px;padding:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
 .slot.ok{border-color:var(--ok);border-style:solid}.slot.bad{border-color:var(--bad);border-style:solid}
 .slot:empty::before{content:"点下面的词块，按顺序组成回答";color:var(--mute);font-size:13px;padding:0 6px}
-.slot .fx{font:16px "Source Serif 4",Georgia,serif;color:var(--ink);padding:0 2px}
-.slot .bk{display:inline-flex;min-width:64px;min-height:40px;border-bottom:2px solid var(--line);border-radius:0;align-items:stretch}
+.slot .fx{font:600 16px "Source Serif 4",Georgia,serif;color:var(--ink);padding:4px 8px;border-radius:6px;background:color-mix(in srgb,var(--gold,#c98a2b) 14%,transparent)}.slot .fx.pn{background:none;padding:0 2px}
+.slot .bk{display:inline-flex;min-width:64px;justify-content:flex-start;min-height:40px;border-bottom:2px solid var(--line);border-radius:0;align-items:stretch}
 .slot .bk:empty{background:color-mix(in srgb,var(--mute) 6%,transparent);border-radius:6px 6px 0 0}
 .slot .bk.ok .tile{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,var(--card));color:var(--ok)}
 .slot .bk.bad .tile{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 8%,var(--card));color:var(--bad)}
@@ -557,8 +557,8 @@ function wItem(x,i){
  return `<article class="qi${x.id in S.w?(S.w[x.id]?' done':' wrong'):''}" data-id="${x.id}"><div class="qh"><span class="no">${i+1}</span><span class="tag">${esc(x.c)}</span>${meta(x,S.w)}<span class="tmr idle">${LIM.build?'限时 '+fmtT(LIM.build):'计用时'}</span></div>
  <p class="stem">${esc(x.q)}</p>
  ${x.o?`<p class="alt">同一题的其他题干：${x.o.map(esc).join('；')}</p>`:''}
- ${x.p?`<p class="pat">${esc(x.p)}</p>`:''}
- <div class="slot" aria-label="你的回答">${fr.map(f=>f===null?'<span class="bk"></span>':`<span class="fx">${esc(f)}</span>`).join('')}</div>
+ <p class="pat">${esc(x.p||fr.map(f=>f===null?'___':f).join(' ').replace(/\s+([.?!,])/g,'$1'))}<span class="fxn">${fr.some(f=>f&&!/^[.?!,]+$/.test(f))?' · 已给出的词不在选项里':''}</span></p>
+ <div class="slot" aria-label="你的回答">${fr.map(f=>f===null?'<span class="bk"></span>':`<span class="fx${/^[.?!,]+$/.test(f)?' pn':''}" title="题目已给出">${esc(f)}</span>`).join('')}</div>
  <div class="pool">${shuffle(tiles.map((w,j)=>[w,j])).map(([w,j])=>`<button class="tile" data-j="${j}">${esc(w)}</button>`).join('')}</div>
  <div class="row"><button class="pri" data-act="chk">检查</button><button data-act="show">显示答案</button><button data-act="redo">重做</button>${starBtn(x.id)}${x.id in S.w?'<label class="ck2" title="不勾选时，这次只是练习，不会覆盖原来的成绩"><input type="checkbox" data-cnt> 计入成绩</label>':''}<span class="res"></span></div>
  <div class="ansx"></div><div class="xh">${xhist('build',x)}</div></article>`}
