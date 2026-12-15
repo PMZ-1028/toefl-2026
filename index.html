@@ -286,6 +286,8 @@ mark.cue{background:color-mix(in srgb,var(--acc) 30%,transparent);color:inherit;
 .trx{margin-top:6px;padding:8px 10px;border-radius:8px;background:color-mix(in srgb,var(--mute) 7%,transparent);font-size:14px}.trx small{display:block;color:var(--mute);font:12px system-ui,sans-serif;margin-bottom:2px}
 .ivh2{padding-left:18px;margin:0}.ivh2 li{margin:6px 0 10px}.ivh2 audio{width:100%;height:32px}.ivh2 p{margin:4px 0 0;font:13.5px/1.6 "Source Serif 4",Georgia,serif}
 .ivlist{padding-left:20px;font:15px/1.6 "Source Serif 4",Georgia,serif}.ivlist li{margin:10px 0}.ivlist p{margin:0 0 6px}.ivlist audio{height:34px;width:100%;max-width:420px}
+.vrow{display:flex;align-items:center;gap:4px}.vrow .ddo{flex:1}.ddo em{font-style:normal;font-size:11px;color:var(--mute);margin-left:8px}.vtry{flex:none;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--teal);font-size:11px;cursor:pointer}.vtry:hover{background:var(--teal);color:#fff}
+.vsel .ddp,.tlv .ddp{min-width:280px}
 .vpos{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
 .nextb{display:inline-flex;align-items:center;gap:8px;background:var(--acc)!important;border-color:var(--acc)!important;color:#fff!important;font-weight:600;animation:pop .3s ease}.nextb span{transition:transform .15s}.nextb:hover span{transform:translateX(3px)}
 .pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:32px}
@@ -379,7 +381,7 @@ function datePanel(dates,mOf,m,d){
  return `<button class="ddo all" data-set="mon" data-v="all" aria-pressed="${m==='all'&&d==='all'}">全部日期</button>`+[...g].map(([k,ls])=>`<div class="dm"><button class="dmh" data-set="mon" data-v="${k}" aria-pressed="${m===k&&d==='all'}">${monName(k)}</button><div class="dmd">${ls.map(l=>`<button class="dmc" data-set="dat" data-v="${esc(l)}" aria-pressed="${d===l}">${esc(k==='集'?l.replace('新托福真题','真题'):l)}</button>`).join('')}</div></div>`).join('')}
 const dateText=(m,d)=>d!=='all'?d:m!=='all'?monName(m):'全部';
 function ddWire(f){document.querySelectorAll('#app [data-set]').forEach(b=>b.onclick=()=>f(b.dataset.set,b.dataset.v))}
-document.addEventListener('click',e=>{if(e.target.closest('.tlc input,.tlh'))return;const b=e.target.closest('.ddb');document.querySelectorAll('.dd.open').forEach(d=>{if(!b||d!==b.parentNode){d.classList.remove('open');d.firstChild.setAttribute('aria-expanded','false')}});if(b){const o=b.parentNode.classList.toggle('open');b.setAttribute('aria-expanded',o)}});
+document.addEventListener('click',e=>{if(e.target.closest('.tlc input,.tlh,.vtry'))return;const b=e.target.closest('.ddb');document.querySelectorAll('.dd.open').forEach(d=>{if(!b||d!==b.parentNode){d.classList.remove('open');d.firstChild.setAttribute('aria-expanded','false')}});if(b){const o=b.parentNode.classList.toggle('open');b.setAttribute('aria-expanded',o)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.dd.open').forEach(d=>d.classList.remove('open'))});
 const SORTS={hot:'高频优先',new:'最近考过',az:'按标题',cat:'按题型顺序'},STS={all:'全部',plan:'计划内待做',todo:'未练习',done:'已练习',wrong:'有错题',star:'收藏'};
 const ctrl=(s,st,keys,dates,mOf,m,d)=>dd('排序',SORTS[s],keys.map(k=>ddo('sort',k,SORTS[k],s===k)).join(''))+dd('状态',STS[st],Object.keys(STS).map(k=>ddo('st',k,STS[k],st===k)).join(''))+dd('日期',dateText(m,d),datePanel(dates,mOf,m,d),true);
@@ -488,6 +490,18 @@ const nrm=s=>{s=s.toLowerCase().replace(/’/g,"'").replace(/can't/g,'can not').
  [["n't"," not"],["'re"," are"],["'m"," am"],["'ll"," will"],["'ve"," have"],["'s"," is"]].forEach(([a,b])=>{s=s.split(a).join(b)});return s.match(/[a-z0-9-]+/g)||[]};
 const subseq=(a,b)=>{let j=0;for(const w of a){while(j<b.length&&b[j]!==w)j++;if(j===b.length)return false;j++}return true};
 const canSpeak='speechSynthesis' in window;
+// 朗读声音：自动挑系统里最自然的英语声音，也可以自己选
+const VGOOD=[/natural|neural/i,/online/i,/premium|enhanced/i,/google us english/i,/samantha|ava|allison|susan|zoe|evan|nicky|tom|aaron|joelle|noelle/i,/google uk english female/i,/jenny|aria|guy|michelle/i];
+function voices(){if(!canSpeak)return [];return speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang)&&!/novelty|whisper|bells|bad news|good news|organ|zarvox|trinoids|cellos|bubbles|boing|deranged|hysterical|jester|superstar|wobble|albert|fred|junior|ralph|kathy|bahh/i.test(v.name))}
+function vscore(v){let sc=0;VGOOD.forEach((r,i)=>{if(r.test(v.name))sc+=40-i*4});if(/en[-_]US/i.test(v.lang))sc+=6;if(!v.localService)sc+=3;return sc}
+function vbest(){const V=voices();if(!V.length)return null;if(S.voice){const m=V.find(v=>v.name===S.voice);if(m)return m}return V.slice().sort((a,b)=>vscore(b)-vscore(a))[0]}
+function vset(u){const v=vbest();if(v){u.voice=v;u.lang=v.lang}}
+function vpanel(){const V=voices().sort((a,b)=>vscore(b)-vscore(a)),cur=vbest();if(!V.length)return '<div class="tlh">这个浏览器没有可用的英语声音</div>';return `<div class="tlh">选一个听着舒服的声音，点「试听」先听听</div>`+V.slice(0,14).map(v=>`<div class="vrow"><button class="ddo" data-voice="${esc(v.name)}" aria-pressed="${cur&&cur.name===v.name}">${esc(vnm(v))}<em>${esc(v.lang)}</em></button><button class="vtry" data-vtry="${esc(v.name)}" aria-label="试听">▶</button></div>`).join('')}
+const vnm=v=>v.name.replace(/^Microsoft |^Google /,'').replace(/ Online \(Natural\).*$/,' · 自然音').replace(/ - English.*$/,'');
+const vlabel=()=>{const v=vbest();return v?vnm(v).replace(' · 自然音','').slice(0,16):'默认'};
+function vWire(root,redraw){document.querySelectorAll(root+' [data-voice]').forEach(b=>b.onclick=()=>{S.voice=b.dataset.voice;store.set(S);redraw()});document.querySelectorAll(root+' [data-vtry]').forEach(b=>b.onclick=e=>{e.stopPropagation();const v=voices().find(o=>o.name===b.dataset.vtry);speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('Thank you for participating. Could you tell me about your favorite book?');if(v){u.voice=v;u.lang=v.lang}u.rate=.95;speechSynthesis.speak(u)})}
+function vdd(id,redraw){const el=document.getElementById(id);if(!el||!canSpeak)return;const draw=()=>{el.innerHTML=dd('声音',vlabel(),vpanel(),0,'r');vWire('#'+id,()=>{draw();redraw&&redraw()})};draw();if(!voices().length)speechSynthesis.onvoiceschanged=()=>{speechSynthesis.onvoiceschanged=null;draw()}}
+if(canSpeak){speechSynthesis.getVoices();speechSynthesis.addEventListener&&speechSynthesis.addEventListener('voiceschanged',()=>{})}
 function loadX(t){
  if(XD[t]){xstats();xhome(t);return}
  $('#app').innerHTML='<p class="empty">正在加载题目…</p>';
@@ -555,7 +569,7 @@ function xhome(t){
 
 
 
-  ${t==='resp'?`<div class="seg" role="group" aria-label="全部题目"><span>全部：</span><button class="tgl" id="gEn" aria-pressed="${!!F.en}">显示原文</button><button class="tgl" id="gZh" aria-pressed="${!!F.zh}">显示中文</button></div>`:''}
+  ${t==='resp'?`<span id="vsel" class="vsel"></span><div class="seg" role="group" aria-label="全部题目"><span>全部：</span><button class="tgl" id="gEn" aria-pressed="${!!F.en}">显示原文</button><button class="tgl" id="gZh" aria-pressed="${!!F.zh}">显示中文</button></div>`:''}
  </div>
  <div class="chips" role="group" aria-label="按题型筛选"><button class="chip" data-xc="all" aria-pressed="${F.c==='all'}">全部题型</button>${cats.map(c=>`<button class="chip" data-xc="${esc(c)}" aria-pressed="${F.c===c}">${esc(c)} · ${D.filter(x=>x.c===c).length}</button>`).join('')}</div>
  <div class="lhead">${scopeSeg(t)}<p class="info">共 ${L.length} 道${F.d!=='all'?`，${esc(F.d)} 这场考到的`:''}。${t==='build'?'按顺序点词块组成回答，点已放上去的词块可以退回，然后点「检查」。':'点一个选项马上判对错，并显示难点解析。'}</p></div>
@@ -564,7 +578,7 @@ function xhome(t){
 
  const re=()=>{F.n=20;xhome(t)};
  $('#xq').oninput=e=>{F.q=e.target.value.trim().toLowerCase();const p=e.target.selectionStart;re();const n=$('#xq');n.focus();n.setSelectionRange(p,p)};
- ddWire((k,v)=>{if(k==='sort')F.sort=v;if(k==='st')F.st=v;if(k==='mon'){F.m=v;F.d='all'}if(k==='dat'){F.d=v;F.m='all'}re()});wirePlan(t);tlWire(re);scopeWire(re);
+ ddWire((k,v)=>{if(k==='sort')F.sort=v;if(k==='st')F.st=v;if(k==='mon'){F.m=v;F.d='all'}if(k==='dat'){F.d=v;F.m='all'}re()});wirePlan(t);tlWire(re);scopeWire(re);vdd('vsel');
 
  const gset=(k,b)=>{F[k]=!F[k];b.setAttribute('aria-pressed',F[k]);document.querySelectorAll('.lis').forEach(l=>{l.dataset[k]=F[k]?1:0;l.querySelector(`[data-act=${k}]`).setAttribute('aria-pressed',F[k])})};
  if($('#gEn')){$('#gEn').onclick=e=>gset('en',e.currentTarget);$('#gZh').onclick=e=>gset('zh',e.currentTarget)}
@@ -600,7 +614,7 @@ function xclick(t,e){
  if(act==='redo'){tStop(id);const i=+art.querySelector('.no').textContent-1;art.outerHTML=(t==='build'?wItem:lItem)(x,i);return}
  if(act==='star'){S.star[id]=!S.star[id];if(!S.star[id])delete S.star[id];store.set(S);e.target.closest('[data-act]').textContent=S.star[id]?'★ 已收藏':'☆ 收藏';return}
  if(act==='en'||act==='zh'){const l=art.querySelector('.lis'),on=l.dataset[act]!=='1';l.dataset[act]=on?1:0;e.target.closest('[data-act]').setAttribute('aria-pressed',on);return}
- if(act==='say'&&canSpeak){const b=e.target.closest('.play');speechSynthesis.cancel();document.querySelectorAll('.play.on').forEach(o=>o.classList.remove('on'));const u=new SpeechSynthesisUtterance(x.q);u.lang='en-US';u.rate=.95;u.onend=u.onerror=()=>b.classList.remove('on');b.classList.add('on');speechSynthesis.speak(u)}
+ if(act==='say'&&canSpeak){const b=e.target.closest('.play');speechSynthesis.cancel();document.querySelectorAll('.play.on').forEach(o=>o.classList.remove('on'));const u=new SpeechSynthesisUtterance(x.q);u.lang='en-US';u.rate=.95;vset(u);u.onend=u.onerror=()=>b.classList.remove('on');b.classList.add('on');speechSynthesis.speak(u)}
 }
 S.mis=S.mis||{};
 function ctxOf(x,ti){
@@ -672,7 +686,7 @@ function dict(){
  inp.onkeydown=e=>{if(e.key==='Enter')chk()};
  $('#dchk').onclick=chk;$('#skip').onclick=next;$('#back').onclick=()=>{misHome();backTo(MY)};
  $('#hb').onclick=()=>{$('#hint').textContent=' 原题给的部分：'+o.w.slice(0,o.p)};
- if($('#say'))$('#say').onclick=()=>{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(o.w);u.lang='en-US';u.rate=.85;speechSynthesis.speak(u)};
+ if($('#say'))$('#say').onclick=()=>{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(o.w);u.lang='en-US';u.rate=.85;vset(u);speechSynthesis.speak(u)};
 }
 function cprac(){
  const {L,i}=DQ;if(i>=L.length){$('#app').innerHTML=`<div class="soon"><h2>这一轮练完了</h2><p>${L.length} 题里对了 ${DQ.c} 题。</p><div class="row" style="justify-content:center"><button class="pri" id="again">再来一轮</button><button id="bk">回到错题本</button></div></div>`;
@@ -859,7 +873,7 @@ function pview(t,id){
  <div class="view">
   <section class="paper wpaper">
    <h2>${esc(x.t)}</h2>
-   <div class="ins">${W.lab} · ${isT?`共 ${x.q.length} 个问题，每题回答 ${fmtT(LIM.talk)}`:`建议 ${fmtT(REC[t])}`}${isT?'':'<span class="tmr idle" id="tmr"></span>'}<span id="tlv" class="tlv">${dd('限时',tlLabel(t),tlPanel(t),0,'r')}</span></div>
+   <div class="ins">${W.lab} · ${isT?`共 ${x.q.length} 个问题，每题回答 ${fmtT(LIM.talk)}`:`建议 ${fmtT(REC[t])}`}${isT?'':'<span class="tmr idle" id="tmr"></span>'}<span id="tlv" class="tlv">${dd('限时',tlLabel(t),tlPanel(t),0,'r')}</span>${isT?'<span id="vsel2" class="tlv"></span>':''}</div>
    ${x.n?`<p class="pnote">注：${esc(x.n)}</p>`:''}
    ${isT?`<div class="scen"><p>${esc(x.i)}</p></div><div id="iv"></div>`:`${body}
    <textarea id="wtx" class="wtx" spellcheck="false" placeholder="${t==='mail'?'Dear …,':'Type your response here…'}">${esc(S.dr[id]||'')}</textarea>
@@ -875,7 +889,7 @@ function pview(t,id){
  $('#pback').onclick=()=>{tStop('w');ivStop();PR=PR||{};PR.back=true;phome(t)};
  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{tStop('w');ivStop();pview(t,b.dataset.go)});
  const tlRe=()=>{const T=TM.w;if(T)T.lim=LIM[t];$('#tlv').innerHTML=dd('限时',tlLabel(t),tlPanel(t),0,'r');tlWireIn('#tlv',tlRe)};tlWireIn('#tlv',tlRe);
- if(isT){interview(t,x,i,L);return}
+ if(isT){vdd('vsel2');interview(t,x,i,L);return}
  tStop('w');tStart('w',$('#tmr'),LIM[t]);
  const ta=$('#wtx'),wc=()=>{const n=wcount(ta.value);$('#wc').innerHTML=`<b>${n}</b> 词${W.min?` <small>建议 ≥ ${W.min}</small>`:''}`;$('#wc').className='wc'+(W.min&&n>=W.min?' ok':'')};wc();
  let sv;ta.oninput=()=>{wc();clearTimeout(sv);sv=setTimeout(()=>{S.dr[id]=ta.value;store.set(S)},400)};
@@ -899,7 +913,7 @@ function ivStop(){try{window._sr&&window._sr.stop()}catch(e){}if(IVS){try{IVS.re
 function interview(t,x,i,L){
  const box=$('#iv');let k=-1,showQ=false;const clips=[],blobs=[],trs=[],t0=Date.now();let sr=null,srOn=false;
  const start=async()=>{IVS={};try{IVS.stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){IVS.stream=null}next()};
- const say=(q,cb)=>{if(!canSpeak){cb();return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(q);u.lang='en-US';u.rate=.95;u.onend=u.onerror=cb;speechSynthesis.speak(u)};
+ const say=(q,cb)=>{if(!canSpeak){cb();return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(q);u.lang='en-US';u.rate=.95;vset(u);u.onend=u.onerror=cb;speechSynthesis.speak(u)};
  const recStart=()=>{if(!IVS||!IVS.stream||!window.MediaRecorder)return;const ch=[];const r=new MediaRecorder(IVS.stream);r.ondataavailable=e=>ch.push(e.data);r.onstop=()=>{const bl=new Blob(ch,{type:r.mimeType});blobs[r._k]=bl;clips[r._k]=URL.createObjectURL(bl);if(k>=x.q.length)finish()};r._k=k;r.start();IVS.rec=r};
  const recStop=()=>{srOn=false;try{sr&&sr.stop()}catch(e){}if(IVS&&IVS.rec&&IVS.rec.state==='recording')IVS.rec.stop()};
  const srStart=()=>{if(!SRC)return;const kk=k;let fin='';sr=new SRC();window._sr=sr;sr.lang='en-US';sr.continuous=true;sr.interimResults=true;srOn=true;
