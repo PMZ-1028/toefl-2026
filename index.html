@@ -157,6 +157,9 @@ mark.cue{background:color-mix(in srgb,var(--acc) 30%,transparent);color:inherit;
 .cl{font-size:12px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px;align-items:center}
 .cl em{font-style:normal;background:color-mix(in srgb,var(--acc) 16%,transparent);border-radius:4px;padding:0 6px;color:var(--ink);font-family:"Source Serif 4",Georgia,serif;font-size:13px}
 .expl li p{margin:4px 0 0;font-size:14px;line-height:1.75}
+.expl li:not(.open) p,.expl li:not(.open) .cl{display:none}
+.expl li .tg{margin-left:auto;font-size:12px;color:var(--mute)}.expl li .tg::after{content:'点开看解析 ▸'}.expl li.open .tg::after{content:'收起 ▾'}
+.expl li.wrong{border-left:4px solid var(--bad)}.expl li.wrong .eh b{color:var(--bad)}.expl li.wrong .eh u{color:var(--bad)}
 .dd{position:relative;flex:none}
 .ddb{display:flex;align-items:center;gap:6px;min-height:40px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:0 14px;font-size:14px;color:var(--mute)}
 .ddb b{color:var(--ink);font-weight:500;max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -411,9 +414,12 @@ function view(id){
  const blIdx=x.x.map((t,ti)=>typeof t==='string'?-1:ti).filter(v=>v>=0);let HL=[];
  function showExpl(){
   if(!EX){fetch('expl.json').then(r=>r.json()).then(d=>{EX=d;showExpl()}).catch(()=>{});return}
-  const E=EX[id];if(!E||$('#expl'))return;
-  $('#pager').insertAdjacentHTML('beforebegin',`<div class="expl" id="expl"><h3>提示词解析</h3><p class="note2">解析由 Claude 编写，不是原卷内容。点任意一条，原文里的提示词会高亮。</p><ol>${E.map(([c,e],i)=>{const t=x.x[blIdx[i]];return `<li data-i="${i}" tabindex="0"><div class="eh"><b>${esc(t[0])}<u>${esc(t[1])}</u></b>${c.length?`<span class="cl">提示词${c.map(w=>`<em>${esc(w)}</em>`).join('')}</span>`:''}</div><p>${esc(e)}</p></li>`}).join('')}</ol></div>`);
-  document.querySelectorAll('#expl li').forEach(li=>{li.onclick=()=>hl(+li.dataset.i,li);li.onkeydown=e=>{if(e.key==='Enter')hl(+li.dataset.i,li)}})}
+  const E=EX[id];if(!E)return;
+  const bad=i=>{const el=document.querySelector(`.bl input[data-i="${blIdx[i]}"]`);return el&&el.classList.contains('bad')};
+  const setOpen=()=>{const nb=E.filter((_,i)=>bad(i)).length;document.querySelectorAll('#expl li').forEach(li=>{const w=bad(+li.dataset.i);li.classList.toggle('open',w);li.classList.toggle('wrong',w)});$('#expl .note2').textContent=(nb?`做错的 ${nb} 个空已经展开，`:'')+'其余的点一下展开。点开时原文里的提示词会高亮。解析由 Claude 编写，不是原卷内容。'};
+  if($('#expl')){setOpen();return}
+  $('#pager').insertAdjacentHTML('beforebegin',`<div class="expl" id="expl"><h3>提示词解析</h3><p class="note2"></p><ol>${E.map(([c,e],i)=>{const t=x.x[blIdx[i]];return `<li data-i="${i}" tabindex="0"><div class="eh"><b>${esc(t[0])}<u>${esc(t[1])}</u></b>${c.length?`<span class="cl">提示词${c.map(w=>`<em>${esc(w)}</em>`).join('')}</span>`:''}<span class="tg"></span></div><p>${esc(e)}</p></li>`}).join('')}</ol></div>`);
+  document.querySelectorAll('#expl li').forEach(li=>{const act=()=>{const o=li.classList.contains('open')&&li.classList.contains('on');if(o){li.classList.remove('open');li.classList.remove('on');HL.forEach(([el,h])=>{el.innerHTML=h});HL=[];document.querySelectorAll('.bl.on,.bl.cue').forEach(x=>x.classList.remove('on','cue'))}else{li.classList.add('open');hl(+li.dataset.i,li)}};li.onclick=act;li.onkeydown=e=>{if(e.key==='Enter')act()}});setOpen()}
  function hl(i,li){
   HL.forEach(([el,h])=>{el.innerHTML=h});HL=[];
   document.querySelectorAll('.bl.on,.bl.cue,#expl li.on').forEach(o=>o.classList.remove('on','cue'));
