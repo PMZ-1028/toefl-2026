@@ -109,6 +109,7 @@ aside li small{display:block;color:var(--mute);font-size:12px;word-break:break-a
 .empty{color:var(--mute);padding:30px 0}
 .tmr{display:inline-flex;align-items:center;font:700 17px/1 ui-monospace,"SF Mono",Menlo,monospace;color:var(--teal);background:var(--teal2);border-radius:999px;padding:7px 14px;margin-left:10px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tmr.idle{color:var(--mute);background:transparent;border:1px dashed var(--line);font-weight:500;font-size:14px;padding:5px 11px}
+button.tmr.idle{cursor:pointer;transition:color .15s,border-color .15s}button.tmr.idle:hover{color:var(--teal);border-color:var(--teal);border-style:solid}button.tmr:not(.idle){border:0;cursor:default}
 .tlh{font-size:12.5px;color:var(--mute);padding:6px 10px 8px;white-space:nowrap}.tlh b{color:var(--ok)}
 .ddo em{font-style:normal;font-size:11px;color:var(--ok);margin-left:8px}
 .tlc{display:flex;align-items:center;gap:5px;padding:8px 8px 4px;border-top:1px solid var(--line);margin-top:4px;font-size:13px;color:var(--mute);white-space:nowrap}.tlc span{margin-right:2px}.nextb[hidden]{display:none!important}
@@ -554,7 +555,7 @@ function xhist(t,x){const R=t==='build'?S.w:S.l;let H=(S.xh[x.id]||[]).slice();i
  <dl><dt>做题日期</dt><dd>${hDt(h.at)}</dd><dt>答题用时</dt><dd>${hDur(h.u)}</dd></dl>${!h.ok&&h.y?`<details class="wd"><summary><span class="wl">我的答案</span><span class="wv">查看</span>${CHEV2}</summary><div class="wbody"><div class="wcap"><span>你的答案</span><span></span><span>正确答案</span></div><div class="wrow"><span class="yw">${esc(h.y)}</span><span class="ar">→</span><span class="cw">${esc(right)}</span></div></div></details>`:''}</div>`).join('')}</div></details>`}
 function wItem(x,i){
  const tiles=wTiles(x),fr=x.f||tiles.map(()=>null);
- return `<article class="qi${x.id in S.w?(S.w[x.id]?' done':' wrong'):''}" data-id="${x.id}"><div class="qh"><span class="no">${i+1}</span><span class="tag">${esc(x.c)}</span>${meta(x,S.w)}<span class="tmr idle">${LIM.build?'限时 '+fmtT(LIM.build):'计用时'}</span></div>
+ return `<article class="qi${x.id in S.w?(S.w[x.id]?' done':' wrong'):''}" data-id="${x.id}"><div class="qh"><span class="no">${i+1}</span><span class="tag">${esc(x.c)}</span>${meta(x,S.w)}<button class="tmr idle" data-act="go" title="点题目任意位置也会开始计时">▶ 开始${LIM.build?' · 限时 '+fmtT(LIM.build):' · 计用时'}</button></div>
  <p class="stem">${esc(x.q)}</p>
  ${x.o?`<p class="alt">同一题的其他题干：${x.o.map(esc).join('；')}</p>`:''}
  <div class="slot" aria-label="你的回答">${fr.map(f=>f===null?'<span class="bk"></span>':`<span class="fx${/^[.?!,]+$/.test(f)?' pn':''}" title="题目已给出">${esc(f)}</span>`).join('')}</div>
@@ -563,7 +564,7 @@ function wItem(x,i){
  <div class="ansx"></div><div class="xh">${xhist('build',x)}</div></article>`}
 function lItem(x,i){
  const F=XF.resp;
- return `<article class="qi${x.id in S.l?(S.l[x.id]?' done':' wrong'):''}" data-id="${x.id}"><div class="qh"><span class="no">${i+1}</span><span class="tag">${esc(x.c)}</span>${x.m?'<span class="tag" title="原答案页识别不清，答案为推断">※ 答案推断</span>':''}${meta(x,S.l)}<span class="tmr idle">${LIM.resp?'限时 '+fmtT(LIM.resp):'计用时'}</span></div>
+ return `<article class="qi${x.id in S.l?(S.l[x.id]?' done':' wrong'):''}" data-id="${x.id}"><div class="qh"><span class="no">${i+1}</span><span class="tag">${esc(x.c)}</span>${x.m?'<span class="tag" title="原答案页识别不清，答案为推断">※ 答案推断</span>':''}${meta(x,S.l)}<button class="tmr idle" data-act="go" title="点题目任意位置也会开始计时">▶ 开始${LIM.resp?' · 限时 '+fmtT(LIM.resp):' · 计用时'}</button></div>
  <div class="lis" data-en="${F.en?1:0}" data-zh="${F.zh?1:0}">
   <button class="play" data-act="say" ${canSpeak?'':'disabled title="这个浏览器不支持朗读"'} aria-label="播放录音"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg></button>
   <div class="lb"><p class="ph">点播放听录音，再选出最合适的回应</p><p class="stem">${esc(x.q)}</p><p class="zh">${esc(x.z||'')}</p></div>
@@ -607,7 +608,7 @@ function xclick(t,e){
  const art=e.target.closest('.qi');if(!art)return;
  const id=art.dataset.id,x=XD[t].find(o=>o.id===id),res=art.querySelector('.res'),ansx=art.querySelector('.ansx');
  const tile=e.target.closest('.tile'),opt=e.target.closest('.opt'),act=(e.target.closest('[data-act]')||{}).dataset?.act;
- if(!art.dataset.timed&&(t==='build'?tile:(act==='say'||act==='en'||act==='zh')))tStart(id,art.querySelector('.tmr'),LIM[t]);
+ if(!art.dataset.timed&&!art.dataset.done&&!TM[id]&&act!=='star'&&act!=='redo'&&act!=='show'&&!e.target.closest('.ck2'))tStart(id,art.querySelector('.tmr'),LIM[t]);
  const save=(ok,y)=>{const cb=art.querySelector('[data-cnt]'),cnt=!(cb&&!cb.checked);(S.xh[id]=S.xh[id]||[]).push({at:Date.now(),ok:ok?1:0,u:art.dataset.used!=null?+art.dataset.used:null,y,cnt:cnt?1:0});store.set(S);const xh=art.querySelector('.xh');if(xh)xh.innerHTML=xhist(t,x);if(!cnt){res.textContent+=`（练习，不计入；记录仍为${RS(t)[id]?'对':'错'}）`;return}RS(t)[id]=ok?1:0;if(art.dataset.used!=null)S.tt[id]=+art.dataset.used;else delete S.tt[id];logDone(t,id);store.set(S);xstats();art.classList.remove('done','wrong');art.classList.add(ok?'done':'wrong')};
  const bk0=e.target.closest('.bk');
  if(bk0&&!tile&&t==='build'){if(art.dataset.done||bk0.firstChild)return;const on=!bk0.classList.contains('sel');art.querySelectorAll('.bk.sel').forEach(b=>b.classList.remove('sel'));if(on)bk0.classList.add('sel');if(!art.dataset.timed)tStart(id,art.querySelector('.tmr'),LIM[t]);return}
