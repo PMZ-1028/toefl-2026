@@ -102,7 +102,8 @@ aside li small{display:block;color:var(--mute);font-size:12px;word-break:break-a
 .tmr.idle{color:var(--mute);background:transparent;border:1px dashed var(--line);font-weight:500;font-size:14px;padding:5px 11px}
 .tlh{font-size:12.5px;color:var(--mute);padding:6px 10px 8px;white-space:nowrap}.tlh b{color:var(--ok)}
 .ddo em{font-style:normal;font-size:11px;color:var(--ok);margin-left:8px}
-.tlc{display:flex;align-items:center;gap:5px;padding:8px 8px 4px;border-top:1px solid var(--line);margin-top:4px;font-size:13px;color:var(--mute);white-space:nowrap}.tlc span{margin-right:2px}.bar .tlc input{flex:none;width:52px;min-height:32px;padding:0 4px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font-size:14px;text-align:center}.tlc button{min-height:32px;padding:0 14px;margin-left:6px;border-radius:999px;border:1px solid var(--teal);background:var(--teal);color:#fff;font-weight:600;font-size:13px;cursor:pointer}
+.tlc{display:flex;align-items:center;gap:5px;padding:8px 8px 4px;border-top:1px solid var(--line);margin-top:4px;font-size:13px;color:var(--mute);white-space:nowrap}.tlc span{margin-right:2px}.nextb[hidden]{display:none!important}
+.tlc input{flex:none;width:52px;min-height:32px;padding:0 4px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font-size:14px;text-align:center}.tlc button{min-height:32px;padding:0 14px;margin-left:6px;border-radius:999px;border:1px solid var(--teal);background:var(--teal);color:#fff;font-weight:600;font-size:13px;cursor:pointer}
 .tmr.warn{color:light-dark(#b45309,#fbbf24);background:color-mix(in srgb,#f59e0b 14%,transparent)}
 .tmr.over{color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
 .tmr.fin{color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}.tmr.fin.over{color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
@@ -247,6 +248,7 @@ mark.cue{background:color-mix(in srgb,var(--acc) 30%,transparent);color:inherit;
 .opt:disabled{cursor:default;color:inherit}
 .note{margin:10px 0 0;font-size:14px;background:var(--teal2);border-radius:10px;padding:10px 12px}
 .card.flash{box-shadow:0 0 0 3px var(--acc);transition:box-shadow .3s}
+.tlv{display:inline-block;margin-left:8px;vertical-align:middle}.tlv .ddb{min-height:32px;padding:0 12px;font-size:13px}.ins{display:flex;flex-wrap:wrap;align-items:center;gap:6px 0}
 .vpos{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
 .nextb{display:inline-flex;align-items:center;gap:8px;background:var(--acc)!important;border-color:var(--acc)!important;color:#fff!important;font-weight:600;animation:pop .3s ease}.nextb span{transition:transform .15s}.nextb:hover span{transform:translateX(3px)}
 .pager{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}
@@ -376,7 +378,7 @@ function view(id){
  <div class="view">
   <section class="paper">
    <h2>${esc(x.t)}</h2>
-   <p class="ins">Fill in the missing letters in the paragraph. 每条短横线代表一个缺少的字母。<span class="tmr idle" id="tmr"></span></p>
+   <div class="ins">Fill in the missing letters in the paragraph. 每条短横线代表一个缺少的字母。<span class="tmr idle" id="tmr"></span><span id="tlv" class="tlv">${dd('限时',tlLabel('cloze'),tlPanel('cloze'),0,'r')}</span></div>
    <div class="txt">${body}</div>
    <div class="acts">
     <button class="pri" id="chk">检查答案</button><button id="show">显示答案</button><button id="reset">重做</button>
@@ -424,6 +426,7 @@ function view(id){
  if(i>=0&&i<L.length-1){const go=()=>{location.hash='q-'+L[i+1].id};$('#next').onclick=go;$('#nextb').onclick=go}
  document.onkeydown=e=>{if(!location.hash.startsWith('#q-'))return;const tg=e.target;if(tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA'))return;if(e.key==='ArrowRight'&&i>=0&&i<L.length-1)location.hash='q-'+L[i+1].id;if(e.key==='ArrowLeft'&&i>0)location.hash='q-'+L[i-1].id};
  tStop('c');tStart('c',$('#tmr'),LIM.cloze);
+ const tlRe=()=>{const T=TM.c;if(T)T.lim=LIM.cloze;$('#tlv').innerHTML=dd('限时',tlLabel('cloze'),tlPanel('cloze'),0,'r');tlWireIn('#tlv',tlRe)};tlWireIn('#tlv',tlRe);
  ins[0]&&ins[0].focus({preventScroll:true});window.scrollTo(0,0)}
 const XD={};
 const XF={build:{q:'',c:'all',m:'all',d:'all',st:'all',sort:'hot',n:20},resp:{q:'',c:'all',m:'all',d:'all',st:'all',sort:'hot',n:20,en:false,zh:false}};
@@ -738,10 +741,11 @@ const TM={},REC={cloze:180,build:40,resp:20},LIM=new Proxy({},{get:(_,k)=>{const
 const TLO={cloze:[90,120,150,180,240,300],build:[30,40,50,60,90],resp:[15,20,30,45]};
 const tlLabel=k=>{const v=LIM[k];return v===0?'只计用时':fmtT(v)+(v===REC[k]?' 建议':'')};
 function tlPanel(k){const v=LIM[k];return `<div class="tlh">建议 <b>${fmtT(REC[k])}</b>　${k==='cloze'?'每篇':'每题'}倒计时，超时只提醒不拦截</div>`+TLO[k].map(o=>`<button class="ddo" data-tl="${k}" data-v="${o}" aria-pressed="${v===o}">${fmtT(o)}${o===REC[k]?'<em>建议</em>':''}</button>`).join('')+`<button class="ddo" data-tl="${k}" data-v="0" aria-pressed="${v===0}">不倒计时，只记用时</button><div class="tlc"><span>自定义</span><input type="number" min="0" max="59" value="${Math.floor(v/60)}" data-tm aria-label="分钟">分<input type="number" min="0" max="59" value="${v%60}" data-ts aria-label="秒">秒<button class="pri" data-tlset="${k}">设定</button></div>`}
+function tlWireIn(root,redraw){document.querySelectorAll(root+' [data-tl]').forEach(b=>b.onclick=()=>{S.tl=S.tl||{};S.tl[b.dataset.tl]=+b.dataset.v;store.set(S);redraw()});document.querySelectorAll(root+' [data-tlset]').forEach(b=>b.onclick=()=>{const p=b.parentNode,m=+p.querySelector('[data-tm]').value||0,sec=+p.querySelector('[data-ts]').value||0;S.tl=S.tl||{};S.tl[b.dataset.tlset]=Math.max(0,Math.min(3600,m*60+sec));store.set(S);redraw()})}
 function tlWire(redraw){document.querySelectorAll('#app [data-tl]').forEach(b=>b.onclick=()=>{S.tl=S.tl||{};S.tl[b.dataset.tl]=+b.dataset.v;store.set(S);redraw()});
  document.querySelectorAll('#app [data-tlset]').forEach(b=>b.onclick=()=>{const p=b.parentNode,m=+p.querySelector('[data-tm]').value||0,sec=+p.querySelector('[data-ts]').value||0,t=Math.max(0,Math.min(3600,m*60+sec));S.tl=S.tl||{};S.tl[b.dataset.tlset]=t;store.set(S);redraw()})}
 const fmtT=s=>{s=Math.abs(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
-function tStart(key,el,lim){if(TM[key]||!el)return;const t0=Date.now();const tick=()=>{if(!el.isConnected){clearInterval(TM[key]&&TM[key].iv);delete TM[key];return}const u=Math.floor((Date.now()-t0)/1000),r=lim-u;if(!lim){el.className='tmr';el.textContent='⏱ 用时 '+fmtT(u);return}el.className='tmr'+(r<0?' over':r<=Math.min(30,lim/4)?' warn':'');el.textContent=r>=0?'⏱ '+fmtT(r):'已超时 '+fmtT(r)};TM[key]={t0,lim,el,iv:setInterval(tick,500)};tick()}
+function tStart(key,el,lim){if(TM[key]||!el)return;const t0=Date.now();const tick=()=>{if(!el.isConnected){clearInterval(TM[key]&&TM[key].iv);delete TM[key];return}lim=TM[key]?TM[key].lim:lim;const u=Math.floor((Date.now()-t0)/1000),r=lim-u;if(!lim){el.className='tmr';el.textContent='⏱ 用时 '+fmtT(u);return}el.className='tmr'+(r<0?' over':r<=Math.min(30,lim/4)?' warn':'');el.textContent=r>=0?'⏱ '+fmtT(r):'已超时 '+fmtT(r)};TM[key]={t0,lim,el,iv:setInterval(tick,500)};tick()}
 function tStop(key){const T=TM[key];if(!T)return;clearInterval(T.iv);delete TM[key];const u=Math.floor((Date.now()-T.t0)/1000);if(T.el.isConnected){const ov=T.lim&&u>T.lim;T.el.className='tmr fin'+(ov?' over':'');T.el.textContent=(ov?'超时 '+fmtT(u-T.lim)+' · ':'')+'用时 '+fmtT(u)}return u}
 function soon(name){$('#app').innerHTML=`<div class="soon"><h2>${name}</h2><p>这一栏的 2026 真题正在从你的文件夹里整理，整理好后会出现在这里。</p></div>`}
 function route(){
