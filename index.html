@@ -282,6 +282,9 @@ mark.cue{background:color-mix(in srgb,var(--acc) 30%,transparent);color:inherit;
 .ivq .lis{margin-bottom:12px}
 .rec{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--bad)}.rec i{width:8px;height:8px;border-radius:50%;background:var(--bad);animation:blink 1s infinite}
 @keyframes blink{50%{opacity:.25}}
+.ivtr{margin:4px 0 12px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--mute) 7%,transparent)}.ivtr small{color:var(--mute);font-size:12px}.ivtr p{margin:4px 0 0;font:15px/1.6 "Source Serif 4",Georgia,serif;min-height:1.6em}
+.trx{margin-top:6px;padding:8px 10px;border-radius:8px;background:color-mix(in srgb,var(--mute) 7%,transparent);font-size:14px}.trx small{display:block;color:var(--mute);font:12px system-ui,sans-serif;margin-bottom:2px}
+.ivh2{padding-left:18px;margin:0}.ivh2 li{margin:6px 0 10px}.ivh2 audio{width:100%;height:32px}.ivh2 p{margin:4px 0 0;font:13.5px/1.6 "Source Serif 4",Georgia,serif}
 .ivlist{padding-left:20px;font:15px/1.6 "Source Serif 4",Georgia,serif}.ivlist li{margin:10px 0}.ivlist p{margin:0 0 6px}.ivlist audio{height:34px;width:100%;max-width:420px}
 .vpos{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
 .nextb{display:inline-flex;align-items:center;gap:8px;background:var(--acc)!important;border-color:var(--acc)!important;color:#fff!important;font-weight:600;animation:pop .3s ease}.nextb span{transition:transform .15s}.nextb:hover span{transform:translateX(3px)}
@@ -365,7 +368,7 @@ function stats(){
  const done=Object.keys(S.r).length,dates=allDates().length;
  $('#stats').innerHTML=`<div><b>${DATA.length}</b><span>篇不同文章</span></div><div><b>${dates}</b><span>场考试/套题</span></div><div><b>${done}</b><span>已练习</span></div>`;
  $('#nC').textContent=DATA.length}
-const HEAD={disc:['Academic Discussion 学术讨论 · 读教授和同学的发言，写出你的观点 · 建议 10 分钟、100 词以上','题目来自「2026真题持续更新中」文件夹，按考试日期整理。写的内容和草稿只保存在这台设备的浏览器里。'],mail:['Write an Email 邮件写作 · 按情境和三个要点写一封邮件 · 建议 7 分钟','题目来自「2026真题持续更新中」文件夹，按考试日期整理。写的内容和草稿只保存在这台设备的浏览器里。'],talk:['Take an Interview 口语面试 · 听研究员提问，每题限时作答，可以录音回听','题目来自「2026真题持续更新中」文件夹，按考试日期整理。录音不会上传，也不会保存。'],mis:['错题本 · 完形填空里填错的空自动收集 · 拼错的进「词错」默写，没想到 / 用错的进「题错」回原句练','错题只保存在你这台设备的浏览器里，换浏览器或清除网站数据会清空。'],cloze:['新托福 Complete the Words 完形填空 · 按考试日期整理 · 在线填字母、对答案','题目来自「2026真题持续更新中」文件夹里的阅读与真题文件，截图版经文字识别后逐篇校对重排。参考答案按词义和空格数补全，少数截图不清的地方可能与原卷有出入，以原文件为准。'],build:['写作 Build a Sentence 连词成句 · 按句型和考试日期整理 · 点词块排出正确回答','题目来自文件夹里 1–11 月各场写作真题和新托福真题01–12，同一题出现在多场的已合并。有原题词块的用原词块，其余把参考答案拆成单词打乱。答案以各套自带答案为准。'],resp:['听力 Listen and Choose a Response 即时应答 · 92 道难题 · 选出最自然的回应','题目来自文件夹里有听力原文的各套真题，只收了需要判断说话意图、答案不直接回答、或含习语的难题。标 ※ 的题原答案页识别不清，答案是推断的。可以点「朗读题干」用浏览器语音听题，或隐藏题干练听力。']};
+const HEAD={disc:['Academic Discussion 学术讨论 · 读教授和同学的发言，写出你的观点 · 建议 10 分钟、100 词以上','题目来自「2026真题持续更新中」文件夹，按考试日期整理。写的内容和草稿只保存在这台设备的浏览器里。'],mail:['Write an Email 邮件写作 · 按情境和三个要点写一封邮件 · 建议 7 分钟','题目来自「2026真题持续更新中」文件夹，按考试日期整理。写的内容和草稿只保存在这台设备的浏览器里。'],talk:['Take an Interview 口语面试 · 听研究员提问，每题限时作答，可以录音回听','题目来自「2026真题持续更新中」文件夹，按考试日期整理。录音和做题记录只存在这台设备的浏览器里。语音转文字用的是浏览器自带的识别功能（Chrome 会把声音发给 Google 的识别服务）。'],mis:['错题本 · 完形填空里填错的空自动收集 · 拼错的进「词错」默写，没想到 / 用错的进「题错」回原句练','错题只保存在你这台设备的浏览器里，换浏览器或清除网站数据会清空。'],cloze:['新托福 Complete the Words 完形填空 · 按考试日期整理 · 在线填字母、对答案','题目来自「2026真题持续更新中」文件夹里的阅读与真题文件，截图版经文字识别后逐篇校对重排。参考答案按词义和空格数补全，少数截图不清的地方可能与原卷有出入，以原文件为准。'],build:['写作 Build a Sentence 连词成句 · 按句型和考试日期整理 · 点词块排出正确回答','题目来自文件夹里 1–11 月各场写作真题和新托福真题01–12，同一题出现在多场的已合并。有原题词块的用原词块，其余把参考答案拆成单词打乱。答案以各套自带答案为准。'],resp:['听力 Listen and Choose a Response 即时应答 · 92 道难题 · 选出最自然的回应','题目来自文件夹里有听力原文的各套真题，只收了需要判断说话意图、答案不直接回答、或含习语的难题。标 ※ 的题原答案页识别不清，答案是推断的。可以点「朗读题干」用浏览器语音听题，或隐藏题干练听力。']};
 function setHead(){$('#sub').textContent=HEAD[tab]?HEAD[tab][0]:'';$('#foot').textContent=HEAD[tab]?HEAD[tab][1]:'';if(tab==='cloze'){if(DATA.length)stats()}else if(XD[tab])xstats()}
 const CHEV='<svg class="chev" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function dd(label,val,panel,wide,cls){return `<div class="dd${wide?' wide':''}${cls?' '+cls:''}"><button class="ddb" aria-expanded="false" aria-haspopup="true"><span>${label}</span><b>${esc(val)}</b>${CHEV}</button><div class="ddp">${panel}</div></div>`}
@@ -838,7 +841,7 @@ let PR=null;
 const dtx=t=>{if(!t)return '未记录';const d=new Date(t),h=d.getHours(),pd=h<5?'凌晨':h<8?'早上':h<12?'上午':h<13?'中午':h<18?'下午':'晚上';return (d.getMonth()+1)+'月'+d.getDate()+'日 '+pd+' '+(h>12?h-12:h)+':'+String(d.getMinutes()).padStart(2,'0')};
 const durx=u=>u==null?'未记录':(u>=60?Math.floor(u/60)+' 分 ':'')+(u%60)+' 秒';
 function phist(t,id){const H=(S.wh[id]||[]).slice().reverse();
- return `<h4>做题记录${H.length?` <small class="hn">共 ${H.length} 次</small>`:''}</h4>`+(H.length?`<div class="hrec">${H.map((h,k)=>`<div class="hr"><div class="hs"><span class="hk">第 ${H.length-k} 次</span>${t!=='talk'?`<b class="${WS[t].min&&h.w<WS[t].min?'bad':'ok'}">${h.w} 词</b>`:`<b class="ok">${h.n||0} 题</b>`}</div><dl><dt>做题日期</dt><dd>${dtx(h.at)}</dd><dt>答题用时</dt><dd>${durx(h.u)}</dd></dl>${h.text?`<details class="wd"><summary><span class="wl">我的回答</span><span class="wt">${h.w} 词</span><span class="wv">查看</span><svg class="chev2" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="wbody wtext">${esc(h.text).replace(/\n/g,'<br>')}</div></details>`:''}</div>`).join('')}</div>`:'<p class="info">暂无记录</p>')}
+ return `<h4>做题记录${H.length?` <small class="hn">共 ${H.length} 次</small>`:''}</h4>`+(H.length?`<div class="hrec">${H.map((h,k)=>`<div class="hr"><div class="hs"><span class="hk">第 ${H.length-k} 次</span>${t!=='talk'?`<b class="${WS[t].min&&h.w<WS[t].min?'bad':'ok'}">${h.w} 词</b>`:`<b class="ok">${h.n||0} 题</b>`}</div><dl><dt>做题日期</dt><dd>${dtx(h.at)}</dd><dt>答题用时</dt><dd>${durx(h.u)}</dd></dl>${h.tr||h.au?`<details class="wd"><summary><span class="wl">录音和文字</span><span class="wt">${h.n||0} 题</span><span class="wv">查看</span><svg class="chev2" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="wbody"><ol class="ivh2">${Array.from({length:h.n||0},(_,j)=>`<li>${h.au&&h.au[j]?`<audio controls preload="none" data-ak="${h.au[j]}"></audio>`:''}<p>${h.tr&&h.tr[j]?esc(h.tr[j]):'<span class="hintx">（没有转写文字）</span>'}</p></li>`).join('')}</ol></div></details>`:''}${h.text?`<details class="wd"><summary><span class="wl">我的回答</span><span class="wt">${h.w} 词</span><span class="wv">查看</span><svg class="chev2" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="wbody wtext">${esc(h.text).replace(/\n/g,'<br>')}</div></details>`:''}</div>`).join('')}</div>`:'<p class="info">暂无记录</p>')}
 function ppg(t,o,k){const H=S.wh[o.id]||[],st=o.id in RS(t)?`<span class="chip ok">✓ 做过 ${H.length||1} 次</span>`:'<span class="chip no">未做</span>';
  return `<button class="pgr ${k}" data-go="${o.id}"><span class="ac">${k==='prev'?'←':'→'}</span><span class="bd"><span class="tp">${k==='prev'?'上一'+WS[t].u:'下一'+WS[t].u}${st}</span><b>${esc(o.t)}</b></span></button>`}
 function pview(t,id){
@@ -868,7 +871,7 @@ function pview(t,id){
    <div class="box"><h4>考过 ${x.d.length} 次</h4><ul>${x.d.map(d=>`<li>${esc(d)}</li>`).join('')}</ul></div>
   </aside>
  </div>`;
- window.scrollTo(0,0);
+ window.scrollTo(0,0);hydrateAudio($('#hist'));
  $('#pback').onclick=()=>{tStop('w');ivStop();PR=PR||{};PR.back=true;phome(t)};
  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{tStop('w');ivStop();pview(t,b.dataset.go)});
  const tlRe=()=>{const T=TM.w;if(T)T.lim=LIM[t];$('#tlv').innerHTML=dd('限时',tlLabel(t),tlPanel(t),0,'r');tlWireIn('#tlv',tlRe)};tlWireIn('#tlv',tlRe);
@@ -886,28 +889,39 @@ function pview(t,id){
  if($('#nextb'))$('#nextb').onclick=()=>{pview(t,L[i+1].id)};
 }
 // 口语面试
+const ADB=()=>new Promise((ok,no)=>{if(!window.indexedDB)return no();const r=indexedDB.open('tick-toefl-audio',1);r.onupgradeneeded=()=>r.result.createObjectStore('a');r.onsuccess=()=>ok(r.result);r.onerror=no});
+const aPut=(k,b)=>ADB().then(db=>new Promise(ok=>{const t=db.transaction('a','readwrite');t.objectStore('a').put(b,k);t.oncomplete=ok;t.onerror=ok})).catch(()=>{});
+const aGet=k=>ADB().then(db=>new Promise(ok=>{const q=db.transaction('a').objectStore('a').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null)})).catch(()=>null);
+function hydrateAudio(root){(root||document).querySelectorAll('audio[data-ak]:not([src])').forEach(a=>aGet(a.dataset.ak).then(b=>{if(b)a.src=URL.createObjectURL(b);else a.replaceWith(Object.assign(document.createElement('small'),{className:'hintx',textContent:'这段录音没找到（可能清除过浏览器数据）'}))}))}
+const SRC=window.SpeechRecognition||window.webkitSpeechRecognition;
 let IVS=null;
-function ivStop(){if(IVS){try{IVS.rec&&IVS.rec.state==='recording'&&IVS.rec.stop()}catch(e){}if(IVS.stream)IVS.stream.getTracks().forEach(k=>k.stop());speechSynthesis&&speechSynthesis.cancel();clearInterval(IVS.iv);IVS=null}tStop('w')}
+function ivStop(){try{window._sr&&window._sr.stop()}catch(e){}if(IVS){try{IVS.rec&&IVS.rec.state==='recording'&&IVS.rec.stop()}catch(e){}if(IVS.stream)IVS.stream.getTracks().forEach(k=>k.stop());speechSynthesis&&speechSynthesis.cancel();clearInterval(IVS.iv);IVS=null}tStop('w')}
 function interview(t,x,i,L){
- const box=$('#iv');let k=-1,showQ=false;const clips=[],t0=Date.now();
+ const box=$('#iv');let k=-1,showQ=false;const clips=[],blobs=[],trs=[],t0=Date.now();let sr=null,srOn=false;
  const start=async()=>{IVS={};try{IVS.stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){IVS.stream=null}next()};
  const say=(q,cb)=>{if(!canSpeak){cb();return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(q);u.lang='en-US';u.rate=.95;u.onend=u.onerror=cb;speechSynthesis.speak(u)};
- const recStart=()=>{if(!IVS||!IVS.stream||!window.MediaRecorder)return;const ch=[];const r=new MediaRecorder(IVS.stream);r.ondataavailable=e=>ch.push(e.data);r.onstop=()=>{clips[r._k]=URL.createObjectURL(new Blob(ch,{type:r.mimeType}));if(k>=x.q.length)finish()};r._k=k;r.start();IVS.rec=r};
- const recStop=()=>{if(IVS&&IVS.rec&&IVS.rec.state==='recording')IVS.rec.stop()};
+ const recStart=()=>{if(!IVS||!IVS.stream||!window.MediaRecorder)return;const ch=[];const r=new MediaRecorder(IVS.stream);r.ondataavailable=e=>ch.push(e.data);r.onstop=()=>{const bl=new Blob(ch,{type:r.mimeType});blobs[r._k]=bl;clips[r._k]=URL.createObjectURL(bl);if(k>=x.q.length)finish()};r._k=k;r.start();IVS.rec=r};
+ const recStop=()=>{srOn=false;try{sr&&sr.stop()}catch(e){}if(IVS&&IVS.rec&&IVS.rec.state==='recording')IVS.rec.stop()};
+ const srStart=()=>{if(!SRC)return;const kk=k;let fin='';sr=new SRC();window._sr=sr;sr.lang='en-US';sr.continuous=true;sr.interimResults=true;srOn=true;
+  sr.onresult=e=>{let im='';for(let j=e.resultIndex;j<e.results.length;j++){const r=e.results[j];if(r.isFinal)fin+=r[0].transcript.trim()+' ';else im+=r[0].transcript}trs[kk]=(fin+im).trim();const el=$('#ivtr');if(el&&k===kk)el.textContent=trs[kk]||'…'};
+  sr.onend=()=>{if(srOn&&k===kk&&box.isConnected){try{sr.start()}catch(e){}}};sr.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){srOn=false;const el=$('#ivtr');if(el)el.textContent='（浏览器不允许语音转文字）'}};
+  try{sr.start()}catch(e){}};
  function next(){recStop();tStop('w');k++;if(k>=x.q.length){if(!(IVS&&IVS.rec))finish();return}
   box.innerHTML=`<div class="ivq"><div class="ivh"><span class="ivn">问题 ${k+1} / ${x.q.length}</span><span class="tmr idle" id="ivt">正在提问…</span></div>
    <div class="lis" data-en="${showQ?1:0}"><button class="play on" id="ivp" aria-label="再听一遍"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg></button><div class="lb"><p class="ph">听问题，听完后开始计时作答${IVS&&IVS.stream?'，同时自动录音':''}</p><p class="stem">${esc(x.q[k])}</p></div><div class="tgs"><button class="tgl" id="ivq" aria-pressed="${showQ}">显示问题</button></div></div>
+   <div class="ivtr"><small>${SRC?'实时转写':'这个浏览器不支持语音转文字（请用 Chrome / Edge / Safari）'}</small><p id="ivtr">${SRC?'…':''}</p></div>
    <div class="row"><button class="pri" id="ivn">${k===x.q.length-1?'答完了，结束':'答完了，下一题'}</button><span class="rec" id="ivr"></span></div></div>`;
   $('#ivq').onclick=e=>{showQ=!showQ;e.currentTarget.setAttribute('aria-pressed',showQ);e.currentTarget.closest('.lis').dataset.en=showQ?1:0};
   $('#ivn').onclick=next;
-  const go=()=>{$('#ivp').classList.remove('on');if(!$('#ivt'))return;tStart('w',$('#ivt'),LIM.talk);recStart();if(IVS&&IVS.rec)$('#ivr').innerHTML='<i></i>录音中'};
+  const go=()=>{$('#ivp').classList.remove('on');if(!$('#ivt'))return;tStart('w',$('#ivt'),LIM.talk);recStart();srStart();if(IVS&&IVS.rec)$('#ivr').innerHTML='<i></i>录音中'};
   $('#ivp').onclick=()=>{say(x.q[k],()=>{})};
   say(x.q[k],go)}
  function finish(){tStop('w');const u=Math.round((Date.now()-t0)/1000);
-  (S.wh[x.id]=S.wh[x.id]||[]).push({at:Date.now(),u,n:x.q.length});RS(t)[x.id]=1;logDone(t,x.id);store.set(S);xstats();$('#hist').innerHTML=phist(t,x.id);
+  const at=Date.now(),au=x.q.map((_,j)=>blobs[j]?`${x.id}|${at}|${j}`:null);au.forEach((key,j)=>{if(key)aPut(key,blobs[j])});
+  (S.wh[x.id]=S.wh[x.id]||[]).push({at,u,n:x.q.length,tr:x.q.map((_,j)=>trs[j]||''),au});RS(t)[x.id]=1;logDone(t,x.id);store.set(S);xstats();$('#hist').innerHTML=phist(t,x.id);hydrateAudio($('#hist'));
   if(IVS&&IVS.stream)IVS.stream.getTracks().forEach(k=>k.stop());IVS=null;
-  box.innerHTML=`<div class="winbar"><b>✓</b> 面试完成，用时 ${durx(u)}</div><ol class="ivlist">${x.q.map((q,j)=>`<li><p>${esc(q)}</p>${clips[j]?`<audio controls src="${clips[j]}"></audio>`:''}</li>`).join('')}</ol>
-   <p class="info">${clips.length?'录音只保存在这次打开的页面里，刷新或离开就没了，想留的话请在播放器上右键下载。':'这次没有录音（浏览器没给麦克风权限），下次可以在地址栏允许麦克风。'}</p>
+  box.innerHTML=`<div class="winbar"><b>✓</b> 面试完成，用时 ${durx(u)}</div><ol class="ivlist">${x.q.map((q,j)=>`<li><p>${esc(q)}</p>${clips[j]?`<audio controls src="${clips[j]}"></audio>`:''}<div class="trx"><small>你的回答（转写）</small>${trs[j]?esc(trs[j]):'<span class="hintx">没有转写到文字</span>'}</div></li>`).join('')}</ol>
+   <p class="info">${clips.length?'录音和文字已经存进右边的「做题记录」，以后回来还能回放（只存在这台设备的浏览器里）。':'这次没有录音（浏览器没给麦克风权限），下次可以在地址栏允许麦克风。'}</p>
    <div class="acts"><button class="pri" id="ivagain">再练一遍</button>${i>=0&&i<L.length-1?'<button class="nextb" id="ivnext">下一组 <span>→</span></button>':''}</div>`;
   $('#ivagain').onclick=()=>pview(t,x.id);if($('#ivnext'))$('#ivnext').onclick=()=>pview(t,L[i+1].id)}
  box.innerHTML=`<div class="ivstart"><p>开始后会依次朗读 ${x.q.length} 个问题，每个问题听完后有 ${fmtT(LIM.talk)} 作答时间，超时只提醒、不会打断。浏览器会请求麦克风权限用来录音，方便你回听；不允许也可以照常练。</p><button class="pri big" id="ivgo">开始面试</button></div>`;
