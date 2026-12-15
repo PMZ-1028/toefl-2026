@@ -177,7 +177,7 @@ mark.cue{background:color-mix(in srgb,var(--acc) 30%,transparent);color:inherit;
 .expl li p{margin:4px 0 0;font-size:14px;line-height:1.75}
 .expl li:not(.open) p,.expl li:not(.open) .cl{display:none}
 .expl li .tg{margin-left:auto;font-size:12px;color:var(--mute)}.expl li .tg::after{content:'点开看解析 ▸'}.expl li.open .tg::after{content:'收起 ▾'}
-.expl li.wrong{border-left:4px solid var(--bad)}.expl li.wrong .eh b{color:var(--bad)}.expl li.wrong .eh u{color:var(--bad)}
+.expl li.wrong{border-left:4px solid var(--bad)}.expl li.good{border-color:color-mix(in srgb,var(--ok) 45%,var(--line));border-left:4px solid var(--ok);background:color-mix(in srgb,var(--ok) 5%,var(--card))}.expl li.good .eh u{color:var(--ok)}.expl li.wrong.open:not(.on){background:color-mix(in srgb,var(--bad) 4%,var(--card))}.expl li.wrong .eh b{color:var(--bad)}.expl li.wrong .eh u{color:var(--bad)}
 .dd{position:relative;flex:none}
 .ddb{display:flex;align-items:center;gap:6px;min-height:40px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:0 14px;font-size:14px;color:var(--mute)}
 .ddb b{color:var(--ink);font-weight:500;max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -769,7 +769,7 @@ function cprac(){
   const ok=v===suf.toLowerCase(),m=S.mis[o.k];if(m){if(ok)m.ok++;else{m.ok=0;m.n++;m.y=v}store.set(S)}if(ok)DQ.c++;
   inp.classList.add(ok?'ok':'bad');if(!ok)inp.insertAdjacentHTML('afterend',`<span class="ans">${esc(o.w)}</span>`);
   $('#dres').className='res '+(ok?'ok win':'bad');$('#dres').textContent=ok?`🎉 答对了${m&&m.ok>=3?'，已掌握':''}`:`正确答案：${o.w}`;
-  if(E)$('#cex').innerHTML=`<div class="expl"><h3>为什么填 ${esc(o.w)}</h3><ol><li class="on" style="cursor:default"><div class="eh"><b>${esc(pre)}<u>${esc(suf)}</u></b>${E[0].length?`<span class="cl">提示词${E[0].map(w=>`<em>${esc(w)}</em>`).join('')}</span>`:''}</div><p>${esc(E[1])}</p></li></ol></div>`;
+  if(E)$('#cex').innerHTML=`<div class="expl"><h3>为什么填 ${esc(o.w)}</h3><ol><li class="open ${ok?'good':'wrong'}" style="cursor:default"><div class="eh"><b>${esc(pre)}<u>${esc(suf)}</u></b>${E[0].length?`<span class="cl">提示词${E[0].map(w=>`<em>${esc(w)}</em>`).join('')}</span>`:''}</div><p>${esc(E[1])}</p></li></ol></div>`;
   $('#dchk').textContent='下一题'};
  inp.onkeydown=e=>{if(e.key==='Enter')chk()};$('#dchk').onclick=chk;$('#skip').onclick=next;$('#back').onclick=()=>{misHome();backTo(MY)};
  if($('#hb'))$('#hb').onclick=()=>{$('#hint').innerHTML=' · 提示词：'+E[0].map(w=>`<em class="kw">${esc(w)}</em>`).join(' ')};
