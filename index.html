@@ -262,6 +262,27 @@ mark.cue{background:color-mix(in srgb,var(--acc) 30%,transparent);color:inherit;
 .card.flash{box-shadow:0 0 0 3px var(--acc);transition:box-shadow .3s}
 .tlv{display:inline-block;margin-left:8px;vertical-align:middle}.tlv .ddb{min-height:32px;padding:0 12px;font-size:13px}.ins{display:flex;flex-wrap:wrap;align-items:center;gap:6px 0}
 .h1s{font-size:14px;font-weight:500;opacity:.75;margin-left:12px;letter-spacing:.02em;vertical-align:middle;border:1px solid rgb(255 255 255/.35);border-radius:999px;padding:2px 10px}
+.wpaper .ins{margin-bottom:18px}
+.prof,.stu{display:flex;flex-direction:column;gap:6px;padding:14px 16px;border-radius:14px;margin-bottom:10px;font:16px/1.75 "Source Serif 4",Georgia,serif}
+.prof{background:var(--teal2)}.stu{border:1px solid var(--line);margin-left:28px}
+.prof p,.stu p,.scen p{margin:0}
+.who{display:flex;align-items:center;gap:8px;font:600 14px/1.2 system-ui,-apple-system,"PingFang SC",sans-serif}.who small{color:var(--mute);font-weight:400}
+.av{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--teal);color:#fff;font-size:12px}.av.s{background:var(--acc)}
+.task{font-size:14px;color:var(--mute);margin:16px 0 8px}
+.scen{font:16px/1.75 "Source Serif 4",Georgia,serif;padding:14px 16px;border-radius:14px;background:var(--teal2);margin-bottom:12px}.scen .task{font:600 14px/1.5 system-ui,-apple-system,"PingFang SC",sans-serif;color:var(--ink);margin:12px 0 4px}.scen ul{margin:4px 0 6px;padding-left:22px}.scen li{margin:3px 0}.scen .hintx{font-size:13px;color:var(--mute)}
+.mailh{border:1px solid var(--line);border-bottom:0;border-radius:12px 12px 0 0;font-size:14px}.mailh div{padding:8px 14px;border-bottom:1px solid var(--line)}.mailh span{color:var(--mute);display:inline-block;width:64px}
+.wtx{width:100%;min-height:260px;resize:vertical;border:1px solid var(--line);border-radius:12px;padding:14px 16px;font:16px/1.75 "Source Serif 4",Georgia,serif;color:var(--ink);background:var(--card);box-sizing:border-box}
+.mailh+.wtx,.scen+.mailh+.wtx{border-radius:0 0 12px 12px}
+.wtx:focus{outline:2px solid color-mix(in srgb,var(--teal) 45%,transparent);outline-offset:0;border-color:var(--teal)}
+.wc{align-self:center;font-size:14px;color:var(--mute);margin-right:6px}.wc b{color:var(--ink);font-size:16px}.wc.ok b{color:var(--ok)}
+.pnote{font-size:13px;color:var(--mute);background:color-mix(in srgb,var(--acc) 8%,transparent);border-radius:8px;padding:6px 10px;margin:0 0 12px}
+.wtext{font:14px/1.7 "Source Serif 4",Georgia,serif;max-height:240px;overflow:auto}
+.ivstart{text-align:center;padding:26px 10px;border:1px dashed var(--line);border-radius:14px}.ivstart p{color:var(--mute);font-size:14px;line-height:1.8;max-width:520px;margin:0 auto 16px}
+.ivq{border:1px solid var(--line);border-radius:14px;padding:16px}.ivh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.ivn{font-weight:600}
+.ivq .lis{margin-bottom:12px}
+.rec{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--bad)}.rec i{width:8px;height:8px;border-radius:50%;background:var(--bad);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.25}}
+.ivlist{padding-left:20px;font:15px/1.6 "Source Serif 4",Georgia,serif}.ivlist li{margin:10px 0}.ivlist p{margin:0 0 6px}.ivlist audio{height:34px;width:100%;max-width:420px}
 .vpos{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
 .nextb{display:inline-flex;align-items:center;gap:8px;background:var(--acc)!important;border-color:var(--acc)!important;color:#fff!important;font-weight:600;animation:pop .3s ease}.nextb span{transition:transform .15s}.nextb:hover span{transform:translateX(3px)}
 .pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:32px}
@@ -300,9 +321,9 @@ footer{color:var(--mute);font-size:13px;padding:0 0 30px}
    <button role="tab" data-tab="build" aria-selected="false">连词成句<small>405</small></button>
    <button role="tab" data-tab="resp" aria-selected="false">听力即时应答<small>92</small></button>
    <button role="tab" data-tab="mis" aria-selected="false">错题本<small id="nM">0</small></button>
-   <button role="tab" data-tab="disc" aria-selected="false">学术讨论<small>整理中</small></button>
-   <button role="tab" data-tab="mail" aria-selected="false">邮件写作<small>整理中</small></button>
-   <button role="tab" data-tab="talk" aria-selected="false">口语面试<small>整理中</small></button>
+   <button role="tab" data-tab="disc" aria-selected="false">学术讨论<small>63</small></button>
+   <button role="tab" data-tab="mail" aria-selected="false">邮件写作<small>77</small></button>
+   <button role="tab" data-tab="talk" aria-selected="false">口语面试<small>46</small></button>
   </nav>
  </div>
 </header>
@@ -344,7 +365,7 @@ function stats(){
  const done=Object.keys(S.r).length,dates=allDates().length;
  $('#stats').innerHTML=`<div><b>${DATA.length}</b><span>篇不同文章</span></div><div><b>${dates}</b><span>场考试/套题</span></div><div><b>${done}</b><span>已练习</span></div>`;
  $('#nC').textContent=DATA.length}
-const HEAD={mis:['错题本 · 完形填空里填错的空自动收集 · 拼错的进「词错」默写，没想到 / 用错的进「题错」回原句练','错题只保存在你这台设备的浏览器里，换浏览器或清除网站数据会清空。'],cloze:['新托福 Complete the Words 完形填空 · 按考试日期整理 · 在线填字母、对答案','题目来自「2026真题持续更新中」文件夹里的阅读与真题文件，截图版经文字识别后逐篇校对重排。参考答案按词义和空格数补全，少数截图不清的地方可能与原卷有出入，以原文件为准。'],build:['写作 Build a Sentence 连词成句 · 按句型和考试日期整理 · 点词块排出正确回答','题目来自文件夹里 1–11 月各场写作真题和新托福真题01–12，同一题出现在多场的已合并。有原题词块的用原词块，其余把参考答案拆成单词打乱。答案以各套自带答案为准。'],resp:['听力 Listen and Choose a Response 即时应答 · 92 道难题 · 选出最自然的回应','题目来自文件夹里有听力原文的各套真题，只收了需要判断说话意图、答案不直接回答、或含习语的难题。标 ※ 的题原答案页识别不清，答案是推断的。可以点「朗读题干」用浏览器语音听题，或隐藏题干练听力。']};
+const HEAD={disc:['Academic Discussion 学术讨论 · 读教授和同学的发言，写出你的观点 · 建议 10 分钟、100 词以上','题目来自「2026真题持续更新中」文件夹，按考试日期整理。写的内容和草稿只保存在这台设备的浏览器里。'],mail:['Write an Email 邮件写作 · 按情境和三个要点写一封邮件 · 建议 7 分钟','题目来自「2026真题持续更新中」文件夹，按考试日期整理。写的内容和草稿只保存在这台设备的浏览器里。'],talk:['Take an Interview 口语面试 · 听研究员提问，每题限时作答，可以录音回听','题目来自「2026真题持续更新中」文件夹，按考试日期整理。录音不会上传，也不会保存。'],mis:['错题本 · 完形填空里填错的空自动收集 · 拼错的进「词错」默写，没想到 / 用错的进「题错」回原句练','错题只保存在你这台设备的浏览器里，换浏览器或清除网站数据会清空。'],cloze:['新托福 Complete the Words 完形填空 · 按考试日期整理 · 在线填字母、对答案','题目来自「2026真题持续更新中」文件夹里的阅读与真题文件，截图版经文字识别后逐篇校对重排。参考答案按词义和空格数补全，少数截图不清的地方可能与原卷有出入，以原文件为准。'],build:['写作 Build a Sentence 连词成句 · 按句型和考试日期整理 · 点词块排出正确回答','题目来自文件夹里 1–11 月各场写作真题和新托福真题01–12，同一题出现在多场的已合并。有原题词块的用原词块，其余把参考答案拆成单词打乱。答案以各套自带答案为准。'],resp:['听力 Listen and Choose a Response 即时应答 · 92 道难题 · 选出最自然的回应','题目来自文件夹里有听力原文的各套真题，只收了需要判断说话意图、答案不直接回答、或含习语的难题。标 ※ 的题原答案页识别不清，答案是推断的。可以点「朗读题干」用浏览器语音听题，或隐藏题干练听力。']};
 function setHead(){$('#sub').textContent=HEAD[tab]?HEAD[tab][0]:'';$('#foot').textContent=HEAD[tab]?HEAD[tab][1]:'';if(tab==='cloze'){if(DATA.length)stats()}else if(XD[tab])xstats()}
 const CHEV='<svg class="chev" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function dd(label,val,panel,wide,cls){return `<div class="dd${wide?' wide':''}${cls?' '+cls:''}"><button class="ddb" aria-expanded="false" aria-haspopup="true"><span>${label}</span><b>${esc(val)}</b>${CHEV}</button><div class="ddp">${panel}</div></div>`}
@@ -455,9 +476,9 @@ function view(id){
  const tlRe=()=>{const T=TM.c;if(T)T.lim=LIM.cloze;$('#tlv').innerHTML=dd('限时',tlLabel('cloze'),tlPanel('cloze'),0,'r');tlWireIn('#tlv',tlRe)};tlWireIn('#tlv',tlRe);
  ins[0]&&ins[0].focus({preventScroll:true});window.scrollTo(0,0)}
 const XD={};
-const XF={build:{q:'',c:'all',m:'all',d:'all',st:'all',sort:'hot',n:20},resp:{q:'',c:'all',m:'all',d:'all',st:'all',sort:'hot',n:20,en:false,zh:false}};
+const XF={disc:{q:'',c:'all',m:'all',d:'all',st:'all',sort:'hot',n:20},mail:{q:'',c:'all',m:'all',d:'all',st:'all',sort:'hot',n:20},talk:{q:'',c:'all',m:'all',d:'all',st:'all',sort:'hot',n:20},build:{q:'',c:'all',m:'all',d:'all',st:'all',sort:'hot',n:20},resp:{q:'',c:'all',m:'all',d:'all',st:'all',sort:'hot',n:20,en:false,zh:false}};
 S.w=S.w||{};S.l=S.l||{};
-const RS=t=>t==='build'?S.w:S.l;
+const RS=t=>t==='build'?S.w:t==='resp'?S.l:(S.wd[t]=S.wd[t]||{});
 const dkey=l=>{let m=l.match(/新版真题(\d+)/);if(m)return 2000+ +m[1];m=l.match(/^(\d+)\.(\d+)/);return m?(+m[1])*100+(+m[2]):9999};
 const dmon=l=>{const k=dkey(l);return k>=2000?'集':k<9999?String(Math.floor(k/100)):'其他'};
 const nrm=s=>{s=s.toLowerCase().replace(/’/g,"'").replace(/can't/g,'can not').replace(/won't/g,'will not').replace(/cannot/g,'can not');
@@ -467,10 +488,10 @@ const canSpeak='speechSynthesis' in window;
 function loadX(t){
  if(XD[t]){xstats();xhome(t);return}
  $('#app').innerHTML='<p class="empty">正在加载题目…</p>';
- fetch(t==='build'?'writing.json':'listening.json').then(r=>r.json()).then(d=>{XD[t]=d;if(tab===t){xstats();xhome(t)}})
+ fetch(WS[t]?WS[t].f:t==='build'?'writing.json':'listening.json').then(r=>r.json()).then(d=>{XD[t]=d;if(tab===t){xstats();xhome(t)}})
   .catch(()=>{if(tab===t)$('#app').innerHTML='<p class="empty">题目加载失败，请刷新页面。</p>'})}
 function xstats(){
- const D=XD[tab];if(!D)return;const R=RS(tab),done=D.filter(x=>x.id in R).length,ok=D.filter(x=>R[x.id]===1).length,dates=new Set(D.flatMap(x=>x.d)).size;
+ const D=XD[tab];if(!D)return;const R=RS(tab),done=D.filter(x=>x.id in R).length,ok=D.filter(x=>R[x.id]===1).length,dates=new Set(D.flatMap(x=>x.d)).size;if(WS[tab]){$('#stats').innerHTML=`<div><b>${D.length}</b><span>${WS[tab].u}不同题目</span></div><div><b>${dates}</b><span>场考试/套题</span></div><div><b>${done}</b><span>已做过</span></div>`;return}
  $('#stats').innerHTML=`<div><b>${D.length}</b><span>道不同题目</span></div><div><b>${dates}</b><span>场考试/套题</span></div><div><b>${done}</b><span>已练习${done?'，对 '+ok:''}</span></div>`}
 function xlist(t){
  const F=XF[t],R=RS(t);
@@ -519,6 +540,7 @@ function lItem(x,i){
  <div class="row"><button data-act="redo">重做</button>${starBtn(x.id)}${x.id in S.l?'<label class="ck2" title="不勾选时，这次只是练习，不会覆盖原来的成绩"><input type="checkbox" data-cnt> 计入成绩</label>':''}<span class="res"></span></div>
  <div class="ansx"></div></article>`}
 function xhome(t){
+ if(WS[t])return phome(t);
  const F=XF[t],D=XD[t],L=xlist(t),cats=[...new Set(D.map(x=>x.c))];
  const allD=[...new Set(D.flatMap(x=>x.d))].sort((a,b)=>dkey(a)-dkey(b));
  const ms=[...new Set(allD.map(dmon))],ds=allD.filter(l=>F.m==='all'||dmon(l)===F.m);
@@ -680,6 +702,7 @@ const SEC={
  cloze:{u:'篇',nm:'完形填空',all:()=>DATA,lab:x=>x.d.map(d=>d.l),mon:l=>monthOf({k:CK().get(l)}),key:l=>CK().get(l)||9999,sc:id=>id in S.r?[S.r[id],10]:null},
  build:{u:'道',nm:'连词成句',all:()=>XD.build||[],lab:x=>x.d,mon:dmon,key:dkey,sc:id=>id in S.w?[S.w[id],1]:null},
  resp:{u:'道',nm:'听力即时应答',all:()=>XD.resp||[],lab:x=>x.d,mon:dmon,key:dkey,sc:id=>id in S.l?[S.l[id],1]:null}};
+[['disc','题','学术讨论'],['mail','封','邮件写作'],['talk','组','口语面试']].forEach(([k,u,nm])=>{SEC[k]={u,nm,noacc:true,all:()=>XD[k]||[],lab:x=>x.d,mon:dmon,key:dkey,sc:id=>id in RS(k)?[1,1]:null}});
 function logDone(sec,id){S.dl[sec]=S.dl[sec]||{};if(!S.dl[sec][id]){S.dl[sec][id]=today();store.set(S)}}
 const isHot=(C,x)=>C.lab(x).length>=3;
 function pickItems(sec,P){
@@ -712,7 +735,7 @@ function planCard(sec){
   <div class="pg">
    <div class="pi"><div class="pl"><span>总进度 · 目标内已做</span><b>${st.done} / ${st.L.length} ${C.u}</b></div>${bar(st.done,st.L.length)}${(()=>{const ids=new Set(st.L.map(x=>x.id)),out=C.all().filter(x=>C.sc(x.id)&&!ids.has(x.id));return `<small>${out.length?`另有 ${out.length} ${C.u}做过但不在目标内（${out.slice(0,3).map(x=>esc(x.t||x.q||'')).join('、')}${out.length>3?' 等':''}），不算进度 · `:''}<button class="lnk" data-plan="donelist">看目标内做过的</button></small>`})()}</div>
    <div class="pi"><div class="pl"><span>${cycTxt}</span><b>${st.inCyc} / ${per}</b></div>${bar(st.inCyc,per,ok?'ok':'')}<small>${hint}</small></div>
-   <div class="pi"><div class="pl"><span>正确率 · 目标 ${P.acc}%</span><b class="${accCls(st.acc)}">${pct(st.acc)}</b></div>${bar(st.acc||0,1,accCls(st.acc))}<small>${st.avg!=null?`用时中位数 <b class="${LIM[sec]&&st.avg>LIM[sec]?'bad':'ok'}">${fmtT(st.avg)}</b>（${LIM[sec]?'限时 '+fmtT(LIM[sec]):'未限时'}） · `:''}高频题 <b class="${accCls(accH)}">${pct(accH)}</b>${(P.res||[]).length?` · 模考预留：${P.res.map(esc).join('、')} <button class="lnk" data-plan="mock">去做模考</button>`:''}</small></div>
+   ${C.noacc?'':`<div class="pi"><div class="pl"><span>正确率 · 目标 ${P.acc}%</span><b class="${accCls(st.acc)}">${pct(st.acc)}</b></div>${bar(st.acc||0,1,accCls(st.acc))}<small>${st.avg!=null?`用时中位数 <b class="${LIM[sec]&&st.avg>LIM[sec]?'bad':'ok'}">${fmtT(st.avg)}</b>（${LIM[sec]?'限时 '+fmtT(LIM[sec]):'未限时'}） · `:''}高频题 <b class="${accCls(accH)}">${pct(accH)}</b>${(P.res||[]).length?` · 模考预留：${P.res.map(esc).join('、')} <button class="lnk" data-plan="mock">去做模考</button>`:''}</small></div>`}
   </div></div>`}
 function wirePlan(sec){
  document.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>{const a=b.dataset.plan;
@@ -746,10 +769,10 @@ function planEdit(sec){
    <div class="fs"><label>节奏 <span class="hintx">选 2 天或 3 天一个周期更灵活，今天没做完，周期内补上就行</span></label>
     <div class="seg2">${[1,2,3].map(n=>`<button class="tgl" data-cyc="${n}" aria-pressed="${P.cycle===n}">${n===1?'每天':'每 '+n+' 天'}</button>`).join('')}</div>
     <div class="row2"><input type="number" id="pper" min="1" value="${P.per||sug||''}" placeholder="${sug||''}"><span>${C.u} / ${P.cycle===1?'天':P.cycle+' 天'}</span>${sug?`<span class="hintx">按剩余天数，建议每${P.cycle===1?'天':' '+P.cycle+' 天'} ${sug} ${C.u}（约每天 ${daily} ${C.u}）</span>`:'<span class="hintx">先选日期，我会算出建议量</span>'}</div></div>
-   <div class="fs"><label>正确率目标</label><div class="row2"><input type="number" id="pacc" min="50" max="100" value="${P.acc}"><span>%</span><span class="hintx">计划内所有做过的题，整体和高频题都会对照这个目标显示</span></div></div>
+   ${C.noacc?'':`<div class="fs"><label>正确率目标</label><div class="row2"><input type="number" id="pacc" min="50" max="100" value="${P.acc}"><span>%</span><span class="hintx">计划内所有做过的题，整体和高频题都会对照这个目标显示</span></div></div>`}
    <div class="acts"><button class="pri" id="psave">保存计划</button>${old?'<button id="pdel">删除计划</button>':''}<span class="score" id="pmsg"></span></div>
   </section>`;
-  const keep=()=>{P.end=$('#pend').value;P.per=+$('#pper').value||0;P.acc=+$('#pacc').value||90};
+  const keep=()=>{P.end=$('#pend').value;P.per=+$('#pper').value||0;P.acc=$('#pacc')?(+$('#pacc').value||90):P.acc};
   $('#pback').onclick=back;
   $('#pend').onchange=()=>{keep();P.per=0;render()};
   document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{keep();P.mode=b.dataset.mode;P.per=0;render()});
@@ -763,8 +786,8 @@ function planEdit(sec){
   if($('#pdel'))$('#pdel').onclick=()=>{delete S.plan[sec];store.set(S);back()};
  }
  render();window.scrollTo(0,0)}
-const TM={},REC={cloze:180,build:40,resp:20},LIM=new Proxy({},{get:(_,k)=>{const v=S.tl&&S.tl[k];return v==null?REC[k]:v}});
-const TLO={cloze:[90,120,150,180,240,300],build:[30,40,50,60,90],resp:[15,20,30,45]};
+const TM={},REC={cloze:180,build:40,resp:20,disc:600,mail:420,talk:45},LIM=new Proxy({},{get:(_,k)=>{const v=S.tl&&S.tl[k];return v==null?REC[k]:v}});
+const TLO={cloze:[90,120,150,180,240,300],build:[30,40,50,60,90],resp:[15,20,30,45],disc:[420,480,600,720,900],mail:[300,360,420,540,600],talk:[30,45,60,90]};
 const tlLabel=k=>{const v=LIM[k];return v===0?'只计用时':fmtT(v)+(v===REC[k]?' 建议':'')};
 function tlPanel(k){const v=LIM[k];return `<div class="tlh">建议 <b>${fmtT(REC[k])}</b>　${k==='cloze'?'每篇':'每题'}倒计时，超时只提醒不拦截</div>`+TLO[k].map(o=>`<button class="ddo" data-tl="${k}" data-v="${o}" aria-pressed="${v===o}">${fmtT(o)}${o===REC[k]?'<em>建议</em>':''}</button>`).join('')+`<button class="ddo" data-tl="${k}" data-v="0" aria-pressed="${v===0}">不倒计时，只记用时</button><div class="tlc"><span>自定义</span><input type="number" min="0" max="59" value="${Math.floor(v/60)}" data-tm aria-label="分钟">分<input type="number" min="0" max="59" value="${v%60}" data-ts aria-label="秒">秒<button class="pri" data-tlset="${k}">设定</button></div>`}
 function tlWireIn(root,redraw){document.querySelectorAll(root+' [data-tl]').forEach(b=>b.onclick=()=>{S.tl=S.tl||{};S.tl[b.dataset.tl]=+b.dataset.v;store.set(S);redraw()});document.querySelectorAll(root+' [data-tlset]').forEach(b=>b.onclick=()=>{const p=b.parentNode,m=+p.querySelector('[data-tm]').value||0,sec=+p.querySelector('[data-ts]').value||0;S.tl=S.tl||{};S.tl[b.dataset.tlset]=Math.max(0,Math.min(3600,m*60+sec));store.set(S);redraw()})}
@@ -773,17 +796,134 @@ function tlWire(redraw){document.querySelectorAll('#app [data-tl]').forEach(b=>b
 const fmtT=s=>{s=Math.abs(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function tStart(key,el,lim){if(TM[key]||!el)return;const t0=Date.now();const tick=()=>{if(!el.isConnected){clearInterval(TM[key]&&TM[key].iv);delete TM[key];return}lim=TM[key]?TM[key].lim:lim;const u=Math.floor((Date.now()-t0)/1000),r=lim-u;if(!lim){el.className='tmr';el.textContent='⏱ 用时 '+fmtT(u);return}el.className='tmr'+(r<0?' over':r<=Math.min(30,lim/4)?' warn':'');el.textContent=r>=0?'⏱ '+fmtT(r):'已超时 '+fmtT(r)};TM[key]={t0,lim,el,iv:setInterval(tick,500)};tick()}
 function tStop(key){const T=TM[key];if(!T)return;clearInterval(T.iv);delete TM[key];const u=Math.floor((Date.now()-T.t0)/1000);if(T.el.isConnected){const ov=T.lim&&u>T.lim;T.el.className='tmr fin'+(ov?' over':'');T.el.textContent=(ov?'超时 '+fmtT(u-T.lim)+' · ':'')+'用时 '+fmtT(u)}return u}
+// ===== 学术讨论 / 邮件写作 / 口语面试 =====
+const WS={disc:{f:'discussion.json',nm:'学术讨论',u:'题',min:100,lab:'Academic Discussion'},mail:{f:'email.json',nm:'邮件写作',u:'封',min:0,lab:'Write an Email'},talk:{f:'interview.json',nm:'口语面试',u:'组',lab:'Take an Interview'}};
+S.wd=S.wd||{};S.wh=S.wh||{};S.dr=S.dr||{};['disc','mail','talk'].forEach(k=>{S.wd[k]=S.wd[k]||{}});
+const wcount=s=>(s.match(/[A-Za-z0-9'’-]+/g)||[]).length;
+const WST={all:'全部',plan:'计划内待做',todo:'没做过',done:'做过',star:'收藏'};
+function plist(t){const F=XF[t],R=RS(t);
+ if(F.st==='plan')return planItems(t).filter(x=>!(x.id in R));
+ const PS=scopeSet(t);let L=XD[t].filter(x=>{
+  if(PS&&!PS.has(x.id))return false;
+  if(F.q){const s=[x.t,x.pt||'',x.s||'',x.i||'',...(x.q||[]),...(x.b||[]),...((x.st||[]).map(a=>a[1]))].join(' ').toLowerCase();if(!s.includes(F.q))return false}
+  if(F.m!=='all'&&!x.d.some(l=>dmon(l)===F.m))return false;
+  if(F.d!=='all'&&!x.d.includes(F.d))return false;
+  if(F.st==='todo'&&x.id in R)return false;if(F.st==='done'&&!(x.id in R))return false;if(F.st==='star'&&!S.star[x.id])return false;
+  return true});
+ const last=x=>Math.max(0,...x.d.map(dkey).filter(k=>k<2000));
+ if(F.sort==='hot')L=L.slice().sort((a,b)=>b.d.length-a.d.length||last(b)-last(a));
+ if(F.sort==='new')L=L.slice().sort((a,b)=>last(b)-last(a));
+ if(F.sort==='az')L=L.slice().sort((a,b)=>a.t.localeCompare(b.t));
+ return L}
+const snip=(t,x)=>t==='disc'?x.pt:t==='mail'?x.s:x.i;
+function pcard(t,x){const n=x.d.length,H=S.wh[x.id]||[],done=x.id in RS(t);
+ return `<button class="card${done?' done':''}" data-pid="${x.id}">${done?`<span class="badge ok">✓ 做过 ${H.length||1} 次</span>`:''}<h3>${S.star[x.id]?'★ ':''}${esc(x.t)}</h3><p>${esc((snip(t,x)||'').slice(0,130))}…</p><div class="meta">${n>=3?`<span class="hot">考过 ${n} 次</span>`:`<span>考过 ${n} 次</span>`}${x.d.slice(0,3).map(l=>`<span class="tag">${esc(l)}</span>`).join('')}${n>3?`<span class="tag">+${n-3}</span>`:''}</div></button>`}
+function phome(t){
+ const F=XF[t],D=XD[t],L=plist(t),W=WS[t];
+ const allD=[...new Set(D.flatMap(x=>x.d))].sort((a,b)=>dkey(a)-dkey(b));
+ $('#app').innerHTML=`
+ ${planCard(t)}
+ <div class="bar">
+  <input id="xq" type="search" placeholder="搜索题目里的单词" value="${esc(F.q)}" aria-label="搜索">
+  ${dd('排序',SORTS[F.sort],['hot','new','az'].map(k=>ddo('sort',k,SORTS[k],F.sort===k)).join(''))}${dd('状态',WST[F.st]||'全部',Object.keys(WST).map(k=>ddo('st',k,WST[k],F.st===k)).join(''))}${dd('日期',dateText(F.m,F.d),datePanel(allD,dmon,F.m,F.d),true)}${dd('计时',tlLabel(t),tlPanel(t),0,'r')}
+ </div>
+ <div class="lhead">${scopeSeg(t)}<p class="info">共 ${L.length} ${W.u}${F.d!=='all'?`，${esc(F.d)} 这场考到的`:''}。点开一${W.u}开始${t==='talk'?'模拟面试':'写'}。</p></div>
+ <div class="grid">${L.map(x=>pcard(t,x)).join('')||'<p class="empty">没有符合条件的题目。</p>'}</div>`;
+ const re=()=>phome(t);
+ $('#xq').oninput=e=>{F.q=e.target.value.trim().toLowerCase();const p=e.target.selectionStart;re();const n=$('#xq');n.focus();n.setSelectionRange(p,p)};
+ ddWire((k,v)=>{if(k==='sort')F.sort=v;if(k==='st')F.st=v;if(k==='mon'){F.m=v;F.d='all'}if(k==='dat'){F.d=v;F.m='all'}re()});wirePlan(t);tlWire(re);scopeWire(re);
+ document.querySelectorAll('[data-pid]').forEach(b=>b.onclick=()=>{PR={y:window.scrollY,id:b.dataset.pid};pview(t,b.dataset.pid)});
+ if(PR&&PR.back){const r=PR;PR=null;backTo(r.y);const c=document.querySelector(`[data-pid="${r.last}"]`);if(c){c.classList.add('flash');setTimeout(()=>c.classList.remove('flash'),1400)}}}
+let PR=null;
+const dtx=t=>{if(!t)return '未记录';const d=new Date(t),h=d.getHours(),pd=h<5?'凌晨':h<8?'早上':h<12?'上午':h<13?'中午':h<18?'下午':'晚上';return (d.getMonth()+1)+'月'+d.getDate()+'日 '+pd+' '+(h>12?h-12:h)+':'+String(d.getMinutes()).padStart(2,'0')};
+const durx=u=>u==null?'未记录':(u>=60?Math.floor(u/60)+' 分 ':'')+(u%60)+' 秒';
+function phist(t,id){const H=(S.wh[id]||[]).slice().reverse();
+ return `<h4>做题记录${H.length?` <small class="hn">共 ${H.length} 次</small>`:''}</h4>`+(H.length?`<div class="hrec">${H.map((h,k)=>`<div class="hr"><div class="hs"><span class="hk">第 ${H.length-k} 次</span>${t!=='talk'?`<b class="${WS[t].min&&h.w<WS[t].min?'bad':'ok'}">${h.w} 词</b>`:`<b class="ok">${h.n||0} 题</b>`}</div><dl><dt>做题日期</dt><dd>${dtx(h.at)}</dd><dt>答题用时</dt><dd>${durx(h.u)}</dd></dl>${h.text?`<details class="wd"><summary><span class="wl">我的回答</span><span class="wt">${h.w} 词</span><span class="wv">查看</span><svg class="chev2" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="wbody wtext">${esc(h.text).replace(/\n/g,'<br>')}</div></details>`:''}</div>`).join('')}</div>`:'<p class="info">暂无记录</p>')}
+function ppg(t,o,k){const H=S.wh[o.id]||[],st=o.id in RS(t)?`<span class="chip ok">✓ 做过 ${H.length||1} 次</span>`:'<span class="chip no">未做</span>';
+ return `<button class="pgr ${k}" data-go="${o.id}"><span class="ac">${k==='prev'?'←':'→'}</span><span class="bd"><span class="tp">${k==='prev'?'上一'+WS[t].u:'下一'+WS[t].u}${st}</span><b>${esc(o.t)}</b></span></button>`}
+function pview(t,id){
+ const L=plist(t),x=XD[t].find(o=>o.id===id),i=L.findIndex(o=>o.id===id),W=WS[t];if(!x){phome(t);return}
+ PR=PR||{y:0};PR.last=id;
+ let body='';
+ if(t==='disc')body=`<div class="prof"><div class="who"><span class="av">${esc(x.p.replace(/^Dr\.?\s*/,'')[0]||'P')}</span><b>${esc(x.p)}</b><small>教授</small></div><p>${esc(x.pt)}</p></div>
+  ${x.st.map(([n,s])=>`<div class="stu"><div class="who"><span class="av s">${esc((n||'S')[0])}</span><b>${esc(n||'Student')}</b></div><p>${esc(s)}</p></div>`).join('')}
+  <p class="task">Your response · 写出你自己的观点并支持它，建议至少 100 词。</p>`;
+ if(t==='mail')body=`<div class="scen"><p>${esc(x.s)}</p><p class="task">Write an email to ${esc(x.to)}. In your email, do the following:</p><ul>${x.b.map(b=>`<li>${esc(b)}</li>`).join('')}</ul><p class="hintx">Write as much as you can and in complete sentences.</p></div>
+  <div class="mailh"><div><span>To:</span>${esc(x.to)}</div><div><span>Subject:</span>${esc(x.sub||'')}</div></div>`;
+ const isT=t==='talk';
+ $('#app').innerHTML=`
+ <div class="vtop"><button class="back" id="pback">← 返回列表</button>${i>=0?`<span class="vpos">${i+1} / ${L.length}</span>`:''}</div>
+ <div class="view">
+  <section class="paper wpaper">
+   <h2>${esc(x.t)}</h2>
+   <div class="ins">${W.lab} · ${isT?`共 ${x.q.length} 个问题，每题回答 ${fmtT(LIM.talk)}`:`建议 ${fmtT(REC[t])}`}${isT?'':'<span class="tmr idle" id="tmr"></span>'}<span id="tlv" class="tlv">${dd('限时',tlLabel(t),tlPanel(t),0,'r')}</span></div>
+   ${x.n?`<p class="pnote">注：${esc(x.n)}</p>`:''}
+   ${isT?`<div class="scen"><p>${esc(x.i)}</p></div><div id="iv"></div>`:`${body}
+   <textarea id="wtx" class="wtx" spellcheck="false" placeholder="${t==='mail'?'Dear …,':'Type your response here…'}">${esc(S.dr[id]||'')}</textarea>
+   <div class="acts"><span class="wc" id="wc"></span><button class="pri" id="wdone">完成并保存</button><button id="wclr">清空重写</button><button id="star">${S.star[id]?'★ 已收藏':'☆ 收藏'}</button>${i>=0&&i<L.length-1?'<button class="nextb" id="nextb" hidden>下一'+W.u+' <span>→</span></button>':''}<span class="score" id="score"></span></div>`}
+   <div class="pager" id="pager" role="navigation">${i>0?ppg(t,L[i-1],'prev'):'<span></span>'}${i>=0&&i<L.length-1?ppg(t,L[i+1],'next'):''}</div>
+  </section>
+  <aside>
+   <div class="box hist" id="hist">${phist(t,id)}</div>
+   <div class="box"><h4>考过 ${x.d.length} 次</h4><ul>${x.d.map(d=>`<li>${esc(d)}</li>`).join('')}</ul></div>
+  </aside>
+ </div>`;
+ window.scrollTo(0,0);
+ $('#pback').onclick=()=>{tStop('w');ivStop();PR=PR||{};PR.back=true;phome(t)};
+ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{tStop('w');ivStop();pview(t,b.dataset.go)});
+ const tlRe=()=>{const T=TM.w;if(T)T.lim=LIM[t];$('#tlv').innerHTML=dd('限时',tlLabel(t),tlPanel(t),0,'r');tlWireIn('#tlv',tlRe)};tlWireIn('#tlv',tlRe);
+ if(isT){interview(t,x,i,L);return}
+ tStop('w');tStart('w',$('#tmr'),LIM[t]);
+ const ta=$('#wtx'),wc=()=>{const n=wcount(ta.value);$('#wc').innerHTML=`<b>${n}</b> 词${W.min?` <small>建议 ≥ ${W.min}</small>`:''}`;$('#wc').className='wc'+(W.min&&n>=W.min?' ok':'')};wc();
+ let sv;ta.oninput=()=>{wc();clearTimeout(sv);sv=setTimeout(()=>{S.dr[id]=ta.value;store.set(S)},400)};
+ ta.focus({preventScroll:true});
+ $('#star').onclick=e=>{S.star[id]=!S.star[id];if(!S.star[id])delete S.star[id];store.set(S);e.target.textContent=S.star[id]?'★ 已收藏':'☆ 收藏'};
+ $('#wclr').onclick=()=>{ta.value='';delete S.dr[id];store.set(S);wc();tStop('w');tStart('w',$('#tmr'),LIM[t]);$('#score').textContent='';$('#score').className='score';ta.focus()};
+ $('#wdone').onclick=()=>{const text=ta.value.trim();if(!text){ta.focus();return}const u=tStop('w'),n=wcount(text);
+  (S.wh[id]=S.wh[id]||[]).push({at:Date.now(),u:u==null?null:u,w:n,text});RS(t)[id]=1;logDone(t,id);delete S.dr[id];store.set(S);xstats();
+  $('#hist').innerHTML=phist(t,id);const ok=!W.min||n>=W.min;$('#score').className='score'+(ok?' win':' part');$('#score').textContent=ok?`🎉 已保存 · ${n} 词${u!=null?' · 用时 '+fmtT(u):''}`:`已保存 · ${n} 词，比建议的 ${W.min} 词少 ${W.min-n} 词`;
+  const nb=$('#nextb');if(nb){nb.hidden=false;nb.focus({preventScroll:true})}};
+ if($('#nextb'))$('#nextb').onclick=()=>{pview(t,L[i+1].id)};
+}
+// 口语面试
+let IVS=null;
+function ivStop(){if(IVS){try{IVS.rec&&IVS.rec.state==='recording'&&IVS.rec.stop()}catch(e){}if(IVS.stream)IVS.stream.getTracks().forEach(k=>k.stop());speechSynthesis&&speechSynthesis.cancel();clearInterval(IVS.iv);IVS=null}tStop('w')}
+function interview(t,x,i,L){
+ const box=$('#iv');let k=-1,showQ=false;const clips=[],t0=Date.now();
+ const start=async()=>{IVS={};try{IVS.stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){IVS.stream=null}next()};
+ const say=(q,cb)=>{if(!canSpeak){cb();return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(q);u.lang='en-US';u.rate=.95;u.onend=u.onerror=cb;speechSynthesis.speak(u)};
+ const recStart=()=>{if(!IVS||!IVS.stream||!window.MediaRecorder)return;const ch=[];const r=new MediaRecorder(IVS.stream);r.ondataavailable=e=>ch.push(e.data);r.onstop=()=>{clips[r._k]=URL.createObjectURL(new Blob(ch,{type:r.mimeType}));if(k>=x.q.length)finish()};r._k=k;r.start();IVS.rec=r};
+ const recStop=()=>{if(IVS&&IVS.rec&&IVS.rec.state==='recording')IVS.rec.stop()};
+ function next(){recStop();tStop('w');k++;if(k>=x.q.length){if(!(IVS&&IVS.rec))finish();return}
+  box.innerHTML=`<div class="ivq"><div class="ivh"><span class="ivn">问题 ${k+1} / ${x.q.length}</span><span class="tmr idle" id="ivt">正在提问…</span></div>
+   <div class="lis" data-en="${showQ?1:0}"><button class="play on" id="ivp" aria-label="再听一遍"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg></button><div class="lb"><p class="ph">听问题，听完后开始计时作答${IVS&&IVS.stream?'，同时自动录音':''}</p><p class="stem">${esc(x.q[k])}</p></div><div class="tgs"><button class="tgl" id="ivq" aria-pressed="${showQ}">显示问题</button></div></div>
+   <div class="row"><button class="pri" id="ivn">${k===x.q.length-1?'答完了，结束':'答完了，下一题'}</button><span class="rec" id="ivr"></span></div></div>`;
+  $('#ivq').onclick=e=>{showQ=!showQ;e.currentTarget.setAttribute('aria-pressed',showQ);e.currentTarget.closest('.lis').dataset.en=showQ?1:0};
+  $('#ivn').onclick=next;
+  const go=()=>{$('#ivp').classList.remove('on');if(!$('#ivt'))return;tStart('w',$('#ivt'),LIM.talk);recStart();if(IVS&&IVS.rec)$('#ivr').innerHTML='<i></i>录音中'};
+  $('#ivp').onclick=()=>{say(x.q[k],()=>{})};
+  say(x.q[k],go)}
+ function finish(){tStop('w');const u=Math.round((Date.now()-t0)/1000);
+  (S.wh[x.id]=S.wh[x.id]||[]).push({at:Date.now(),u,n:x.q.length});RS(t)[x.id]=1;logDone(t,x.id);store.set(S);xstats();$('#hist').innerHTML=phist(t,x.id);
+  if(IVS&&IVS.stream)IVS.stream.getTracks().forEach(k=>k.stop());IVS=null;
+  box.innerHTML=`<div class="winbar"><b>✓</b> 面试完成，用时 ${durx(u)}</div><ol class="ivlist">${x.q.map((q,j)=>`<li><p>${esc(q)}</p>${clips[j]?`<audio controls src="${clips[j]}"></audio>`:''}</li>`).join('')}</ol>
+   <p class="info">${clips.length?'录音只保存在这次打开的页面里，刷新或离开就没了，想留的话请在播放器上右键下载。':'这次没有录音（浏览器没给麦克风权限），下次可以在地址栏允许麦克风。'}</p>
+   <div class="acts"><button class="pri" id="ivagain">再练一遍</button>${i>=0&&i<L.length-1?'<button class="nextb" id="ivnext">下一组 <span>→</span></button>':''}</div>`;
+  $('#ivagain').onclick=()=>pview(t,x.id);if($('#ivnext'))$('#ivnext').onclick=()=>pview(t,L[i+1].id)}
+ box.innerHTML=`<div class="ivstart"><p>开始后会依次朗读 ${x.q.length} 个问题，每个问题听完后有 ${fmtT(LIM.talk)} 作答时间，超时只提醒、不会打断。浏览器会请求麦克风权限用来录音，方便你回听；不允许也可以照常练。</p><button class="pri big" id="ivgo">开始面试</button></div>`;
+ $('#ivgo').onclick=start}
+
 function soon(name){$('#app').innerHTML=`<div class="soon"><h2>${name}</h2><p>这一栏的 2026 真题正在从你的文件夹里整理，整理好后会出现在这里。</p></div>`}
 function route(){
  setHead();
- if(tab==='build'||tab==='resp'){loadX(tab);return}
+ if(tab==='build'||tab==='resp'||WS[tab]){loadX(tab);return}
  if(tab==='mis'){misHome();return}
  if(tab!=='cloze'){soon({disc:'学术讨论',mail:'邮件写作',talk:'口语面试'}[tab]);return}
  const h=location.hash.slice(1);
  if(h.startsWith('q-')){LASTV=h.slice(2);view(LASTV)}else{home();if(RET&&RET.to==='home'){const y=RET.y,id=LASTV;RET=null;backTo(y,id)}}}
 let RET=null,LASTV=null;
 function backTo(y,id){requestAnimationFrame(()=>{window.scrollTo(0,y);const c=id&&document.querySelector(`.card[data-id="${id}"]`);if(c){const r=c.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)c.scrollIntoView({block:'center'});c.classList.add('flash');setTimeout(()=>c.classList.remove('flash'),1400)}})}
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{RET=null;tab=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(o=>o.setAttribute('aria-selected',o===b));if(tab==='cloze')location.hash='';route()});
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{RET=null;PR=null;ivStop();tStop('w');tab=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(o=>o.setAttribute('aria-selected',o===b));if(tab==='cloze')location.hash='';route()});
 window.addEventListener('hashchange',()=>{if(tab==='cloze')route()});
 $('#nM').textContent=Object.keys(S.mis).length;
 fetch('cloze.json').then(r=>r.json()).then(d=>{DATA=d;if(tab==='cloze')route()}).catch(()=>{$('#app').innerHTML='<p class="empty">题目加载失败，请刷新页面。</p>'});
