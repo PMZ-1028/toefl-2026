@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>2026 托福真题库</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f5e5c'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-family='Georgia,Times New Roman,serif' font-weight='700' font-size='40' fill='%23fff'%3ET%3C/text%3E%3Crect x='18' y='50' width='28' height='5' rx='2.5' fill='%23ff6b4a'/%3E%3C/svg%3E">
 <meta name="claude:search" content="A TOEFL 2026 real-exam practice site in Chinese, with three practice sections: Complete the Words cloze (146 passages, type missing letters), Build a Sentence (405 items, click word tiles into order) and Listen and Choose a Response (92 hard items, pick A-D with explanations). Filter by exam date and category, check answers, track mistakes. Teal header band with tabs, card grid and a reading pane, similar to a test-prep question bank.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
@@ -251,10 +252,17 @@ mark.cue{background:color-mix(in srgb,var(--acc) 30%,transparent);color:inherit;
 .tlv{display:inline-block;margin-left:8px;vertical-align:middle}.tlv .ddb{min-height:32px;padding:0 12px;font-size:13px}.ins{display:flex;flex-wrap:wrap;align-items:center;gap:6px 0}
 .vpos{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
 .nextb{display:inline-flex;align-items:center;gap:8px;background:var(--acc)!important;border-color:var(--acc)!important;color:#fff!important;font-weight:600;animation:pop .3s ease}.nextb span{transition:transform .15s}.nextb:hover span{transform:translateX(3px)}
-.pager{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}
-.pg{display:flex;flex-direction:column;gap:4px;text-align:left;padding:14px 18px;border:1px solid var(--line);border-radius:14px;background:var(--card);cursor:pointer;color:var(--ink);transition:border-color .15s,box-shadow .15s}
-.pg:hover{border-color:var(--teal);box-shadow:0 4px 14px rgb(0 0 0/.06)}.pg small{font-size:12px;color:var(--mute)}.pg b{font:600 16px/1.35 "Source Serif 4",Georgia,serif}
-.pg.next{grid-column:2;text-align:right;align-items:flex-end}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:32px}
+.pgr{display:flex;align-items:center;gap:14px;text-align:left;padding:16px 18px;border:1px solid var(--line);border-radius:16px;background:color-mix(in srgb,var(--teal2) 45%,var(--card));cursor:pointer;color:var(--ink);transition:transform .15s,border-color .15s,box-shadow .15s;min-width:0}
+.pgr:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--teal) 55%,var(--line));box-shadow:0 8px 22px rgb(15 94 92/.10)}
+.pgr .ac{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);color:var(--teal);font-size:18px;transition:background .15s,color .15s}
+.pgr:hover .ac{background:var(--teal);color:#fff;border-color:var(--teal)}
+.pgr .bd{display:flex;flex-direction:column;gap:5px;min-width:0;flex:1}
+.pgr .tp{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mute)}
+.pgr b{font:600 16.5px/1.3 "Source Serif 4",Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pgr.next{grid-column:2;flex-direction:row-reverse;text-align:right}.pgr.next .tp{justify-content:flex-end}
+.chip{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:600;padding:1px 8px;border-radius:999px;line-height:1.6}
+.chip.ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 13%,transparent)}.chip.bad{color:var(--bad);background:color-mix(in srgb,var(--bad) 11%,transparent)}.chip.no{color:var(--mute);background:color-mix(in srgb,var(--mute) 12%,transparent)}
 .vtop{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.vtop .back{margin:0}
 .vnav{display:flex;align-items:center;gap:2px;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}.vnav span{padding:0 8px}.vnav button{border:0;background:none;color:var(--teal);font-weight:600;font-size:14px;padding:8px 6px;min-height:44px;cursor:pointer}.vnav button:hover:not(:disabled){text-decoration:underline;text-underline-offset:4px}.vnav button:disabled{color:var(--mute);opacity:.45;cursor:default}
 .lhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px}.lhead p.info{margin:0}
@@ -369,6 +377,8 @@ function histBox(id){let H=(S.h[id]||[]).slice();if(!H.length&&id in S.r)H=[{at:
  const dur=u=>u==null?'未记录':(u>=60?Math.floor(u/60)+' 分 ':'')+(u%60)+' 秒';
  return `<h4>做题记录${H.length?` <small class="hn">共 ${H.length} 次</small>`:''}</h4>`+(H.length?`<div class="hrec">${H.map((h,k)=>`<div class="hr"><div class="hs"><span class="hk">第 ${H.length-k} 次${h.cnt?'':'<em>练习</em>'}</span><b class="${h.c===10?'ok':'bad'}">${h.c}/10</b></div>
  <dl><dt>做题日期</dt><dd>${dt(h.at)}</dd><dt>答题用时</dt><dd>${dur(h.u)}</dd></dl>${h.wr.length?`<div class="wcap"><span>你的答案</span><span></span><span>正确答案</span></div>${h.wr.map(([w,y])=>`<div class="wrow"><span class="yw${y?'':' e'}">${y?esc(y):'没填'}</span><span class="ar">→</span><span class="cw">${esc(w)}</span></div>`).join('')}`:''}</div>`).join('')}</div>`:'<p class="info">暂无记录</p>')}
+function pgBtn(o,k){const r=S.r[o.id],st=r==null?'<span class="chip no">未做</span>':`<span class="chip ${r===10?'ok':'bad'}">✓ 已做 ${r}/10</span>`;
+ return `<button class="pgr ${k}" id="${k}"><span class="ac">${k==='prev'?'←':'→'}</span><span class="bd"><span class="tp">${k==='prev'?'上一篇':'下一篇'}${st}</span><b>${esc(o.t)}</b></span></button>`}
 function view(id){
  const L=list(),x=DATA.find(o=>o.id===id);if(!x){location.hash='';return}
  const i=L.findIndex(o=>o.id===id);let b=0;
@@ -384,7 +394,7 @@ function view(id){
     <button class="pri" id="chk">检查答案</button><button id="show">显示答案</button><button id="reset">重做</button>
     <button id="star">${S.star[id]?'★ 已收藏':'☆ 收藏'}</button>${id in S.r?'<label class="ck2" title="不勾选时，这次只是练习，不会覆盖原来的成绩"><input type="checkbox" id="cnt"> 这次计入成绩</label>':''}${i>=0&&i<L.length-1?'<button class="nextb" id="nextb" hidden>下一篇 <span>→</span></button>':''}<span class="score" id="score">${id in S.r?'记录成绩 '+S.r[id]+'/10'+(S.tt[id]!=null?' · 用时 '+fmtT(S.tt[id]):''):''}</span>
    </div>
-   <nav class="pager" id="pager">${i>0?`<button class="pg prev" id="prev"><small>← 上一篇</small><b>${esc(L[i-1].t)}</b></button>`:'<span></span>'}${i>=0&&i<L.length-1?`<button class="pg next" id="next"><small>下一篇 →</small><b>${esc(L[i+1].t)}</b></button>`:''}</nav>
+   <nav class="pager" id="pager">${i>0?pgBtn(L[i-1],'prev'):'<span></span>'}${i>=0&&i<L.length-1?pgBtn(L[i+1],'next'):''}</nav>
   </section>
   <aside>
    <div class="box hist" id="hist">${histBox(id)}</div>
