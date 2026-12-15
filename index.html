@@ -626,12 +626,12 @@ function xclick(t,e){
   const slot=art.querySelector('.slot'),bks=[...slot.querySelectorAll('.bk')];
   if(bks.some(b=>!b.firstChild)){res.textContent=`还有 ${bks.filter(b=>!b.firstChild).length} 个空没填`;res.className='res';return}
   const T=wTiles(x),sol=wSol(x),parts=[...slot.children].map(c=>c.classList.contains('bk')?c.textContent:c.textContent);
-  const built=parts.join(' ').replace(/\s+([.?!,])/g,'$1'),ok=nrm(built).join(' ')===nrm(x.a).join(' ');
+  const built=parts.join(' ').replace(/\s+([.?!,])/g,'$1'),nb0=nrm(built).join(' '),isA=nb0===nrm(x.a).join(' '),ok=isA||(x.alt||[]).some(a=>nrm(a).join(' ')===nb0);
   let nb=0;bks.forEach((b,k)=>{const good=ok||nrm(b.textContent).join(' ')===nrm(T[sol[k]]).join(' ');b.classList.toggle('ok',good);b.classList.toggle('bad',!good);if(!good)nb++});
   slot.classList.toggle('ok',ok);slot.classList.toggle('bad',!ok);art.dataset.done=1;
   res.textContent=ok?'🎉 正确':`✗ 不对 · ${nb} 个位置放错了`;res.className='res '+(ok?'ok win':'bad');art.classList.toggle('win',ok);
   const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
-  ansx.innerHTML=ok?`<p class="ansl ok">✓ 你的句子：<b>${esc(cap(built))}</b></p>`:`<p class="ansl bad">✗ 你的句子：<b>${esc(cap(built))}</b></p><p class="ansl">✓ 正确答案：<b>${esc(x.a)}</b></p>`;save(ok,cap(built));return}
+  ansx.innerHTML=ok?`<p class="ansl ok">✓ 你的句子：<b>${esc(cap(built))}</b></p>${isA?'':`<p class="ansl">这个顺序也对，两部分可以互换。标准答案的顺序是：<b>${esc(x.a)}</b></p>`}`:`<p class="ansl bad">✗ 你的句子：<b>${esc(cap(built))}</b></p><p class="ansl">✓ 正确答案：<b>${esc(x.a)}</b></p>`;save(ok,cap(built));return}
  if(act==='show'){ansx.innerHTML=`<p class="ansl">参考答案：<b>${esc(x.a)}</b></p>`;return}
  if(act==='redo'){tStop(id);const i=+art.querySelector('.no').textContent-1;art.outerHTML=(t==='build'?wItem:lItem)(x,i);return}
  if(act==='star'){S.star[id]=!S.star[id];if(!S.star[id])delete S.star[id];store.set(S);e.target.closest('[data-act]').textContent=S.star[id]?'★ 已收藏':'☆ 收藏';return}
