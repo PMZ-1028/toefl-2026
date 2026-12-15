@@ -88,7 +88,16 @@ aside li small{display:block;color:var(--mute);font-size:12px;word-break:break-a
 .hs{display:flex;justify-content:space-between;align-items:baseline}.hk{font-size:13px;color:var(--mute)}.hk em{font-style:normal;font-size:11px;border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-left:6px}.hs b{font-size:17px}.hs b.ok{color:var(--ok)}.hs b.bad{color:var(--bad)}
 .hr dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:6px 0 4px;font-size:13.5px}.hr dt{color:var(--mute)}.hr dd{margin:0;font-variant-numeric:tabular-nums}
 .hr .wcap{margin-top:6px}
-.wd{margin:0}.xh:empty{display:none}.xh{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)}.xhd>.wbody{max-height:320px}
+.wd{margin:0}
+.spk{padding:4px 4px 2px}.spn{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 8px 6px;font-size:14px;color:var(--mute)}.spn .chip{min-height:30px;padding:0 12px}.spn input{width:56px;min-height:30px;border:1px solid var(--line);border-radius:8px;padding:0 6px;font:inherit;background:var(--card);color:var(--ink)}
+.sps{margin:2px 12px 6px;font-size:14px;color:var(--mute)}.sps b{color:var(--teal);font:700 16px ui-monospace,Menlo,monospace}
+.setbar{position:sticky;top:8px;z-index:25;display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;margin:10px 0 12px;padding:10px 14px;border:1px solid var(--teal);border-radius:14px;background:color-mix(in srgb,var(--teal) 7%,var(--card));box-shadow:0 8px 24px rgb(0 0 0/.08);font-size:14px}
+.setbar[hidden]{display:none}.setbar>b{color:var(--teal)}.setbar b.ok{color:var(--ok)}.setbar b.bad{color:var(--bad)}.setbar .sgap{flex:1}.setbar button{min-height:34px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font-size:13.5px;cursor:pointer}.setbar button.pri{background:var(--teal);border-color:var(--teal);color:#fff}.setbar button:disabled{opacity:.5;cursor:default}.spn input[data-snv]{width:64px!important;flex:none}
+.setbar .stm{font:700 18px ui-monospace,Menlo,monospace;color:var(--teal)}.setbar .stm.over{color:var(--bad)}.setbar .sst{color:var(--mute);font-size:13px}
+.setbar.fin{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 8%,var(--card))}
+.ssum{position:relative}.ssum .wbody{position:absolute;right:0;top:calc(100% + 6px);min-width:220px;background:var(--card);border:1px solid var(--line);box-shadow:0 10px 28px rgb(0 0 0/.12);z-index:30}
+.srow{display:grid;grid-template-columns:1fr auto 4em;gap:10px;font-size:13.5px;padding:3px 0;font-variant-numeric:tabular-nums}
+.pk{min-height:30px;padding:0 12px;margin-left:auto;border:1px dashed var(--teal);border-radius:999px;background:none;color:var(--teal);font-size:13px}.pk[aria-pressed=true]{border-style:solid;background:var(--teal);color:#fff}.xh:empty{display:none}.xh{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)}.xhd>.wbody{max-height:320px}
 .wd summary{list-style:none;display:flex;align-items:center;gap:12px;cursor:pointer;font-size:13.5px;line-height:1.6;user-select:none}
 .wd summary::-webkit-details-marker{display:none}
 .wd .wl{color:var(--mute);min-width:4.1em}.wd .wt{color:var(--ink)}
@@ -390,7 +399,7 @@ function datePanel(dates,mOf,m,d){
  return `<button class="ddo all" data-set="mon" data-v="all" aria-pressed="${m==='all'&&d==='all'}">全部日期</button>`+[...g].map(([k,ls])=>`<div class="dm"><button class="dmh" data-set="mon" data-v="${k}" aria-pressed="${m===k&&d==='all'}">${monName(k)}</button><div class="dmd">${ls.map(l=>`<button class="dmc" data-set="dat" data-v="${esc(l)}" aria-pressed="${d===l}">${esc(k==='集'?l.replace('新托福真题','真题'):l)}</button>`).join('')}</div></div>`).join('')}
 const dateText=(m,d)=>d!=='all'?d:m!=='all'?monName(m):'全部';
 function ddWire(f){document.querySelectorAll('#app [data-set]').forEach(b=>b.onclick=()=>f(b.dataset.set,b.dataset.v))}
-document.addEventListener('click',e=>{if(e.target.closest('.tlc input,.tlh,.vtry'))return;const b=e.target.closest('.ddb');document.querySelectorAll('.dd.open').forEach(d=>{if(!b||d!==b.parentNode){d.classList.remove('open');d.firstChild.setAttribute('aria-expanded','false')}});if(b){const o=b.parentNode.classList.toggle('open');b.setAttribute('aria-expanded',o)}});
+document.addEventListener('click',e=>{if(e.target.closest('.tlc input,.tlh,.vtry,.spk'))return;const b=e.target.closest('.ddb');document.querySelectorAll('.dd.open').forEach(d=>{if(!b||d!==b.parentNode){d.classList.remove('open');d.firstChild.setAttribute('aria-expanded','false')}});if(b){const o=b.parentNode.classList.toggle('open');b.setAttribute('aria-expanded',o)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.dd.open').forEach(d=>d.classList.remove('open'))});
 const SORTS={hot:'高频优先',new:'最近考过',az:'按标题',cat:'按题型顺序'},STS={all:'全部',plan:'计划内待做',todo:'未练习',done:'已练习',wrong:'有错题',star:'收藏'};
 const ctrl=(s,st,keys,dates,mOf,m,d)=>dd('排序',SORTS[s],keys.map(k=>ddo('sort',k,SORTS[k],s===k)).join(''))+dd('状态',STS[st],Object.keys(STS).map(k=>ddo('st',k,STS[k],st===k)).join(''))+dd('日期',dateText(m,d),datePanel(dates,mOf,m,d),true);
@@ -519,8 +528,35 @@ function loadX(t){
 function xstats(){
  const D=XD[tab];if(!D)return;const R=RS(tab),done=D.filter(x=>x.id in R).length,ok=D.filter(x=>R[x.id]===1).length,dates=new Set(D.flatMap(x=>x.d)).size;if(WS[tab]){$('#stats').innerHTML=`<div><b>${D.length}</b><span>${WS[tab].u}不同题目</span></div><div><b>${dates}</b><span>场考试/套题</span></div><div><b>${done}</b><span>已做过</span></div>`;return}
  $('#stats').innerHTML=`<div><b>${D.length}</b><span>道不同题目</span></div><div><b>${dates}</b><span>场考试/套题</span></div><div><b>${done}</b><span>已练习${done?'，对 '+ok:''}</span></div>`}
+// ===== 组题计时 =====
+let SET=null;
+const perQ=t=>LIM[t]||REC[t];
+function setPanel(t){const p=perQ(t);return `<div class="spk"><div class="tlh">每道建议 <b>${fmtT(p)}</b>（可在「计时」里改）</div>
+ <div class="spn"><span>题数</span>${[5,10,15,20].map(n=>`<button class="chip" data-sn="${n}" aria-pressed="${n===10}">${n}</button>`).join('')}<input type="number" min="1" max="100" value="10" data-snv aria-label="题数"> 道</div>
+ <div class="sps">建议总时间 <b data-sst>${fmtT(10*p)}</b></div>
+ <button class="ddo" data-sg="seq">按当前列表顺序取这几道</button><button class="ddo" data-sg="rnd">从当前列表随机取</button><button class="ddo" data-sg="pick">自己一道道挑 →</button></div>`}
+function setWire(t){const box=document.querySelector('#app .spk');if(!box)return;const inp=box.querySelector('[data-snv]'),upd=()=>{const n=Math.max(1,+inp.value||1);box.querySelector('[data-sst]').textContent=fmtT(n*perQ(t));box.querySelectorAll('[data-sn]').forEach(c=>c.setAttribute('aria-pressed',+c.dataset.sn===n))};
+ box.querySelectorAll('[data-sn]').forEach(c=>c.onclick=()=>{inp.value=c.dataset.sn;upd()});inp.oninput=upd;
+ box.querySelectorAll('[data-sg]').forEach(b=>b.onclick=()=>{const n=Math.max(1,+inp.value||1),L=xlist(t),g=b.dataset.sg;
+  if(g==='pick'){SET={t,ids:[],pick:1,res:{}};XF[t].n=Math.max(XF[t].n,40)}
+  else{const ids=(g==='rnd'?shuffle(L):L).slice(0,n).map(x=>x.id);if(!ids.length)return;SET={t,ids,res:{},t0:Date.now(),lim:ids.length*perQ(t)}}
+  XF[t].n=Math.max(XF[t].n,SET.ids.length||40);xhome(t);window.scrollTo(0,0)})}
+let SETIV=null;
+function setBar(t){const el=document.getElementById('setbar');if(!el)return;clearInterval(SETIV);
+ if(!SET||SET.t!==t){el.hidden=true;return}el.hidden=false;
+ if(SET.pick){const n=SET.ids.length;el.innerHTML=`<b>自己挑题</b><span>已选 <b>${n}</b> 道${n?` · 建议总时间 <b>${fmtT(n*perQ(t))}</b>（每道 ${fmtT(perQ(t))}）`:'，点题目右上角的「＋ 选这题」'}</span><span class="sgap"></span><button data-sx="cancel">取消</button><button class="pri" data-sx="go" ${n?'':'disabled'}>开始计时</button>`}
+ else{const n=SET.ids.length,dn=Object.keys(SET.res).length,ok=Object.values(SET.res).filter(r=>r.ok).length,fin=!!SET.end;
+  const tick=()=>{const u=Math.floor(((SET.end||Date.now())-SET.t0)/1000),ov=u>SET.lim;const c=el.querySelector('.stm');if(c){c.textContent=(fin?'总用时 ':'⏱ ')+fmtT(u);c.className='stm'+(ov?' over':'')}};
+  el.innerHTML=`<b>组题计时</b><span>完成 <b>${dn}/${n}</b>${dn?` · 对 <b>${ok}</b> · 正确率 <b class="${ok===dn?'ok':ok/dn>=.6?'':'bad'}">${Math.round(ok/dn*100)}%</b>`:''}</span><span class="stm"></span><span class="sst">建议 ${fmtT(SET.lim)}</span><span class="sgap"></span>${fin?`<details class="wd ssum"><summary><span class="wv">每题用时</span>${CHEV2}</summary><div class="wbody">${SET.ids.map((id,k)=>{const r=SET.res[id];return `<div class="srow"><span>第 ${k+1} 题</span><span>${r?(r.ok?'✓':'✗'):'没做'}</span><span>${r&&r.u!=null?fmtT(r.u):'—'}</span></div>`}).join('')}</div></details>`:''}<button data-sx="${fin?'exit':'end'}">${fin?'退出组题':'结束'}</button>`;
+  if(fin)el.classList.add('fin');else el.classList.remove('fin');tick();if(!fin)SETIV=setInterval(()=>{if(!el.isConnected)return clearInterval(SETIV);tick()},500)}
+ el.querySelectorAll('[data-sx]').forEach(b=>b.onclick=()=>{const k=b.dataset.sx;
+  if(k==='cancel'||k==='exit'){SET=null;xhome(t);return}
+  if(k==='go'){SET.pick=0;SET.t0=Date.now();SET.lim=SET.ids.length*perQ(t);xhome(t);window.scrollTo(0,0);return}
+  if(k==='end'){SET.end=Date.now();setBar(t)}})}
+function setDone(t,id,ok,u){if(!SET||SET.pick||SET.t!==t||SET.end||!SET.ids.includes(id))return;SET.res[id]={ok,u};if(Object.keys(SET.res).length===SET.ids.length)SET.end=Date.now();setBar(t)}
 function xlist(t){
  const F=XF[t],R=RS(t);
+ if(SET&&SET.t===t&&!SET.pick){const M=Object.fromEntries(XD[t].map(x=>[x.id,x]));return SET.ids.map(i=>M[i]).filter(Boolean)}
  if(F.st==='plan')return planItems(t).filter(x=>!(x.id in R));
  const PS=scopeSet(t);let L=XD[t].filter(x=>{
   if(PS&&!PS.has(x.id))return false;
@@ -555,7 +591,7 @@ function xhist(t,x){const R=t==='build'?S.w:S.l;let H=(S.xh[x.id]||[]).slice();i
  <dl><dt>做题日期</dt><dd>${hDt(h.at)}</dd><dt>答题用时</dt><dd>${hDur(h.u)}</dd></dl>${!h.ok&&h.y?`<details class="wd"><summary><span class="wl">我的答案</span><span class="wv">查看</span>${CHEV2}</summary><div class="wbody"><div class="wcap"><span>你的答案</span><span></span><span>正确答案</span></div><div class="wrow"><span class="yw">${esc(h.y)}</span><span class="ar">→</span><span class="cw">${esc(right)}</span></div></div></details>`:''}</div>`).join('')}</div></details>`}
 function wItem(x,i){
  const tiles=wTiles(x),fr=x.f||tiles.map(()=>null);
- return `<article class="qi${x.id in S.w?(S.w[x.id]?' done':' wrong'):''}" data-id="${x.id}"><div class="qh"><span class="no">${i+1}</span><span class="tag">${esc(x.c)}</span>${meta(x,S.w)}<button class="tmr idle" data-act="go" title="点题目任意位置也会开始计时">▶ 开始${LIM.build?' · 限时 '+fmtT(LIM.build):' · 计用时'}</button></div>
+ return `<article class="qi${x.id in S.w?(S.w[x.id]?' done':' wrong'):''}" data-id="${x.id}"><div class="qh"><span class="no">${i+1}</span><span class="tag">${esc(x.c)}</span>${meta(x,S.w)}${SET&&SET.pick&&SET.t==='build'?`<button class="pk" data-act="pick" aria-pressed="${SET.ids.includes(x.id)}">${SET.ids.includes(x.id)?'✓ 已选':'＋ 选这题'}</button>`:''}<button class="tmr idle" data-act="go" title="点题目任意位置也会开始计时">▶ 开始${LIM.build?' · 限时 '+fmtT(LIM.build):' · 计用时'}</button></div>
  <p class="stem">${esc(x.q)}</p>
  ${x.o?`<p class="alt">同一题的其他题干：${x.o.map(esc).join('；')}</p>`:''}
  <div class="slot" aria-label="你的回答">${fr.map(f=>f===null?'<span class="bk"></span>':`<span class="fx${/^[.?!,]+$/.test(f)?' pn':''}" title="题目已给出">${esc(f)}</span>`).join('')}</div>
@@ -564,7 +600,7 @@ function wItem(x,i){
  <div class="ansx"></div><div class="xh">${xhist('build',x)}</div></article>`}
 function lItem(x,i){
  const F=XF.resp;
- return `<article class="qi${x.id in S.l?(S.l[x.id]?' done':' wrong'):''}" data-id="${x.id}"><div class="qh"><span class="no">${i+1}</span><span class="tag">${esc(x.c)}</span>${x.m?'<span class="tag" title="原答案页识别不清，答案为推断">※ 答案推断</span>':''}${meta(x,S.l)}<button class="tmr idle" data-act="go" title="点题目任意位置也会开始计时">▶ 开始${LIM.resp?' · 限时 '+fmtT(LIM.resp):' · 计用时'}</button></div>
+ return `<article class="qi${x.id in S.l?(S.l[x.id]?' done':' wrong'):''}" data-id="${x.id}"><div class="qh"><span class="no">${i+1}</span><span class="tag">${esc(x.c)}</span>${x.m?'<span class="tag" title="原答案页识别不清，答案为推断">※ 答案推断</span>':''}${meta(x,S.l)}${SET&&SET.pick&&SET.t==='resp'?`<button class="pk" data-act="pick" aria-pressed="${SET.ids.includes(x.id)}">${SET.ids.includes(x.id)?'✓ 已选':'＋ 选这题'}</button>`:''}<button class="tmr idle" data-act="go" title="点题目任意位置也会开始计时">▶ 开始${LIM.resp?' · 限时 '+fmtT(LIM.resp):' · 计用时'}</button></div>
  <div class="lis" data-en="${F.en?1:0}" data-zh="${F.zh?1:0}">
   <button class="play" data-act="say" ${canSpeak?'':'disabled title="这个浏览器不支持朗读"'} aria-label="播放录音"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg></button>
   <div class="lb"><p class="ph">点播放听录音，再选出最合适的回应</p><p class="stem">${esc(x.q)}</p><p class="zh">${esc(x.z||'')}</p></div>
@@ -582,12 +618,13 @@ function xhome(t){
  ${planCard(t)}
  <div class="bar">
   <input id="xq" type="search" placeholder="${t==='build'?'搜索题干或答案里的单词':'搜索题干或选项里的单词'}" value="${esc(F.q)}" aria-label="搜索">
-  ${ctrl(F.sort,F.st,['hot','new','cat'],allD,dmon,F.m,F.d)}${dd('计时',tlLabel(t),tlPanel(t),0,'r')}
+  ${ctrl(F.sort,F.st,['hot','new','cat'],allD,dmon,F.m,F.d)}${dd('计时',tlLabel(t),tlPanel(t),0,'r')}${dd('组题计时',SET&&SET.t===t?(SET.pick?'挑题中':'进行中'):'选几道',setPanel(t),0,'r')}
 
 
 
   ${t==='resp'?`<span id="vsel" class="vsel"></span><div class="seg" role="group" aria-label="全部题目"><span>全部：</span><button class="tgl" id="gEn" aria-pressed="${!!F.en}">显示原文</button><button class="tgl" id="gZh" aria-pressed="${!!F.zh}">显示中文</button></div>`:''}
  </div>
+ <div id="setbar" class="setbar" hidden></div>
  <div class="chips" role="group" aria-label="按题型筛选"><button class="chip" data-xc="all" aria-pressed="${F.c==='all'}">全部题型</button>${cats.map(c=>`<button class="chip" data-xc="${esc(c)}" aria-pressed="${F.c===c}">${esc(c)} · ${D.filter(x=>x.c===c).length}</button>`).join('')}</div>
  <div class="lhead">${scopeSeg(t)}<p class="info">共 ${L.length} 道${F.d!=='all'?`，${esc(F.d)} 这场考到的`:''}。${t==='build'?'点词块会放进第一个空；想放进某个空，就先点那个空再点词块。点已放上去的词块可以退回，然后点「检查」。':'点一个选项马上判对错，并显示难点解析。'}</p></div>
  <div class="qs" id="qs">${L.slice(0,F.n).map((x,i)=>(t==='build'?wItem:lItem)(x,i)).join('')||'<p class="empty">没有符合条件的题目。</p>'}</div>
@@ -595,7 +632,7 @@ function xhome(t){
 
  const re=()=>{F.n=20;xhome(t)};
  $('#xq').oninput=e=>{F.q=e.target.value.trim().toLowerCase();const p=e.target.selectionStart;re();const n=$('#xq');n.focus();n.setSelectionRange(p,p)};
- ddWire((k,v)=>{if(k==='sort')F.sort=v;if(k==='st')F.st=v;if(k==='mon'){F.m=v;F.d='all'}if(k==='dat'){F.d=v;F.m='all'}re()});wirePlan(t);tlWire(re);scopeWire(re);vdd('vsel');
+ ddWire((k,v)=>{if(k==='sort')F.sort=v;if(k==='st')F.st=v;if(k==='mon'){F.m=v;F.d='all'}if(k==='dat'){F.d=v;F.m='all'}re()});wirePlan(t);tlWire(re);scopeWire(re);vdd('vsel');setWire(t);setBar(t);
 
  const gset=(k,b)=>{F[k]=!F[k];b.setAttribute('aria-pressed',F[k]);document.querySelectorAll('.lis').forEach(l=>{l.dataset[k]=F[k]?1:0;l.querySelector(`[data-act=${k}]`).setAttribute('aria-pressed',F[k])})};
  if($('#gEn')){$('#gEn').onclick=e=>gset('en',e.currentTarget);$('#gZh').onclick=e=>gset('zh',e.currentTarget)}
@@ -608,8 +645,9 @@ function xclick(t,e){
  const art=e.target.closest('.qi');if(!art)return;
  const id=art.dataset.id,x=XD[t].find(o=>o.id===id),res=art.querySelector('.res'),ansx=art.querySelector('.ansx');
  const tile=e.target.closest('.tile'),opt=e.target.closest('.opt'),act=(e.target.closest('[data-act]')||{}).dataset?.act;
- if(!art.dataset.timed&&!art.dataset.done&&!TM[id]&&act!=='star'&&act!=='redo'&&act!=='show'&&!e.target.closest('.ck2'))tStart(id,art.querySelector('.tmr'),LIM[t]);
- const save=(ok,y)=>{const cb=art.querySelector('[data-cnt]'),cnt=!(cb&&!cb.checked);(S.xh[id]=S.xh[id]||[]).push({at:Date.now(),ok:ok?1:0,u:art.dataset.used!=null?+art.dataset.used:null,y,cnt:cnt?1:0});store.set(S);const xh=art.querySelector('.xh');if(xh)xh.innerHTML=xhist(t,x);if(!cnt){res.textContent+=`（练习，不计入；记录仍为${RS(t)[id]?'对':'错'}）`;return}RS(t)[id]=ok?1:0;if(art.dataset.used!=null)S.tt[id]=+art.dataset.used;else delete S.tt[id];logDone(t,id);store.set(S);xstats();art.classList.remove('done','wrong');art.classList.add(ok?'done':'wrong')};
+ if(act==='pick'){const i=SET.ids.indexOf(id);if(i<0)SET.ids.push(id);else SET.ids.splice(i,1);const on=i<0,b=e.target.closest('.pk');b.setAttribute('aria-pressed',on);b.textContent=on?'✓ 已选':'＋ 选这题';setBar(t);return}
+ if(!(SET&&SET.pick)&&!art.dataset.timed&&!art.dataset.done&&!TM[id]&&act!=='star'&&act!=='redo'&&act!=='show'&&!e.target.closest('.ck2'))tStart(id,art.querySelector('.tmr'),LIM[t]);
+ const save=(ok,y)=>{setDone(t,id,ok?1:0,art.dataset.used!=null?+art.dataset.used:null);const cb=art.querySelector('[data-cnt]'),cnt=!(cb&&!cb.checked);(S.xh[id]=S.xh[id]||[]).push({at:Date.now(),ok:ok?1:0,u:art.dataset.used!=null?+art.dataset.used:null,y,cnt:cnt?1:0});store.set(S);const xh=art.querySelector('.xh');if(xh)xh.innerHTML=xhist(t,x);if(!cnt){res.textContent+=`（练习，不计入；记录仍为${RS(t)[id]?'对':'错'}）`;return}RS(t)[id]=ok?1:0;if(art.dataset.used!=null)S.tt[id]=+art.dataset.used;else delete S.tt[id];logDone(t,id);store.set(S);xstats();art.classList.remove('done','wrong');art.classList.add(ok?'done':'wrong')};
  const bk0=e.target.closest('.bk');
  if(bk0&&!tile&&t==='build'){if(art.dataset.done||bk0.firstChild)return;const on=!bk0.classList.contains('sel');art.querySelectorAll('.bk.sel').forEach(b=>b.classList.remove('sel'));if(on)bk0.classList.add('sel');if(!art.dataset.timed)tStart(id,art.querySelector('.tmr'),LIM[t]);return}
  if(tile){const slot=art.querySelector('.slot'),pool=art.querySelector('.pool');if(art.dataset.done)return;
