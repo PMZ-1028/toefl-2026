@@ -404,6 +404,7 @@ function list(){
  if(sort==='hot')L.sort((a,b)=>b.d.length-a.d.length||first(a)-first(b));
  if(sort==='new')L.sort((a,b)=>Math.max(...b.d.map(d=>d.k<2000?d.k:0),0)-Math.max(...a.d.map(d=>d.k<2000?d.k:0),0));
  if(sort==='az')L.sort((a,b)=>a.t.localeCompare(b.t));
+ if(sort==='plan')L=planSort('cloze',L);
  return L}
 function stats(){
  const done=Object.keys(S.r).length,dates=allDates().length;
@@ -422,7 +423,7 @@ const dateText=(m,d)=>d!=='all'?d:m!=='all'?monName(m):'全部';
 function ddWire(f){document.querySelectorAll('#app [data-set]').forEach(b=>b.onclick=()=>f(b.dataset.set,b.dataset.v))}
 document.addEventListener('click',e=>{if(e.target.closest('.tlc input,.tlh,.vtry,.spk'))return;const b=e.target.closest('.ddb');document.querySelectorAll('.dd.open').forEach(d=>{if(!b||d!==b.parentNode){d.classList.remove('open');d.firstChild.setAttribute('aria-expanded','false')}});if(b){const o=b.parentNode.classList.toggle('open');b.setAttribute('aria-expanded',o)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.dd.open').forEach(d=>d.classList.remove('open'))});
-const SORTS={hot:'高频优先',new:'最近考过',az:'按标题',cat:'按题型顺序'},STS={all:'全部',plan:'计划内待做',todo:'未练习',done:'已练习',wrong:'有错题',star:'收藏'};
+const SORTS={plan:'计划顺序',hot:'高频优先',new:'最近考过',az:'按标题',cat:'按题型顺序'},STS={all:'全部',plan:'计划内待做',todo:'未练习',done:'已练习',wrong:'有错题',star:'收藏'};
 const ctrl=(s,st,keys,dates,mOf,m,d)=>dd('排序',SORTS[s],keys.map(k=>ddo('sort',k,SORTS[k],s===k)).join(''))+dd('状态',STS[st],Object.keys(STS).map(k=>ddo('st',k,STS[k],st===k)).join(''))+dd('日期',dateText(m,d),datePanel(dates,mOf,m,d),true);
 let NAVL=null;const NAVP={};
 function home(){
@@ -431,7 +432,7 @@ function home(){
  ${planCard('cloze')}
  <div class="bar">
   <input id="q" type="search" placeholder="搜索标题或文章里的单词" value="${esc(q)}" aria-label="搜索">
-  ${ctrl(sort,status,['hot','new','az'],allDates().map(a=>a[0]),l=>monthOf({k:allDates().find(a=>a[0]===l)[1]}),month,date)}${dd('计时',tlLabel('cloze'),tlPanel('cloze'),0,'r')}
+  ${ctrl(sort,status,[...(S.plan.cloze?['plan']:[]),'hot','new','az'],allDates().map(a=>a[0]),l=>monthOf({k:allDates().find(a=>a[0]===l)[1]}),month,date)}${dd('计时',tlLabel('cloze'),tlPanel('cloze'),0,'r')}
 
 
 
@@ -600,6 +601,7 @@ function xlist(t){
  const last=x=>Math.max(0,...x.d.map(dkey).filter(k=>k<2000));
  if(F.sort==='hot')L=L.slice().sort((a,b)=>b.d.length-a.d.length);
  if(F.sort==='new')L=L.slice().sort((a,b)=>last(b)-last(a));
+ if(F.sort==='plan')L=planSort(t,L);
  return L}
 function meta(x,R){
  const n=x.d.length,r=R[x.id];
@@ -645,7 +647,7 @@ function xhome(t){
  ${planCard(t)}
  <div class="bar">
   <input id="xq" type="search" placeholder="${t==='build'?'搜索题干或答案里的单词':'搜索题干或选项里的单词'}" value="${esc(F.q)}" aria-label="搜索">
-  ${ctrl(F.sort,F.st,['hot','new','cat'],allD,dmon,F.m,F.d)}${dd('计时',tlLabel(t),tlPanel(t),0,'r')}${dd('组题计时',SET&&SET.t===t?(SET.pick?'挑题中':'进行中'):'选几道',setPanel(t),0,'r')}
+  ${ctrl(F.sort,F.st,[...(S.plan[t]?['plan']:[]),'hot','new','cat'],allD,dmon,F.m,F.d)}${dd('计时',tlLabel(t),tlPanel(t),0,'r')}${dd('组题计时',SET&&SET.t===t?(SET.pick?'挑题中':'进行中'):'选几道',setPanel(t),0,'r')}
 
 
 
@@ -845,6 +847,7 @@ function pickItems(sec,P){
  return L.sort((a,b)=>isHot(C,b)-isHot(C,a)||last(b)-last(a))}
 if(!S.scv2){S.sc={};S.scv2=1}
 const planItems=sec=>S.plan[sec]?pickItems(sec,S.plan[sec]):[];
+const planSort=(sec,L)=>{const ix=new Map(planItems(sec).map((x,i)=>[x.id,i]));return L.slice().sort((a,b)=>(ix.has(a.id)?ix.get(a.id):1e9)-(ix.has(b.id)?ix.get(b.id):1e9))};
 function todayN(sec){const P=S.plan[sec];if(!P)return 0;const st=planStat(sec),cyc=P.cycle,need=Math.max(0,P.per-st.inCyc);return Math.min(st.left,cyc===1?need:Math.ceil(need/Math.max(1,cyc-st.day+1)))}
 function accOf(sec,L){const C=SEC[sec];let c=0,t=0;L.forEach(x=>{const s=C.sc(x.id);if(s){c+=s[0];t+=s[1]}});return t?c/t:null}
 function planStat(sec){
@@ -875,8 +878,8 @@ function planCard(sec){
    const T=(k,lab,on)=>`<button data-pv="${k}" aria-pressed="${on}">${lab}</button>`;
    return `<div class="pscope"><div class="seg2">${T('tall',`目标内 <b>${st.L.length}</b>`,inT)}${T('all',`全部题目 <b>${C.all().length}</b>`,!inT)}</div>${inT?`<div class="seg3">${T('tall',`全部 ${st.L.length}`,sv!=='tleft'&&sv!=='done')}${T('left',`未完成 ${st.left}`,sv==='tleft')}${T('done',`✓ 已完成 ${st.done}`,sv==='done')}</div>`:''}</div>`})()}</div>`}
 function wirePlan(sec){
- document.querySelectorAll('[data-pv]').forEach(b=>b.onclick=()=>{const k=b.dataset.pv;S.sc=S.sc||{};S.sc[sec]=k==='all'?'all':'plan';store.set(S);const st={today:'plan',left:'tleft',done:'done',all:'all',tall:'all',exit:'all'}[k];
-  if(sec==='cloze'){status=st;q='';month='all';date='all';home()}else{Object.assign(XF[sec],{st,q:'',c:'all',m:'all',d:'all',n:k==='done'||k==='left'||k==='tall'?200:20});xhome(sec)}});
+ document.querySelectorAll('[data-pv]').forEach(b=>b.onclick=()=>{const k=b.dataset.pv;S.sc=S.sc||{};S.sc[sec]=k==='all'?'all':'plan';store.set(S);const st={today:'plan',left:'tleft',done:'done',all:'all',tall:'all',exit:'all'}[k],ps=k!=='all';
+  if(sec==='cloze'){status=st;if(ps)sort='plan';else if(sort==='plan')sort='hot';q='';month='all';date='all';home()}else{Object.assign(XF[sec],{st,q:'',c:'all',m:'all',d:'all',n:k==='done'||k==='left'||k==='tall'?200:20});if(ps)XF[sec].sort='plan';else if(XF[sec].sort==='plan')XF[sec].sort='hot';xhome(sec)}});
  document.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>{const a=b.dataset.plan;
   if(a==='edit')planEdit(sec);
   if(a==='all'){if(sec==='cloze'){status='all';home()}else{Object.assign(XF[sec],{st:'all',n:20});xhome(sec)}window.scrollTo(0,0)}
@@ -954,6 +957,7 @@ function plist(t){const F=XF[t],R=RS(t);
  if(F.sort==='hot')L=L.slice().sort((a,b)=>b.d.length-a.d.length||last(b)-last(a));
  if(F.sort==='new')L=L.slice().sort((a,b)=>last(b)-last(a));
  if(F.sort==='az')L=L.slice().sort((a,b)=>a.t.localeCompare(b.t));
+ if(F.sort==='plan')L=planSort(t,L);
  return L}
 const snip=(t,x)=>t==='disc'?x.pt:t==='mail'?x.s:x.i;
 function pcard(t,x){const n=x.d.length,H=S.wh[x.id]||[],done=x.id in RS(t);
@@ -965,7 +969,7 @@ function phome(t){NAVP[t]=plist(t).slice();
  ${planCard(t)}
  <div class="bar">
   <input id="xq" type="search" placeholder="搜索题目里的单词" value="${esc(F.q)}" aria-label="搜索">
-  ${dd('排序',SORTS[F.sort],['hot','new','az'].map(k=>ddo('sort',k,SORTS[k],F.sort===k)).join(''))}${dd('状态',WST[F.st]||'全部',Object.keys(WST).map(k=>ddo('st',k,WST[k],F.st===k)).join(''))}${dd('日期',dateText(F.m,F.d),datePanel(allD,dmon,F.m,F.d),true)}${dd('计时',tlLabel(t),tlPanel(t),0,'r')}
+  ${dd('排序',SORTS[F.sort],[...(S.plan[t]?['plan']:[]),'hot','new','az'].map(k=>ddo('sort',k,SORTS[k],F.sort===k)).join(''))}${dd('状态',WST[F.st]||'全部',Object.keys(WST).map(k=>ddo('st',k,WST[k],F.st===k)).join(''))}${dd('日期',dateText(F.m,F.d),datePanel(allD,dmon,F.m,F.d),true)}${dd('计时',tlLabel(t),tlPanel(t),0,'r')}
  </div>
  <div class="lhead">${scopeSeg(t)}<p class="info">共 ${L.length} ${W.u}${F.d!=='all'?`，${esc(F.d)} 这场考到的`:''}。点开一${W.u}开始${t==='talk'?'模拟面试':'写'}。</p></div>
  <div class="grid">${L.map(x=>pcard(t,x)).join('')||'<p class="empty">没有符合条件的题目。</p>'}</div>`;
