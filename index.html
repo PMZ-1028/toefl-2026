@@ -424,8 +424,9 @@ document.addEventListener('click',e=>{if(e.target.closest('.tlc input,.tlh,.vtry
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.dd.open').forEach(d=>d.classList.remove('open'))});
 const SORTS={hot:'高频优先',new:'最近考过',az:'按标题',cat:'按题型顺序'},STS={all:'全部',plan:'计划内待做',todo:'未练习',done:'已练习',wrong:'有错题',star:'收藏'};
 const ctrl=(s,st,keys,dates,mOf,m,d)=>dd('排序',SORTS[s],keys.map(k=>ddo('sort',k,SORTS[k],s===k)).join(''))+dd('状态',STS[st],Object.keys(STS).map(k=>ddo('st',k,STS[k],st===k)).join(''))+dd('日期',dateText(m,d),datePanel(dates,mOf,m,d),true);
+let NAVL=null;const NAVP={};
 function home(){
- const L=list(),ms=months(),ds=allDates().filter(([l,k])=>month==='all'||monthOf({k})===month);
+ const L=list();NAVL=L.slice();const ms=months(),ds=allDates().filter(([l,k])=>month==='all'||monthOf({k})===month);
  $('#app').innerHTML=`
  ${planCard('cloze')}
  <div class="bar">
@@ -458,7 +459,8 @@ function histBox(id){let H=(S.h[id]||[]).slice();if(!H.length&&id in S.r)H=[{at:
 function pgBtn(o,k){const r=S.r[o.id],st=r==null?'<span class="chip no">未做</span>':`<span class="chip ${r===10?'ok':'bad'}">✓ 已做 ${r}/10</span>`;
  return `<button class="pgr ${k}" id="${k}"><span class="ac">${k==='prev'?'←':'→'}</span><span class="bd"><span class="tp">${k==='prev'?'上一篇':'下一篇'}${st}</span><b>${esc(o.t)}</b></span></button>`}
 function view(id){
- const L=list(),x=DATA.find(o=>o.id===id);if(!x){location.hash='';return}
+ const L0=list(),x=DATA.find(o=>o.id===id);if(!x){location.hash='';return}
+ const L=NAVL&&NAVL.some(o=>o.id===id)&&!L0.some(o=>o.id===id)||(status==='plan'&&NAVL&&NAVL.some(o=>o.id===id))?NAVL:L0;
  const i=L.findIndex(o=>o.id===id);let b=0;
  const body=x.x.map((t,ti)=>typeof t==='string'?`<span class="tx" data-t="${ti}">${esc(t)}</span>`:`<span class="bl">${esc(t[0])}<input data-i="${ti}" data-a="${esc(t[1].toLowerCase())}" maxlength="${t[1].length}" size="${t[1].length}" style="width:calc(${t[1].length}*1.3ch)" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="第${++b}空，缺 ${t[1].length} 个字母" placeholder="${'_'.repeat(t[1].length)}"></span>`).join('');
  $('#app').innerHTML=`
@@ -956,7 +958,7 @@ function plist(t){const F=XF[t],R=RS(t);
 const snip=(t,x)=>t==='disc'?x.pt:t==='mail'?x.s:x.i;
 function pcard(t,x){const n=x.d.length,H=S.wh[x.id]||[],done=x.id in RS(t);
  return `<button class="card${done?' done':''}" data-pid="${x.id}">${done?`<span class="badge ok">✓ 做过 ${H.length||1} 次</span>`:''}<h3>${S.star[x.id]?'★ ':''}${esc(x.t)}</h3><p>${esc((snip(t,x)||'').slice(0,130))}…</p><div class="meta">${n>=3?`<span class="hot">考过 ${n} 次</span>`:`<span>考过 ${n} 次</span>`}${x.d.slice(0,3).map(l=>`<span class="tag">${esc(l)}</span>`).join('')}${n>3?`<span class="tag">+${n-3}</span>`:''}</div></button>`}
-function phome(t){
+function phome(t){NAVP[t]=plist(t).slice();
  const F=XF[t],D=XD[t],L=plist(t),W=WS[t];
  const allD=[...new Set(D.flatMap(x=>x.d))].sort((a,b)=>dkey(a)-dkey(b));
  $('#app').innerHTML=`
@@ -980,7 +982,7 @@ function phist(t,id){const H=(S.wh[id]||[]).slice().reverse();
 function ppg(t,o,k){const H=S.wh[o.id]||[],st=o.id in RS(t)?`<span class="chip ok">✓ 做过 ${H.length||1} 次</span>`:'<span class="chip no">未做</span>';
  return `<button class="pgr ${k}" data-go="${o.id}"><span class="ac">${k==='prev'?'←':'→'}</span><span class="bd"><span class="tp">${k==='prev'?'上一'+WS[t].u:'下一'+WS[t].u}${st}</span><b>${esc(o.t)}</b></span></button>`}
 function pview(t,id){
- const L=plist(t),x=XD[t].find(o=>o.id===id),i=L.findIndex(o=>o.id===id),W=WS[t];if(!x){phome(t);return}
+ const P0=plist(t),L=NAVP[t]&&NAVP[t].some(o=>o.id===id)&&(XF[t].st==='plan'||!P0.some(o=>o.id===id))?NAVP[t]:P0,x=XD[t].find(o=>o.id===id),i=L.findIndex(o=>o.id===id),W=WS[t];if(!x){phome(t);return}
  PR=PR||{y:0};PR.last=id;
  let body='';
  if(t==='disc')body=`<div class="prof"><div class="who"><span class="av">${esc(x.p.replace(/^Dr\.?\s*/,'')[0]||'P')}</span><b>${esc(x.p)}</b><small>教授</small></div><p>${esc(x.pt)}</p></div>
