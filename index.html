@@ -89,6 +89,12 @@ aside li small{display:block;color:var(--mute);font-size:12px;word-break:break-a
 .hr dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:6px 0 4px;font-size:13.5px}.hr dt{color:var(--mute)}.hr dd{margin:0;font-variant-numeric:tabular-nums}
 .hr .wcap{margin-top:6px}
 .wd{margin:0}
+.pseg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}@media(max-width:720px){.pseg{grid-template-columns:repeat(2,1fr)}}
+.pseg button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer;text-align:left;transition:border-color .15s,background .15s}.pseg button:hover{border-color:var(--teal)}.pseg button b{font-size:14.5px;color:var(--ink)}.pseg button span{font-size:12.5px;color:var(--mute)}
+.pseg button[aria-pressed=true]{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 9%,var(--card));box-shadow:inset 0 0 0 1px var(--teal)}.pseg button[aria-pressed=true] b{color:var(--teal)}
+.pseg button[data-pv=done][aria-pressed=true]{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 9%,var(--card));box-shadow:inset 0 0 0 1px var(--ok)}.pseg button[data-pv=done][aria-pressed=true] b{color:var(--ok)}
+.donb{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid color-mix(in srgb,var(--ok) 55%,var(--line));background:color-mix(in srgb,var(--ok) 8%,var(--card));color:var(--ok);font-size:14px;cursor:pointer;transition:background .15s}.donb:hover{background:color-mix(in srgb,var(--ok) 15%,var(--card))}.donb b{font-weight:700}
+.pmode{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--ok) 9%,var(--card));border:1px solid color-mix(in srgb,var(--ok) 40%,var(--line));font-size:14px;color:var(--ink)}.pmode b{color:var(--ok)}.pmode.go{background:color-mix(in srgb,var(--teal) 8%,var(--card));border-color:color-mix(in srgb,var(--teal) 40%,var(--line))}.pmode.go b{color:var(--teal)}.pmode button{margin-left:auto;min-height:32px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:13px}
 .mt4{grid-template-columns:repeat(4,1fr)!important}@media(max-width:720px){.mt4{grid-template-columns:repeat(2,1fr)!important}}
 .rvchips{margin:10px 0 4px}.rvchips .chip.off{border-style:dashed}
 .mxh{display:flex;gap:8px;align-items:center;margin:-4px 0 8px;font-size:13px}.mxh .lnk{margin-left:auto}
@@ -371,11 +377,11 @@ const plain=x=>x.x.map(t=>typeof t==='string'?t:t[0]+t[1]).join('');
 const monthOf=d=>d.k>=2000?'集':String(Math.floor(d.k/100));
 function months(){const m=new Set();DATA.forEach(x=>x.d.forEach(d=>m.add(monthOf(d))));return [...m].sort((a,b)=>(a==='集')-(b==='集')||a-b)}
 function allDates(){const m=new Map();DATA.forEach(x=>x.d.forEach(d=>m.set(d.l,d.k)));return [...m].sort((a,b)=>a[1]-b[1])}
-const scopeSet=sec=>S.plan&&S.plan[sec]&&(S.sc||{})[sec]!=='all'?new Set(planItems(sec).map(x=>x.id)):null;
-function scopeSeg(sec){if(!S.plan||!S.plan[sec])return '';const on=(S.sc||{})[sec]!=='all',n=planItems(sec).length,N=SEC[sec].all().length;return `<div class="scope" role="group" aria-label="题目范围"><button data-scope="${sec}" data-v="plan" aria-pressed="${on}">目标内 ${n} ${SEC[sec].u}</button><button data-scope="${sec}" data-v="all" aria-pressed="${!on}">全部 ${N} ${SEC[sec].u}</button></div>`}
+const scopeSet=sec=>S.plan&&S.plan[sec]&&(S.sc||{})[sec]==='plan'?new Set(planItems(sec).map(x=>x.id)):null;
+function scopeSeg(sec){return '';const on=(S.sc||{})[sec]!=='all',n=planItems(sec).length,N=SEC[sec].all().length;return `<div class="scope" role="group" aria-label="题目范围"><button data-scope="${sec}" data-v="plan" aria-pressed="${on}">目标内 ${n} ${SEC[sec].u}</button><button data-scope="${sec}" data-v="all" aria-pressed="${!on}">全部 ${N} ${SEC[sec].u}</button></div>`}
 function scopeWire(redraw){document.querySelectorAll('[data-scope]').forEach(b=>b.onclick=()=>{S.sc=S.sc||{};S.sc[b.dataset.scope]=b.dataset.v;store.set(S);redraw()})}
 function list(){
- if(status==='plan')return planItems('cloze').filter(x=>!(x.id in S.r)&&(!q||(x.t+' '+plain(x)).toLowerCase().includes(q)));
+ if(status==='plan'||status==='tleft'){const U=planItems('cloze').filter(x=>!(x.id in S.r)&&(!q||(x.t+' '+plain(x)).toLowerCase().includes(q)));return status==='plan'?U.slice(0,todayN('cloze')):U}
  const PS=scopeSet('cloze');let L=DATA.filter(x=>{
   if(PS&&!PS.has(x.id))return false;
   if(q&&!(x.t+' '+plain(x)).toLowerCase().includes(q))return false;
@@ -569,7 +575,7 @@ function setDone(t,id,ok,u){if(!SET||SET.pick||SET.t!==t||SET.end)return;if(SET.
 function xlist(t){
  const F=XF[t],R=RS(t);
  
- if(F.st==='plan')return planItems(t).filter(x=>!(x.id in R));
+ if(F.st==='plan'||F.st==='tleft'){const U=planItems(t).filter(x=>!(x.id in R));return F.st==='plan'?U.slice(0,todayN(t)):U}
  const PS=scopeSet(t);let L=XD[t].filter(x=>{
   if(PS&&!PS.has(x.id))return false;
   if(F.q){const s=[x.q,...(x.o||[]),x.a||'',...(x.x||[])].join(' ').toLowerCase();if(!s.includes(F.q))return false}
@@ -828,7 +834,9 @@ function pickItems(sec,P){
   return ls.some(l=>(P.months||[]).includes(C.mon(l)))||(P.hot&&ls.length>=3)});
  const last=x=>Math.max(0,...C.lab(x).map(C.key).filter(k=>k<2000));
  return L.sort((a,b)=>isHot(C,b)-isHot(C,a)||last(b)-last(a))}
+if(!S.scv2){S.sc={};S.scv2=1}
 const planItems=sec=>S.plan[sec]?pickItems(sec,S.plan[sec]):[];
+function todayN(sec){const P=S.plan[sec];if(!P)return 0;const st=planStat(sec),cyc=P.cycle,need=Math.max(0,P.per-st.inCyc);return Math.min(st.left,cyc===1?need:Math.ceil(need/Math.max(1,cyc-st.day+1)))}
 function accOf(sec,L){const C=SEC[sec];let c=0,t=0;L.forEach(x=>{const s=C.sc(x.id);if(s){c+=s[0];t+=s[1]}});return t?c/t:null}
 function planStat(sec){
  const P=S.plan[sec],C=SEC[sec],L=planItems(sec),dl=S.dl[sec]||{},T=dayN(today());
@@ -847,15 +855,21 @@ function planCard(sec){
  const hot=st.L.filter(x=>isHot(C,x)),accH=accOf(sec,hot),tgt=P.acc/100;
  const accCls=v=>v==null?'':v>=tgt?'ok':'bad';
  return `<div class="plan">
-  <div class="ph"><div><b>目标与计划</b><span>${fmtD(P.end)}前 · ${st.daysLeft>0?'还剩 '+st.daysLeft+' 天':'已到期'}</span></div><div class="pa"><button class="big" data-plan="go">开始今天的任务</button><button class="ghost" data-plan="edit">修改</button></div></div>
+  <div class="ph"><div><b>目标与计划</b><span>${fmtD(P.end)}前 · ${st.daysLeft>0?'还剩 '+st.daysLeft+' 天':'已到期'}</span></div><div class="pa"><button class="ghost" data-plan="edit">修改目标</button></div></div>
   <div class="pg">
-   <div class="pi"><div class="pl"><span>总进度 · 目标内已做</span><b>${st.done} / ${st.L.length} ${C.u}</b></div>${bar(st.done,st.L.length)}${(()=>{const ids=new Set(st.L.map(x=>x.id)),out=C.all().filter(x=>C.sc(x.id)&&!ids.has(x.id));return `<small>${out.length?`另有 ${out.length} ${C.u}做过但不在目标内（${out.slice(0,3).map(x=>esc(x.t||x.q||'')).join('、')}${out.length>3?' 等':''}），不算进度 · `:''}<button class="lnk" data-plan="donelist">看目标内做过的</button></small>`})()}</div>
+   <div class="pi"><div class="pl"><span>总进度 · 目标内已做</span><b>${st.done} / ${st.L.length} ${C.u}</b></div>${bar(st.done,st.L.length)}${(()=>{const ids=new Set(st.L.map(x=>x.id)),out=C.all().filter(x=>C.sc(x.id)&&!ids.has(x.id));return `<small>${out.length?`另有 ${out.length} ${C.u}做过但不在目标内（${out.slice(0,3).map(x=>esc(x.t||x.q||'')).join('、')}${out.length>3?' 等':''}），不算进度`:''}</small>`})()}</div>
    <div class="pi"><div class="pl"><span>${cycTxt}</span><b>${st.inCyc} / ${per}</b></div>${bar(st.inCyc,per,ok?'ok':'')}<small>${hint}</small></div>
    ${C.noacc?'':`<div class="pi"><div class="pl"><span>正确率 · 目标 ${P.acc}%</span><b class="${accCls(st.acc)}">${pct(st.acc)}</b></div>${bar(st.acc||0,1,accCls(st.acc))}<small>${st.avg!=null?`用时中位数 <b class="${LIM[sec]&&st.avg>LIM[sec]?'bad':'ok'}">${fmtT(st.avg)}</b>（${LIM[sec]?'限时 '+fmtT(LIM[sec]):'未限时'}） · `:''}高频题 <b class="${accCls(accH)}">${pct(accH)}</b>${(P.res||[]).length?` · 模考预留：${P.res.map(esc).join('、')} <button class="lnk" data-plan="mock">去做模考</button>`:''}</small></div>`}
-  </div></div>`}
+  </div>${(()=>{const sv=sec==='cloze'?status:XF[sec].st,sc=(S.sc||{})[sec],tn=todayN(sec);
+   const cur=sv==='plan'?'today':sv==='tleft'?'left':sv==='done'&&sc==='plan'?'done':sv==='all'&&sc!=='plan'?'all':'';
+   const B=(k,lab,n,sub)=>`<button data-pv="${k}" aria-pressed="${cur===k}"><b>${lab}</b><span>${n} ${C.u}${sub?' · '+sub:''}</span></button>`;
+   return `<div class="pseg" role="group" aria-label="看哪些题">${B('today','▶ 今天的题',tn,tn?'按优先顺序':'今天做完了 ✓')}${B('left','目标内没做完',st.left)}${B('done','✓ 目标内已做完',st.done)}${B('all','全部题目',C.all().length)}</div>`})()}</div>`}
 function wirePlan(sec){
+ document.querySelectorAll('[data-pv]').forEach(b=>b.onclick=()=>{const k=b.dataset.pv;S.sc=S.sc||{};S.sc[sec]=k==='all'?'all':'plan';store.set(S);const st={today:'plan',left:'tleft',done:'done',all:'all'}[k];
+  if(sec==='cloze'){status=st;q='';month='all';date='all';home()}else{Object.assign(XF[sec],{st,q:'',c:'all',m:'all',d:'all',n:k==='done'||k==='left'?200:20});xhome(sec)}});
  document.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>{const a=b.dataset.plan;
   if(a==='edit')planEdit(sec);
+  if(a==='all'){if(sec==='cloze'){status='all';home()}else{Object.assign(XF[sec],{st:'all',n:20});xhome(sec)}window.scrollTo(0,0)}
   if(a==='donelist'){S.sc=S.sc||{};S.sc[sec]='plan';store.set(S);if(sec==='cloze'){status='done';q='';month='all';date='all';home()}else{Object.assign(XF[sec],{st:'done',q:'',c:'all',m:'all',d:'all',n:200});xhome(sec)}}
   if(a==='go'){if(sec==='cloze'){status='plan';q='';month='all';date='all';home()}else{Object.assign(XF[sec],{st:'plan',q:'',c:'all',m:'all',d:'all',n:20});xhome(sec)}}
   if(a==='mock'){const l=S.plan[sec].res[0];if(sec==='cloze'){status='all';month='all';date=l;home()}else{Object.assign(XF[sec],{st:'all',m:'all',d:l,n:20});xhome(sec)}}})}
@@ -918,7 +932,7 @@ S.wd=S.wd||{};S.wh=S.wh||{};S.dr=S.dr||{};['disc','mail','talk'].forEach(k=>{S.w
 const wcount=s=>(s.match(/[A-Za-z0-9'’-]+/g)||[]).length;
 const WST={all:'全部',plan:'计划内待做',todo:'没做过',done:'做过',star:'收藏'};
 function plist(t){const F=XF[t],R=RS(t);
- if(F.st==='plan')return planItems(t).filter(x=>!(x.id in R));
+ if(F.st==='plan'||F.st==='tleft'){const U=planItems(t).filter(x=>!(x.id in R));return F.st==='plan'?U.slice(0,todayN(t)):U}
  const PS=scopeSet(t);let L=XD[t].filter(x=>{
   if(PS&&!PS.has(x.id))return false;
   if(F.q){const s=[x.t,x.pt||'',x.s||'',x.i||'',...(x.q||[]),...(x.b||[]),...((x.st||[]).map(a=>a[1]))].join(' ').toLowerCase();if(!s.includes(F.q))return false}
