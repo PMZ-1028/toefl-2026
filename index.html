@@ -493,7 +493,7 @@ function view(id){
  const ins=[...document.querySelectorAll('.bl input')];
  const fixShow=el=>{if(el.nextElementSibling&&el.nextElementSibling.classList.contains('ans'))return;const t=x.x[+el.dataset.i];el.insertAdjacentHTML('afterend',`<span class="ans">${esc(t[0]+t[1])}</span>`)};
  ins.forEach((el,k)=>{el.oninput=()=>{el.classList.remove('ok','bad');if(el.value.length>=el.maxLength&&ins[k+1])ins[k+1].focus()};
-  el.onkeydown=e=>{if(e.key==='Enter'){check();showExpl()}if(e.key==='Backspace'&&!el.value&&ins[k-1]){ins[k-1].focus();e.preventDefault()}}});
+  el.onkeydown=e=>{if(e.key==='Enter'){$('#chk').click()}if(e.key==='Backspace'&&!el.value&&ins[k-1]){ins[k-1].focus();e.preventDefault()}}});
  let used=null,hRec=null;function check(){const nb=$('#nextb');if(nb){nb.hidden=false;setTimeout(()=>nb.focus({preventScroll:true}),0)}const u0=tStop('c');if(u0!=null)used=u0;let c=0;const wr=[];ins.forEach(el=>{const v=el.value.trim().toLowerCase(),ok=v===el.dataset.a;el.classList.toggle('ok',ok);el.classList.toggle('bad',!ok);c+=ok;if(el.nextElementSibling&&el.nextElementSibling.classList.contains('ans'))el.nextElementSibling.remove();if(!ok){addMis(x,+el.dataset.i,v);fixShow(el);const tk=x.x[+el.dataset.i];wr.push([tk[0]+tk[1],v?tk[0]+v:''])}});
   const counts=!(id in S.r)||($('#cnt')&&$('#cnt').checked);$('#score').textContent=`${c}/10`+(counts?'':` · 练习，不计入（记录仍为 ${S.r[id]}/10）`)+(c<10?` · ${10-c} 个错已收进错题本`:'');const sc=$('#score'),pap=$('.paper');sc.classList.toggle('win',c===10);sc.classList.toggle('part',c<10);pap.classList.toggle('win',c===10);pap.querySelector('.winbar')?.remove();if(c===10){sc.textContent='🎉 全对 10/10'+(counts?'':' · 练习，不计入');pap.querySelector('.ins').insertAdjacentHTML('afterend','<div class="winbar"><b>✓</b> 10 个空全部正确，干得漂亮！</div>')}{const H=S.h[id]=S.h[id]||[];if(!H.length&&id in S.r)H.push({at:null,c:S.r[id],u:S.tt[id],cnt:true,wr:[]});if(!hRec){hRec={at:Date.now()};H.push(hRec)}Object.assign(hRec,{c,u:used,cnt:counts,wr});$('#hist').innerHTML=histBox(id)}if(counts){S.r[id]=c;if(used!=null)S.tt[id]=used;else delete S.tt[id];logDone('cloze',id)}if(used!=null)sc.textContent+=' · 用时 '+fmtT(used);store.set(S);stats();$('#nM').textContent=Object.keys(S.mis).length}
  const blIdx=x.x.map((t,ti)=>typeof t==='string'?-1:ti).filter(v=>v>=0);let HL=[];
@@ -521,8 +521,8 @@ function view(id){
   me.scrollIntoView({block:'nearest',behavior:'smooth'})}
  let CHKD=false;const shB=()=>$('#show');
  $('#chk').onclick=()=>{document.querySelectorAll('.ans.peek').forEach(e=>e.remove());const b=shB();delete b.dataset.on;b.textContent='显示答案';CHKD=true;check();if(RET&&RET.to==='mis'){const m=S.pm[id]=S.pm[id]||{};m.rv=(m.rv||0)+1;store.set(S)}noteBox();showExpl()};
- function noteBox(){const nbad=document.querySelectorAll('.bl input.bad').length,fl=S.pm[id]&&S.pm[id].flag;$('#notebox')?.remove();
-  $('#pager').insertAdjacentHTML('beforebegin',`<div class="notebox${nbad?' bad':''}" id="notebox"><div class="nbh"><h3>我的总结</h3><span>${nbad?`错了 ${nbad} 个空：为什么错？下次要注意什么？`:'全对也可以记一下：哪里犹豫了、蒙的、要记住的搭配'}</span></div>
+ function noteBox(){const nbad=CHKD?document.querySelectorAll('.bl input.bad').length:(id in S.r?10-S.r[id]:0),fl=S.pm[id]&&S.pm[id].flag;$('#notebox')?.remove();
+  $('#pager').insertAdjacentHTML('beforebegin',`<div class="notebox${nbad?' bad':''}" id="notebox"><div class="nbh"><h3>我的总结</h3><span>${!CHKD?`上次 ${S.r[id]}/10 · 随时可以补写或修改`:nbad?`错了 ${nbad} 个空：为什么错？下次要注意什么？`:'全对也可以记一下：哪里犹豫了、蒙的、要记住的搭配'}</span></div>
    <textarea id="note" rows="4" placeholder="${nbad?'比如：没看出 emerge from 是固定搭配；看到 study ___ 就该想到 of …':'比如：第 3 空是蒙对的，原因是…'}">${esc(S.note[id]||'')}</textarea>
    <div class="nbf"><span id="nsav" class="info"></span>${nbad?'<span class="info">这篇已经自动放进错题本的「完形 · 整篇」</span>':`<button id="nflag" class="${fl?'on':''}">${fl?'✓ 已加入「没错但有问题」 · 点击移出':'⚑ 加入「没错但有问题」'}</button>`}</div></div>`);
   let tmo;$('#note').oninput=e=>{clearTimeout(tmo);tmo=setTimeout(()=>{const v=e.target.value.trim();if(v)S.note[id]=v;else delete S.note[id];store.set(S);$('#nsav').textContent='已自动保存'},400)};
@@ -536,7 +536,7 @@ function view(id){
  if(i>0)$('#prev').onclick=()=>{location.hash='q-'+L[i-1].id};
  if(i>=0&&i<L.length-1){const go=()=>{location.hash='q-'+L[i+1].id};$('#next').onclick=go;$('#nextb').onclick=go}
  document.onkeydown=e=>{if(!location.hash.startsWith('#q-'))return;const tg=e.target;if(tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA'))return;if(e.key==='ArrowRight'&&i>=0&&i<L.length-1)location.hash='q-'+L[i+1].id;if(e.key==='ArrowLeft'&&i>0)location.hash='q-'+L[i-1].id};
- tStop('c');tStart('c',$('#tmr'),LIM.cloze);
+ tStop('c');tStart('c',$('#tmr'),LIM.cloze);if(id in S.r||S.note[id])noteBox();
  const tlRe=()=>{const T=TM.c;if(T)T.lim=LIM.cloze;$('#tlv').innerHTML=dd('限时',tlLabel('cloze'),tlPanel('cloze'),0,'r');tlWireIn('#tlv',tlRe)};tlWireIn('#tlv',tlRe);
  ins[0]&&ins[0].focus({preventScroll:true});window.scrollTo(0,0)}
 const XD={};
