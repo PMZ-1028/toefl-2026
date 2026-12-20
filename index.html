@@ -982,7 +982,7 @@ function plist(t){const F=XF[t],R=RS(t);
 const snip=(t,x)=>t==='disc'?x.pt:t==='mail'?x.s:x.i;
 function pcard(t,x){const n=x.d.length,H=S.wh[x.id]||[],done=x.id in RS(t);
  return `<button class="card${done?' done':''}" data-pid="${x.id}">${done?`<span class="badge ok">✓ 做过 ${H.length||1} 次</span>`:''}<h3>${S.star[x.id]?'★ ':''}${esc(x.t)}</h3><p>${esc((snip(t,x)||'').slice(0,130))}…</p><div class="meta">${n>=3?`<span class="hot">考过 ${n} 次</span>`:`<span>考过 ${n} 次</span>`}${x.d.slice(0,3).map(l=>`<span class="tag">${esc(l)}</span>`).join('')}${n>3?`<span class="tag">+${n-3}</span>`:''}</div></button>`}
-function phome(t){NAVP[t]=plist(t).slice();
+function phome(t){CURP=null;NAVP[t]=plist(t).slice();
  const F=XF[t],D=XD[t],L=plist(t),W=WS[t];
  const allD=[...new Set(D.flatMap(x=>x.d))].sort((a,b)=>dkey(a)-dkey(b));
  $('#app').innerHTML=`
@@ -1005,7 +1005,8 @@ function phist(t,id){const H=(S.wh[id]||[]).slice().reverse();
  return `<h4>做题记录${H.length?` <small class="hn">共 ${H.length} 次</small>`:''}</h4>`+(H.length?`<div class="hrec">${H.map((h,k)=>`<div class="hr"><div class="hs"><span class="hk">第 ${H.length-k} 次</span>${t!=='talk'?`<b class="${WS[t].min&&h.w<WS[t].min?'bad':'ok'}">${h.w} 词</b>`:`<b class="ok">${h.n||0} 题</b>`}</div><dl><dt>做题日期</dt><dd>${dtx(h.at)}</dd><dt>答题用时</dt><dd>${durx(h.u)}</dd></dl>${h.tr||h.au?`<details class="wd"><summary><span class="wl">录音和文字</span><span class="wt">${h.n||0} 题</span><span class="wv">查看</span><svg class="chev2" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="wbody"><ol class="ivh2">${Array.from({length:h.n||0},(_,j)=>`<li>${h.au&&h.au[j]?`<audio controls preload="none" data-ak="${h.au[j]}"></audio>`:''}<p>${h.tr&&h.tr[j]?esc(h.tr[j]):'<span class="hintx">（没有转写文字）</span>'}</p></li>`).join('')}</ol></div></details>`:''}${h.text?`<details class="wd"><summary><span class="wl">我的回答</span><span class="wt">${h.w} 词</span><span class="wv">查看</span><svg class="chev2" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="wbody wtext">${esc(h.text).replace(/\n/g,'<br>')}</div></details>`:''}</div>`).join('')}</div>`:'<p class="info">暂无记录</p>')}
 function ppg(t,o,k){const H=S.wh[o.id]||[],st=o.id in RS(t)?`<span class="chip ok">✓ 做过 ${H.length||1} 次</span>`:'<span class="chip no">未做</span>';
  return `<button class="pgr ${k}" data-go="${o.id}"><span class="ac">${k==='prev'?'←':'→'}</span><span class="bd"><span class="tp">${k==='prev'?'上一'+WS[t].u:'下一'+WS[t].u}${st}</span><b>${esc(o.t)}</b></span></button>`}
-function pview(t,id){
+let CURP=null;
+function pview(t,id){CURP={t,id};
  const P0=plist(t),L=NAVP[t]&&NAVP[t].some(o=>o.id===id)&&(XF[t].st==='plan'||!P0.some(o=>o.id===id))?NAVP[t]:P0,x=XD[t].find(o=>o.id===id),i=L.findIndex(o=>o.id===id),W=WS[t];if(!x){phome(t);return}
  PR=PR||{y:0};PR.last=id;
  let body='';
@@ -1101,7 +1102,17 @@ function backTo(y,id){requestAnimationFrame(()=>{window.scrollTo(0,y);const c=id
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{RET=null;PR=null;ivStop();tStop('w');tab=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(o=>o.setAttribute('aria-selected',o===b));if(tab==='cloze')location.hash='';route()});
 window.addEventListener('hashchange',()=>{if(tab==='cloze')route()});
 $('#nM').textContent=Object.keys(S.mis).length;
-fetch('cloze.json').then(r=>r.json()).then(d=>{DATA=d;if(tab==='cloze')route()}).catch(()=>{$('#app').innerHTML='<p class="empty">题目加载失败，请刷新页面。</p>'});
+// 刷新后回到原来的页面和位置
+const NAV0=(()=>{try{return JSON.parse(localStorage.getItem('tt-nav')||'null')}catch(e){return null}})();
+window.addEventListener('beforeunload',()=>{try{localStorage.setItem('tt-nav',JSON.stringify({tab,pv:CURP&&CURP.t===tab?CURP.id:null,y:window.scrollY,mk:MF.kind,at:Date.now()}))}catch(e){}});
+if(NAV0&&NAV0.tab&&document.querySelector(`[data-tab="${NAV0.tab}"]`)){tab=NAV0.tab;if(NAV0.mk)MF.kind=NAV0.mk;document.querySelectorAll('[data-tab]').forEach(o=>o.setAttribute('aria-selected',o.dataset.tab===tab));if(tab!=='cloze'&&location.hash.startsWith('#q-'))history.replaceState(null,'',location.pathname+location.search)}
+(function navRestore(){if(!NAV0)return;let pvDone=!NAV0.pv,k=0;const iv=setInterval(()=>{k++;
+ if(!pvDone&&WS[tab]&&XD[tab]){pvDone=true;if(XD[tab].some(o=>o.id===NAV0.pv)){PR={y:NAV0.y||0,id:NAV0.pv};pview(tab,NAV0.pv)}clearInterval(iv);return}
+ const ready=!document.querySelector('#app .empty')||document.querySelectorAll('#app .card,#app .qi,#app .mw,#app .pcard').length;
+ if(pvDone&&ready&&document.documentElement.scrollHeight>=(NAV0.y||0)+innerHeight*0.5){window.scrollTo(0,NAV0.y||0);clearInterval(iv)}
+ if(k>40)clearInterval(iv)},100)})();
+if(tab!=='cloze')route();
+fetch('cloze.json').then(r=>r.json()).then(d=>{DATA=d;if(tab==='cloze'||tab==='mis')route()}).catch(()=>{$('#app').innerHTML='<p class="empty">题目加载失败，请刷新页面。</p>'});
 }
 </script>
 </body>
