@@ -89,6 +89,14 @@ aside li small{display:block;color:var(--mute);font-size:12px;word-break:break-a
 .hr dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:6px 0 4px;font-size:13.5px}.hr dt{color:var(--mute)}.hr dd{margin:0;font-variant-numeric:tabular-nums}
 .hr .wcap{margin-top:6px}
 .wd{margin:0}
+.notebox{margin-top:22px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card)}.notebox.bad{border-color:color-mix(in srgb,var(--bad) 35%,var(--line))}
+.nbh{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:8px}.nbh h3{margin:0;font-size:16px}.nbh span{font-size:13px;color:var(--mute)}
+.notebox textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:15px/1.7 inherit;background:var(--bg,transparent);color:var(--ink);resize:vertical}
+.notebox textarea:focus{outline:none;border-color:var(--teal)}
+.nbf{display:flex;align-items:center;gap:12px;margin-top:8px;flex-wrap:wrap}.nbf button{margin-left:auto;min-height:34px;padding:0 14px;border-radius:999px;border:1px dashed var(--teal);background:none;color:var(--teal);cursor:pointer}.nbf button.on{border-style:solid;background:color-mix(in srgb,var(--teal) 10%,var(--card))}
+.mw[data-k1],.mw.pw{cursor:pointer;transition:border-color .15s,transform .15s}.mw[data-k1]:hover,.mw.pw:hover{border-color:var(--teal);transform:translateY(-1px)}
+.mw .one{font-size:12.5px;color:var(--teal);margin-right:4px}.pf{display:flex;gap:6px;margin:0 0 12px}.tag.flag{display:inline-block;margin:4px 0;color:var(--teal);border-color:var(--teal)}
+.nprev{margin:6px 0}.nprev .wbody{white-space:pre-wrap;font-size:14px;line-height:1.7}
 .pscope{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:14px}
 .seg2,.seg3{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--card)}
 .seg2 button,.seg3 button{border:0;background:none;border-radius:999px;padding:6px 14px;font-size:14px;color:var(--mute);cursor:pointer;transition:background .15s,color .15s}
@@ -102,7 +110,7 @@ aside li small{display:block;color:var(--mute);font-size:12px;word-break:break-a
 .pseg button[data-pv=done][aria-pressed=true]{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 9%,var(--card));box-shadow:inset 0 0 0 1px var(--ok)}.pseg button[data-pv=done][aria-pressed=true] b{color:var(--ok)}
 .donb{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid color-mix(in srgb,var(--ok) 55%,var(--line));background:color-mix(in srgb,var(--ok) 8%,var(--card));color:var(--ok);font-size:14px;cursor:pointer;transition:background .15s}.donb:hover{background:color-mix(in srgb,var(--ok) 15%,var(--card))}.donb b{font-weight:700}
 .pmode{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--ok) 9%,var(--card));border:1px solid color-mix(in srgb,var(--ok) 40%,var(--line));font-size:14px;color:var(--ink)}.pmode b{color:var(--ok)}.pmode.go{background:color-mix(in srgb,var(--teal) 8%,var(--card));border-color:color-mix(in srgb,var(--teal) 40%,var(--line))}.pmode.go b{color:var(--teal)}.pmode button{margin-left:auto;min-height:32px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:13px}
-.mt4{grid-template-columns:repeat(4,1fr)!important}@media(max-width:720px){.mt4{grid-template-columns:repeat(2,1fr)!important}}
+.mt4{grid-template-columns:repeat(5,1fr)!important}@media(max-width:820px){.mt4{grid-template-columns:repeat(2,1fr)!important}}
 .rvchips{margin:10px 0 4px}.rvchips .chip.off{border-style:dashed}
 .mxh{display:flex;gap:8px;align-items:center;margin:-4px 0 8px;font-size:13px}.mxh .lnk{margin-left:auto}
 .mw .gl{font-size:15px;color:var(--ink);margin:6px 0}
@@ -379,7 +387,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let EX=null,DATA=[],tab='cloze',q='',month='all',date='all',sort='hot',status='all';
 const store={get(){try{return JSON.parse(localStorage.getItem('toefl26')||'{}')}catch(e){return{}}},set(v){try{localStorage.setItem('toefl26',JSON.stringify(v))}catch(e){}}};
-let S=store.get();S.r=S.r||{};S.tt=S.tt||{};S.h=S.h||{};S.xh=S.xh||{};S.star=S.star||{};
+let S=store.get();S.r=S.r||{};S.tt=S.tt||{};S.h=S.h||{};S.xh=S.xh||{};S.note=S.note||{};S.pm=S.pm||{};S.star=S.star||{};
 const plain=x=>x.x.map(t=>typeof t==='string'?t:t[0]+t[1]).join('');
 const monthOf=d=>d.k>=2000?'集':String(Math.floor(d.k/100));
 function months(){const m=new Set();DATA.forEach(x=>x.d.forEach(d=>m.add(monthOf(d))));return [...m].sort((a,b)=>(a==='集')-(b==='集')||a-b)}
@@ -512,7 +520,13 @@ function view(id){
    rs.sort((a,b)=>a[0]-b[0]);let h='',p=0;rs.forEach(([s,e])=>{if(s<p)return;h+=esc(t.slice(p,s))+'<mark class="cue">'+esc(t.slice(s,e))+'</mark>';p=e});el.innerHTML=h+esc(t.slice(p))});
   me.scrollIntoView({block:'nearest',behavior:'smooth'})}
  let CHKD=false;const shB=()=>$('#show');
- $('#chk').onclick=()=>{document.querySelectorAll('.ans.peek').forEach(e=>e.remove());const b=shB();delete b.dataset.on;b.textContent='显示答案';CHKD=true;check();showExpl()};
+ $('#chk').onclick=()=>{document.querySelectorAll('.ans.peek').forEach(e=>e.remove());const b=shB();delete b.dataset.on;b.textContent='显示答案';CHKD=true;check();if(RET&&RET.to==='mis'){const m=S.pm[id]=S.pm[id]||{};m.rv=(m.rv||0)+1;store.set(S)}noteBox();showExpl()};
+ function noteBox(){const nbad=document.querySelectorAll('.bl input.bad').length,fl=S.pm[id]&&S.pm[id].flag;$('#notebox')?.remove();
+  $('#pager').insertAdjacentHTML('beforebegin',`<div class="notebox${nbad?' bad':''}" id="notebox"><div class="nbh"><h3>我的总结</h3><span>${nbad?`错了 ${nbad} 个空：为什么错？下次要注意什么？`:'全对也可以记一下：哪里犹豫了、蒙的、要记住的搭配'}</span></div>
+   <textarea id="note" rows="4" placeholder="${nbad?'比如：没看出 emerge from 是固定搭配；看到 study ___ 就该想到 of …':'比如：第 3 空是蒙对的，原因是…'}">${esc(S.note[id]||'')}</textarea>
+   <div class="nbf"><span id="nsav" class="info"></span>${nbad?'<span class="info">这篇已经自动放进错题本的「完形 · 整篇」</span>':`<button id="nflag" class="${fl?'on':''}">${fl?'✓ 已加入「没错但有问题」 · 点击移出':'⚑ 加入「没错但有问题」'}</button>`}</div></div>`);
+  let tmo;$('#note').oninput=e=>{clearTimeout(tmo);tmo=setTimeout(()=>{const v=e.target.value.trim();if(v)S.note[id]=v;else delete S.note[id];store.set(S);$('#nsav').textContent='已自动保存'},400)};
+  if($('#nflag'))$('#nflag').onclick=()=>{const m=S.pm[id]=S.pm[id]||{};if(m.flag)delete m.flag;else{m.flag=Date.now();delete m.off}store.set(S);noteBox()}}
  $('#show').onclick=()=>{const b=shB();
   if(b.dataset.on){document.querySelectorAll('.ans.peek').forEach(e=>e.remove());if(!CHKD)$('#expl')?.remove();delete b.dataset.on;b.textContent='显示答案';return}
   ins.forEach(el=>{if(el.value.trim().toLowerCase()!==el.dataset.a&&!(el.nextElementSibling&&el.nextElementSibling.classList.contains('ans'))){const t=x.x[+el.dataset.i];el.insertAdjacentHTML('afterend',`<span class="ans peek">${esc(t[0]+t[1])}</span>`)}});showExpl();b.dataset.on=1;b.textContent='收起答案'};
@@ -720,22 +734,23 @@ function kindOf(o){if(o.ty)return o.ty;const y=(o.y||'').toLowerCase();if(!y)ret
 const KN={sp:'词错 · 拼写',ctx:'题错 · 用词'};
 function ensureEX(cb){if(EX)cb();else fetch('expl.json').then(r=>r.json()).then(d=>{EX=d;cb()}).catch(()=>cb())}
 function exOf(o){const x=DATA.find(d=>d.id===o.id);if(!x)return null;let ti=o.ti;const w=o.w.toLowerCase();if(ti==null||typeof x.x[ti]==='string'||(x.x[ti][0]+x.x[ti][1]).toLowerCase()!==w)ti=x.x.findIndex(t=>typeof t!=='string'&&(t[0]+t[1]).toLowerCase()===w);if(ti<0)return null;const bi=x.x.slice(0,ti).filter(t=>typeof t!=='string').length;return EX&&EX[o.id]&&EX[o.id][bi]||null}
-let MF={sort:'n',only:false,kind:'sp',rv:'all'},DQ=null,MY=0,GL=null;
+let MF={sort:'n',only:false,kind:'pass',rv:'all',pf:'all'},DQ=null,MY=0,GL=null;
 S.xm=S.xm||{};[['build',S.w],['resp',S.l]].forEach(([t,R])=>Object.entries(R||{}).forEach(([id,v])=>{if(!v&&!S.xm[id])S.xm[id]={t,at:0,n:1,rv:0}}));
-const MK={sp:'完形 · 词错',ctx:'完形 · 题错',build:'连词成句',resp:'听力即时应答'};
-const MKS={sp:'想到了这个词但拼错了',ctx:'没想到这个词或填错了词',build:'排错了顺序',resp:'选错了回应'};
-function misAll(kd){if(kd==='build'||kd==='resp')return Object.entries(S.xm).filter(([,v])=>v.t===kd).map(([id,v])=>({k:id,id,...v,x:(XD[kd]||[]).find(o=>o.id===id)})).filter(o=>o.x);
+const MK={pass:'完形 · 整篇',sp:'完形 · 词错',ctx:'完形 · 题错',build:'连词成句',resp:'听力即时应答'};
+const MKS={pass:'错过的整篇＋没错但有问题',sp:'想到了这个词但拼错了',ctx:'没想到这个词或填错了词',build:'排错了顺序',resp:'选错了回应'};
+function misAll(kd){if(kd==='pass')return DATA.filter(x=>(x.id in S.r&&S.r[x.id]<10)||(S.pm[x.id]&&S.pm[x.id].flag)).map(x=>{const m=S.pm[x.id]||{};return {k:x.id,id:x.id,x,t:x.t,rv:m.rv||0,off:m.off,flag:m.flag,sc:S.r[x.id],n:(S.h[x.id]||[]).filter(h=>h.c<10).length||(S.r[x.id]<10?1:0),at:m.flag||((S.h[x.id]||[]).slice(-1)[0]||{}).at||0,ok:S.r[x.id]===10?3:0}});
+ if(kd==='build'||kd==='resp')return Object.entries(S.xm).filter(([,v])=>v.t===kd).map(([id,v])=>({k:id,id,...v,x:(XD[kd]||[]).find(o=>o.id===id)})).filter(o=>o.x);
  return Object.entries(S.mis).map(([k,v])=>({k,...v})).filter(o=>kindOf(o)===kd)}
 const misList=(kd,rv)=>{kd=kd||MF.kind;rv=rv===undefined?MF.rv:rv;let L=misAll(kd);
- L=rv==='off'?L.filter(o=>o.off):L.filter(o=>!o.off);if(rv!=='all'&&rv!=='off')L=L.filter(o=>(o.rv||0)===rv);
+ L=rv==='off'?L.filter(o=>o.off):L.filter(o=>!o.off);if(kd==='pass'&&MF.pf!=='all')L=L.filter(o=>MF.pf==='flag'?o.flag:o.sc<10);if(rv!=='all'&&rv!=='off')L=L.filter(o=>(o.rv||0)===rv);
  if(MF.only)L=L.filter(o=>(o.ok||0)<3);
- L.sort(MF.sort==='n'?(a,b)=>(b.n||1)-(a.n||1)||(b.at||0)-(a.at||0):MF.sort==='new'?(a,b)=>(b.at||0)-(a.at||0):(a,b)=>(a.w||a.id).localeCompare(b.w||b.id));return L};
+ L.sort(MF.sort==='n'?(a,b)=>(b.n||1)-(a.n||1)||(b.at||0)-(a.at||0):MF.sort==='new'?(a,b)=>(b.at||0)-(a.at||0):(a,b)=>(a.w||a.t||a.id).localeCompare(b.w||b.t||b.id));return L};
 function misStats(){const c=k=>misList(k,'all').length;$('#stats').innerHTML=Object.keys(MK).map(k=>`<div><b>${c(k)}</b><span>${MK[k]}</span></div>`).join('');$('#nM').textContent=Object.keys(MK).reduce((a,k)=>a+c(k),0)}
 function misLoad(cb){const need=[];if(!XD.build)need.push(fetch('writing.json').then(r=>r.json()).then(d=>{XD.build=d}));if(!XD.resp)need.push(fetch('listening.json').then(r=>r.json()).then(d=>{XD.resp=d}));if(!GL)need.push(fetch('gloss.json').then(r=>r.json()).then(d=>{GL=d}));if(!EX)need.push(fetch('expl.json').then(r=>r.json()).then(d=>{EX=d}));
  if(!need.length)return cb();$('#app').innerHTML='<p class="empty">正在加载错题本…</p>';Promise.all(need).catch(()=>{}).then(cb)}
 const gl=w=>GL&&GL[(w||'').toLowerCase()]||'';
 function misHome(){if(!XD.build||!XD.resp||!GL||!EX)return misLoad(misHome);
- DQ=null;misStats();const kd=MF.kind,isX=kd==='build'||kd==='resp',ctx=kd==='ctx',sp=kd==='sp';
+ DQ=null;misStats();const kd=MF.kind,isX=kd==='build'||kd==='resp',ctx=kd==='ctx',sp=kd==='sp',ps=kd==='pass';
  const A=misAll(kd),on=A.filter(o=>!o.off),mx=Math.max(0,...on.map(o=>o.rv||0)),nOff=A.length-on.length;
  if(MF.rv!=='all'&&MF.rv!=='off'&&MF.rv>mx)MF.rv='all';if(MF.rv==='off'&&!nOff)MF.rv='all';
  const L=misList();
@@ -743,31 +758,36 @@ function misHome(){if(!XD.build||!XD.resp||!GL||!EX)return misLoad(misHome);
  const rvc=n=>on.filter(o=>(o.rv||0)===n).length;
  const chips=`<div class="chips rvchips" role="group" aria-label="按复习次数"><button class="chip" data-rv="all" aria-pressed="${MF.rv==='all'}">全部 · ${on.length}</button>${[...Array(mx+1).keys()].map(n=>rvc(n)?`<button class="chip" data-rv="${n}" aria-pressed="${MF.rv===n}">${n?'复习过 '+n+' 次':'还没复习'} · ${rvc(n)}</button>`:'').join('')}${nOff?`<button class="chip off" data-rv="off" aria-pressed="${MF.rv==='off'}">不再复习 · ${nOff}</button>`:''}</div>`;
  const wire0=()=>{document.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>{MF.kind=b.dataset.kind;MF.rv='all';misHome()});document.querySelectorAll('[data-rv]').forEach(b=>b.onclick=()=>{const v=b.dataset.rv;MF.rv=v==='all'||v==='off'?v:+v;misHome()})};
- if(!A.length){$('#app').innerHTML=head+`<div class="soon"><h2>这里还是空的</h2><p>${isX?`在「${MK[kd]}」里做错的题会自动收进这里。`:'在「完形填空」里做题、点「检查答案」后，填错的空会自动收进这里：拼错的进「词错」，空着或填成别的词的进「题错」。'}</p></div>`;wire0();return}
+ if(!A.length){$('#app').innerHTML=head+`<div class="soon"><h2>这里还是空的</h2><p>${ps?'完形填空里做错的整篇会自动放进来；全对但心里没底的，做完后点「加入没错但有问题」也会放进来。':isX?`在「${MK[kd]}」里做错的题会自动收进这里。`:'在「完形填空」里做题、点「检查答案」后，填错的空会自动收进这里：拼错的进「词错」，空着或填成别的词的进「题错」。'}</p></div>`;wire0();return}
  const offBtn=o=>(o.rv||0)>=2||o.off?`<button class="lnk ${o.off?'':'del'}" data-off="${esc(o.k)}">${o.off?'恢复复习':'不再复习'}</button>`:'';
  const rvTag=o=>`<span class="tag">复习 ${o.rv||0} 次</span>`;
  let cards;
- if(isX)cards=`<div class="qs" id="mqs">${L.map((o,i)=>(kd==='build'?wItem:lItem)(o.x,i).replace('<div class="qh">',`<div class="mxh">${rvTag(o)}<span class="hot">错 ${o.n||1} 次</span>${offBtn(o)}</div><div class="qh">`)).join('')||'<p class="empty">这一类里没有题。</p>'}</div>`;
- else cards=`<div class="mgrid">${L.map(o=>`<div class="mw${(o.ok||0)>=3?' done':''}${ctx?' hide':''}"><div class="mwt"><b>${esc(o.w.slice(0,o.p))}<u class="hw">${esc(o.w.slice(o.p))}</u></b><span class="${(o.ok||0)>=3?'st ok':'hot'}">${(o.ok||0)>=3?'已掌握':'错 '+o.n+' 次'}</span></div>
+ if(ps)cards=`<div class="pf">${[['all','全部'],['bad','有错的'],['flag','没错但有问题']].map(([k,l])=>`<button class="chip" data-pf="${k}" aria-pressed="${MF.pf===k}">${l} · ${on.filter(o=>k==='all'||(k==='flag'?o.flag:o.sc<10)).length}</button>`).join('')}</div><div class="mgrid">${L.map(o=>`<div class="mw pw${o.sc===10?' done':''}" data-one="${o.id}"><div class="mwt"><b>${esc(o.t)}</b><span class="${o.sc===10?'st ok':'hot'}">${o.sc==null?'未做':o.sc+'/10'}</span></div>${o.flag?'<span class="tag flag">⚑ 没错但有问题</span>':''}${S.note[o.id]?`<details class="wd nprev"><summary><span class="wl">我的总结</span><span class="wv">查看</span>${CHEV2}</summary><div class="wbody">${esc(S.note[o.id])}</div></details>`:'<p class="info">还没写总结</p>'}<div class="meta">${rvTag(o)}<button class="lnk" data-one="${o.id}">重做整篇 →</button>${o.flag?`<button class="lnk" data-unflag="${o.id}">移出「没错但有问题」</button>`:''}${offBtn(o)}</div></div>`).join('')||'<p class="empty">这一类里没有题。</p>'}</div>`;
+ else if(isX)cards=`<div class="qs" id="mqs">${L.map((o,i)=>(kd==='build'?wItem:lItem)(o.x,i).replace('<div class="qh">',`<div class="mxh">${rvTag(o)}<span class="hot">错 ${o.n||1} 次</span>${offBtn(o)}</div><div class="qh">`)).join('')||'<p class="empty">这一类里没有题。</p>'}</div>`;
+ else cards=`<div class="mgrid">${L.map(o=>`<div class="mw${(o.ok||0)>=3?' done':''}${ctx?' hide':''}" data-k1="${esc(o.k)}" title="点一下单独练这一个"><div class="mwt"><b>${esc(o.w.slice(0,o.p))}<u class="hw">${esc(o.w.slice(o.p))}</u></b><span class="${(o.ok||0)>=3?'st ok':'hot'}">${(o.ok||0)>=3?'已掌握':'错 '+o.n+' 次'}</span></div>
   ${sp?`<p class="gl">${esc(gl(o.w))||'（暂无释义）'}</p>`:`<p>${esc(o.c[0])}<mark>${esc(o.w.slice(0,o.p))}<span class="hw">${esc(o.w.slice(o.p))}</span></mark>${esc(o.c[1])}</p>`}
-  <div class="meta">${rvTag(o)}${ctx?'<button class="lnk" data-peek>看答案</button>':''}<button class="lnk" data-go="${o.id}">${esc(o.t)}</button>${ctx?`<span class="tag">你填的：${o.y?esc(o.w.slice(0,o.p)+o.y):'空着没填'}</span>`:''}<button class="lnk" data-mv="${esc(o.k)}">移到${ctx?'词错':'题错'}</button>${offBtn(o)}<button class="lnk del" data-del="${esc(o.k)}" aria-label="删除">删除</button></div></div>`).join('')||'<p class="empty">这一类里没有题。</p>'}</div>`;
+  <div class="meta">${rvTag(o)}<span class="one">${ctx?'练这篇的错空 →':'单独默写 →'}</span>${ctx?'<button class="lnk" data-peek>看答案</button>':''}<button class="lnk" data-go="${o.id}">${esc(o.t)}</button>${ctx?`<span class="tag">你填的：${o.y?esc(o.w.slice(0,o.p)+o.y):'空着没填'}</span>`:''}<button class="lnk" data-mv="${esc(o.k)}">移到${ctx?'词错':'题错'}</button>${offBtn(o)}<button class="lnk del" data-del="${esc(o.k)}" aria-label="删除">删除</button></div></div>`).join('')||'<p class="empty">这一类里没有题。</p>'}</div>`;
  $('#app').innerHTML=`${head}${chips}
  <div class="bar">
-  ${isX?'':`<button class="pri big" id="dAll"${L.length&&MF.rv!=='off'?'':' disabled'}>${ctx?'开始练习':'开始默写'}（${L.length} ${ctx?'个空':'个'}）</button>`}
+  ${isX||ps?'':`<button class="pri big" id="dAll"${L.length&&MF.rv!=='off'?'':' disabled'}>${ctx?'开始练习':'开始默写'}（${L.length} ${ctx?'个空':'个'}）</button>`}
   <select id="msort" aria-label="排序"><option value="n">错得最多</option><option value="new">最近错的</option><option value="az">按顺序</option></select>
   <label class="chip" style="display:flex;align-items:center;gap:6px;min-height:44px"><input type="checkbox" id="monly" ${MF.only?'checked':''}>只看没掌握的</label>
  </div>
- <p class="info">${isX?'直接在下面重做，每做一次算复习一次。':ctx?'练习时按整篇文章来，同一篇里错过的空一起练，其他空已经填好；答完会显示每个空为什么这样填。':'默写只给中文意思和原题给的字母，补全剩下的字母；可以点「朗读」听发音。'}按复习次数分好了类：复习过 2 次以后，觉得已经会了的可以点「不再复习」，之后就不会再出现在练习里（在「不再复习」里可以恢复）。</p>
+ <p class="info">${ps?'做错过的整篇，和你标记「没错但有问题」的整篇都在这里。点任意一篇就打开整篇重做，做完可以改总结；从这里进去做一次算复习一次。':isX?'直接在下面重做，每做一次算复习一次。':ctx?'练习时按整篇文章来，同一篇里错过的空一起练，其他空已经填好；答完会显示每个空为什么这样填。':'默写只给中文意思和原题给的字母，补全剩下的字母；可以点「朗读」听发音。'}按复习次数分好了类：复习过 2 次以后，觉得已经会了的可以点「不再复习」，之后就不会再出现在练习里（在「不再复习」里可以恢复）。</p>
  ${cards}`;
  wire0();
  document.querySelectorAll('[data-peek]').forEach(b=>b.onclick=()=>{const c=b.closest('.mw');b.textContent=c.classList.toggle('hide')?'看答案':'盖住答案'});
  document.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{const m=S.mis[b.dataset.mv];m.ty=ctx?'sp':'ctx';store.set(S);misHome()});
- document.querySelectorAll('[data-off]').forEach(b=>b.onclick=e=>{e.stopPropagation();const m=isX?S.xm[b.dataset.off]:S.mis[b.dataset.off];if(m.off)delete m.off;else m.off=1;store.set(S);const y=window.scrollY;misHome();window.scrollTo(0,y)});
+ document.querySelectorAll('[data-off]').forEach(b=>b.onclick=e=>{e.stopPropagation();const m=isX?S.xm[b.dataset.off]:ps?(S.pm[b.dataset.off]=S.pm[b.dataset.off]||{}):S.mis[b.dataset.off];if(m.off)delete m.off;else m.off=1;store.set(S);const y=window.scrollY;misHome();window.scrollTo(0,y)});
  $('#msort').value=MF.sort;$('#msort').onchange=e=>{MF.sort=e.target.value;misHome()};$('#monly').onchange=e=>{MF.only=e.target.checked;misHome()};
  if($('#dAll'))$('#dAll').onclick=()=>{MY=window.scrollY;if(L.length){DQ={L:L.slice().sort(()=>Math.random()-.5),i:0,c:0};ctx?cprac():dict()}};
  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>goCloze(b.dataset.go));
  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{delete S.mis[b.dataset.del];store.set(S);misHome()});
  if($('#mqs'))$('#mqs').onclick=e=>{if(e.target.closest('[data-off]'))return;xclick(kd,e)};
+ document.querySelectorAll('[data-pf]').forEach(b=>b.onclick=()=>{MF.pf=b.dataset.pf;misHome()});
+ document.querySelectorAll('[data-unflag]').forEach(b=>b.onclick=e=>{e.stopPropagation();delete S.pm[b.dataset.unflag].flag;store.set(S);misHome()});
+ document.querySelectorAll('.mw[data-one]').forEach(c=>c.onclick=e=>{if(e.target.closest('details,[data-off],[data-unflag]'))return;goCloze(c.dataset.one)});
+ document.querySelectorAll('.mw[data-k1]').forEach(c=>c.onclick=e=>{if(e.target.closest('button,a,details'))return;MY=window.scrollY;const o=L.find(z=>z.k===c.dataset.k1);if(!o)return;if(ctx){DQ={L:L.filter(z=>z.id===o.id),i:0,c:0};cprac()}else{DQ={L:[o],i:0,c:0};dict()}});
 }
 function roundEnd(L,msg,again){const two=L.filter(o=>{const m=S.mis[o.k];return m&&!m.off&&(m.rv||0)>=2});
  $('#app').innerHTML=`<div class="soon"><h2>这一轮练完了</h2><p>${msg}</p>${two.length?`<div class="offpick"><p class="info">下面这些已经复习了 2 次或更多，勾选觉得已经会了、不想再复习的：</p>${two.map(o=>`<label><input type="checkbox" data-k="${esc(o.k)}"> <b>${esc(o.w)}</b> <span>${esc(gl(o.w))}</span> <em>复习 ${S.mis[o.k].rv} 次</em></label>`).join('')}<button id="offgo" class="pri">把勾选的移出复习</button></div>`:''}<div class="row" style="justify-content:center"><button class="pri" id="again">再来一轮</button><button id="bk">回到错题本</button></div></div>`;
