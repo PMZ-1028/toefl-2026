@@ -748,7 +748,7 @@ function ctxOf(x,ti){
  return [b.trimStart(),a]}
 function addMis(x,ti,typed){
  const t=x.x[ti],w=t[0]+t[1],k=w.toLowerCase()+'|'+x.id,o=S.mis[k];
- if(o){o.n++;o.ok=0;o.at=Date.now();o.y=typed;o.ti=ti;delete o.off;delete o.offWhy;if(!o.ty)delete o.ty}else S.mis[k]={w,p:t[0].length,c:ctxOf(x,ti),id:x.id,t:x.t,n:1,ok:0,at:Date.now(),y:typed,ti}}
+ if(S.misDel)delete S.misDel[k];if(o){o.n++;o.ok=0;o.at=Date.now();o.y=typed;o.ti=ti;delete o.off;delete o.offWhy;if(!o.ty)delete o.ty}else S.mis[k]={w,p:t[0].length,c:ctxOf(x,ti),id:x.id,t:x.t,n:1,ok:0,at:Date.now(),y:typed,ti}}
 function lev(a,b){const d=Array.from({length:b.length+1},(_,j)=>j);for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]}
 // 词错 = 想到了这个词但拼错；题错 = 空着没填 / 填成了别的词
 function kindOf(o){if(o.ty)return o.ty;const y=(o.y||'').toLowerCase();if(!y)return 'ctx';const full=o.w.slice(0,o.p).toLowerCase()+y,w=o.w.toLowerCase();return lev(full,w)<=Math.max(1,Math.round(w.length/4))?'sp':'ctx'}
@@ -757,6 +757,15 @@ function ensureEX(cb){if(EX)cb();else fetch('expl.json').then(r=>r.json()).then(
 function exOf(o){const x=DATA.find(d=>d.id===o.id);if(!x)return null;let ti=o.ti;const w=o.w.toLowerCase();if(ti==null||typeof x.x[ti]==='string'||(x.x[ti][0]+x.x[ti][1]).toLowerCase()!==w)ti=x.x.findIndex(t=>typeof t!=='string'&&(t[0]+t[1]).toLowerCase()===w);if(ti<0)return null;const bi=x.x.slice(0,ti).filter(t=>typeof t!=='string').length;return EX&&EX[o.id]&&EX[o.id][bi]||null}
 let MF={sort:'n',only:false,kind:'pass',rv:'all',pf:'all'},DQ=null,MY=0,GL=null,POS=null;
 S.xm=S.xm||{};[['build',S.w],['resp',S.l]].forEach(([t,R])=>Object.entries(R||{}).forEach(([id,v])=>{if(!v&&!S.xm[id])S.xm[id]={t,at:0,n:1,rv:0}}));
+function misRebuild(){if(!DATA.length)return;S.misDel=S.misDel||{};let ch=0;
+ Object.entries(S.h||{}).forEach(([id,H])=>{const x=DATA.find(d=>d.id===id);if(!x)return;const cnt={},last={};
+  H.forEach(h=>(h.wr||[]).forEach(([w,y])=>{const k=w.toLowerCase()+'|'+id;cnt[k]=(cnt[k]||0)+1;if(!last[k]||(h.at||0)>=last[k].at)last[k]={at:h.at||0,y:y||''}}));
+  Object.entries(cnt).forEach(([k,n])=>{if(S.misDel[k])return;const o=S.mis[k];if(o){if((o.n||1)<n){o.n=n;ch++}return}
+   const w0=k.split('|')[0],ti=x.x.findIndex(t=>typeof t!=='string'&&(t[0]+t[1]).toLowerCase()===w0);if(ti<0)return;const t=x.x[ti],yy=last[k].y.toLowerCase();
+   S.mis[k]={w:t[0]+t[1],p:t[0].length,c:ctxOf(x,ti),id,t:x.t,n,ok:0,at:last[k].at||Date.now(),y:yy.startsWith(t[0].toLowerCase())?yy.slice(t[0].length):yy,ti};ch++})});
+ Object.entries(S.xh||{}).forEach(([id,H])=>{const bad=H.filter(h=>!h.ok).length;if(!bad||S.misDel['x|'+id])return;const t=/^w/.test(id)?'build':/^l/.test(id)?'resp':null;if(!t)return;const m=S.xm[id];
+  if(!m){S.xm[id]={t,at:Math.max(...H.filter(h=>!h.ok).map(h=>h.at||0)),n:bad,rv:0};ch++}else if((m.n||1)<bad){m.n=bad;ch++}});
+ if(ch)store.set(S);return ch}
 const MK={pass:'完形 · 整篇',sp:'完形 · 词错',ctx:'完形 · 题错',build:'连词成句',resp:'听力即时应答'};
 const MKS={pass:'错过的整篇＋没错但有问题',sp:'想到了这个词但拼错了',ctx:'没想到这个词或填错了词',build:'排错了顺序',resp:'选错了回应'};
 function misAll(kd){if(kd==='pass')return DATA.filter(x=>(x.id in S.r&&S.r[x.id]<10)||(S.pm[x.id]&&S.pm[x.id].flag)).map(x=>{const m=S.pm[x.id]||{};return {k:x.id,id:x.id,x,t:x.t,rv:m.rv||0,off:m.off,flag:m.flag,sc:S.r[x.id],n:(S.h[x.id]||[]).filter(h=>h.c<10).length||(S.r[x.id]<10?1:0),at:m.flag||((S.h[x.id]||[]).slice(-1)[0]||{}).at||0,ok:S.r[x.id]===10?3:0}});
@@ -804,7 +813,7 @@ function misHome(){if(!XD.build||!XD.resp||!GL||!EX)return misLoad(misHome);
  if($('#dAll'))$('#dAll').onclick=()=>{MY=window.scrollY;if(L.length){DQ={L:L.slice().sort(()=>Math.random()-.5),i:0,c:0};ctx?cprac():dict()}};
  if($('#dHard'))$('#dHard').onclick=()=>{MY=window.scrollY;if(L.length){DQ={L:L.slice().sort(()=>Math.random()-.5),i:0,c:0,hard:true};dict()}};
  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>goCloze(b.dataset.go));
- document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{delete S.mis[b.dataset.del];store.set(S);misHome()});
+ document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{delete S.mis[b.dataset.del];(S.misDel=S.misDel||{})[b.dataset.del]=1;store.set(S);misHome()});
  if($('#mqs'))$('#mqs').onclick=e=>{if(e.target.closest('[data-off]'))return;xclick(kd,e)};
  document.querySelectorAll('[data-pf]').forEach(b=>b.onclick=()=>{MF.pf=b.dataset.pf;misHome()});
  document.querySelectorAll('[data-unflag]').forEach(b=>b.onclick=e=>{e.stopPropagation();delete S.pm[b.dataset.unflag].flag;store.set(S);misHome()});
@@ -1159,7 +1168,7 @@ if(NAV0&&NAV0.tab&&document.querySelector(`[data-tab="${NAV0.tab}"]`)){tab=NAV0.
  if(pvDone&&ready&&document.documentElement.scrollHeight>=(NAV0.y||0)+innerHeight*0.5){window.scrollTo(0,NAV0.y||0);clearInterval(iv)}
  if(k>40)clearInterval(iv)},100)})();
 if(tab!=='cloze')route();
-fetch('cloze.json').then(r=>r.json()).then(d=>{DATA=d;if(tab==='cloze'||tab==='mis')route()}).catch(()=>{$('#app').innerHTML='<p class="empty">题目加载失败，请刷新页面。</p>'});
+fetch('cloze.json').then(r=>r.json()).then(d=>{DATA=d;misRebuild();if(tab==='cloze'||tab==='mis')route()}).catch(()=>{$('#app').innerHTML='<p class="empty">题目加载失败，请刷新页面。</p>'});
 }
 </script>
 </body>
