@@ -400,6 +400,7 @@ mark.cue{background:color-mix(in srgb,var(--acc) 30%,transparent);color:inherit;
 .more{display:block;margin:16px auto 0;min-height:44px;border-radius:10px;padding:0 24px;border:1px solid var(--line);background:var(--card)}
 footer{color:var(--mute);font-size:13px;padding:0 0 30px}
 @media(prefers-reduced-motion:no-preference){.card{transition:border-color .15s}}
+.away .tmr:not(.fin)::after,.away .pqt::after{content:' · 已暂停';font-size:.85em;opacity:.7}
 </style>
 </head>
 <body>
@@ -426,7 +427,11 @@ footer{color:var(--mute);font-size:13px;padding:0 0 30px}
 <main class="wrap" id="app"><p class="empty">正在加载题目…</p></main>
 <footer class="wrap" id="foot">题目来自「2026真题持续更新中」文件夹里的阅读与真题文件，截图版经文字识别后逐篇校对重排。参考答案按词义和空格数补全，少数截图不清的地方可能与原卷有出入，以原文件为准。</footer>
 <script>
-const BUILD='1797947902';
+const BUILD='1797952152';
+// 离开页面（切到别的标签页或别的程序）时计时暂停
+let AW=0,AW0=0;const CLK=()=>Date.now()-AW-(AW0?Date.now()-AW0:0);
+{const off=()=>{if(!AW0){AW0=Date.now();document.documentElement.classList.add('away')}},on=()=>{if(AW0){AW+=Date.now()-AW0;AW0=0}document.documentElement.classList.remove('away')};
+ document.addEventListener('visibilitychange',()=>document.hidden?off():on());window.addEventListener('blur',off);window.addEventListener('focus',on);window.addEventListener('pageshow',on)}
 (()=>{if(!/github\.io$/.test(location.hostname))return;const t0=Date.now();let shown=false,last=0;
  const chk=()=>{if(shown||Date.now()-last<60000)return;last=Date.now();fetch(location.pathname,{cache:'reload'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD||m[1]==='__BUILD__')return;
   if(Date.now()-t0<8000){const k='tt-upd-'+m[1];if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.reload()}return}
@@ -641,14 +646,14 @@ function setBar(t){const el=document.getElementById('setbar');if(!el)return;clea
  if(!SET||SET.t!==t){el.hidden=true;return}el.hidden=false;
  if(SET.pick){const n=SET.ids.length;el.innerHTML=`<b>自己挑题</b><span>已选 <b>${n}</b> 道${n?` · 建议总时间 <b>${fmtT(n*perQ(t))}</b>（每道 ${fmtT(perQ(t))}）`:'，点题目右上角的「＋ 选这题」'}</span><span class="sgap"></span><button data-sx="cancel">取消</button><button class="pri" data-sx="go" ${n?'':'disabled'}>开始计时</button>`}
  else{const n=SET.n||SET.ids.length,dn=Object.keys(SET.res).length,ok=Object.values(SET.res).filter(r=>r.ok).length,fin=!!SET.end;
-  const tick=()=>{const u=Math.floor(((SET.end||Date.now())-SET.t0)/1000),r=SET.lim-u,ov=SET.lim&&r<0;const c=el.querySelector('.stm');if(c){c.textContent=fin?'总用时 '+fmtT(u)+(ov?' · 超时 '+fmtT(-r):''):!SET.lim?'⏱ '+fmtT(u):ov?'已超时 '+fmtT(-r):'⏱ 剩 '+fmtT(r);c.className='stm'+(ov?' over':'')}};
+  const tick=()=>{const u=Math.floor(((SET.end||CLK())-SET.t0)/1000),r=SET.lim-u,ov=SET.lim&&r<0;const c=el.querySelector('.stm');if(c){c.textContent=fin?'总用时 '+fmtT(u)+(ov?' · 超时 '+fmtT(-r):''):!SET.lim?'⏱ '+fmtT(u):ov?'已超时 '+fmtT(-r):'⏱ 剩 '+fmtT(r);c.className='stm'+(ov?' over':'')}};
   el.innerHTML=`<b>组题计时</b><span>完成 <b>${dn}/${n}</b>${dn?` · 对 <b>${ok}</b> · 正确率 <b class="${ok===dn?'ok':ok/dn>=.6?'':'bad'}">${Math.round(ok/dn*100)}%</b>`:''}</span><span class="stm"></span><span class="sst">${SET.lim?'限时 '+fmtT(SET.lim):'不限时'}</span><span class="sgap"></span>${fin?`<details class="wd ssum"><summary><span class="wv">每题用时</span>${CHEV2}</summary><div class="wbody">${(SET.ids.length?SET.ids:Object.keys(SET.res)).map((id,k)=>{const r=SET.res[id];return `<div class="srow"><span>第 ${k+1} 道</span><span>${r?(r.ok?'✓':'✗'):'没做'}</span><span>${r&&r.u!=null?fmtT(r.u):'—'}</span></div>`}).join('')}</div></details>`:''}<button data-sx="${fin?'exit':'end'}">${fin?'退出组题':'结束'}</button>`;
   if(fin)el.classList.add('fin');else el.classList.remove('fin');tick();if(!fin)SETIV=setInterval(()=>{if(!el.isConnected)return clearInterval(SETIV);tick()},500)}
  el.querySelectorAll('[data-sx]').forEach(b=>b.onclick=()=>{const k=b.dataset.sx;
   if(k==='cancel'||k==='exit'){SET=null;xhome(t);return}
-  if(k==='go'){SET.pick=0;SET.t0=Date.now();SET.lim=SET.ids.length*perQ(t);xhome(t);window.scrollTo(0,0);return}
-  if(k==='end'){SET.end=Date.now();setBar(t)}})}
-function setDone(t,id,ok,u){if(!SET||SET.pick||SET.t!==t||SET.end)return;if(SET.n){if(id in SET.res)return}else if(!SET.ids.includes(id))return;SET.res[id]={ok,u};if(Object.keys(SET.res).length>=(SET.n||SET.ids.length)){SET.end=Date.now();Object.keys(TM).forEach(k=>{if(XD[t].some(x=>x.id===k))tStop(k)})}setBar(t)}
+  if(k==='go'){SET.pick=0;SET.t0=CLK();SET.lim=SET.ids.length*perQ(t);xhome(t);window.scrollTo(0,0);return}
+  if(k==='end'){SET.end=CLK();setBar(t)}})}
+function setDone(t,id,ok,u){if(!SET||SET.pick||SET.t!==t||SET.end)return;if(SET.n){if(id in SET.res)return}else if(!SET.ids.includes(id))return;SET.res[id]={ok,u};if(Object.keys(SET.res).length>=(SET.n||SET.ids.length)){SET.end=CLK();Object.keys(TM).forEach(k=>{if(XD[t].some(x=>x.id===k))tStop(k)})}setBar(t)}
 function xlist(t){
  const F=XF[t],R=RS(t);
  
@@ -931,11 +936,11 @@ function pqWire(id){clearInterval(PQT);const P=PQ,c=P.cur;if(!c||c.id!==id)retur
  $('#pager').style.display='none';$('#nextb')?.remove();['#tmr','#tlv'].forEach(q=>{const e=$(q);if(e)e.style.display='none'});
  $('.paper').insertAdjacentHTML('afterbegin',`<div class="pqbar"><span>${P.L.length>1?`整篇复习 · 第 ${P.i+1} / ${P.L.length} 篇 · 一次过 ${P.ok} · 还剩 ${P.L.length-P.i-1}`:'单篇复习'}${c.again?' · <b class="agn">再来一遍</b>':''}</span><span class="pqt" id="pqt">1:00</span><span class="pqr" id="pqr"></span><button id="pqquit">退出</button></div>`);
  $('#reset').insertAdjacentHTML('afterend','<button class="pri pqn" id="pqnext" hidden>下一篇 →</button>');
- const t0=Date.now(),LIM=60;let done=false;
- const tick=()=>{const el=$('#pqt');if(!el){clearInterval(PQT);return}const left=Math.max(0,LIM-Math.floor((Date.now()-t0)/1000));el.textContent=`${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;el.classList.toggle('low',left<=10);
+ const t0=CLK(),LIM=60;let done=false;
+ const tick=()=>{const el=$('#pqt');if(!el){clearInterval(PQT);return}const left=Math.max(0,LIM-Math.floor((CLK()-t0)/1000));el.textContent=`${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;el.classList.toggle('low',left<=10);
   if(left<=0&&!done){clearInterval(PQT);c.fail=true;$('#pqr').className='pqr bad';$('#pqr').textContent='超时了 · 重新来一遍';setTimeout(()=>{if(PQ===P&&P.cur===c)view(id)},1500)}};
  tick();PQT=setInterval(tick,250);
- let tChk=0;const chk0=$('#chk').onclick;$('#chk').onclick=()=>{if(done){if(Date.now()-tChk>500&&!$('#pqnext').hidden)$('#pqnext').click();return}chk0();done=true;tChk=Date.now();clearInterval(PQT);const sec=Math.round((Date.now()-t0)/1000),all=document.querySelectorAll('.bl input.bad').length===0,okk=all&&sec<=LIM;
+ let tChk=0;const chk0=$('#chk').onclick;$('#chk').onclick=()=>{if(done){if(Date.now()-tChk>500&&!$('#pqnext').hidden)$('#pqnext').click();return}chk0();done=true;tChk=Date.now();clearInterval(PQT);const sec=Math.round((CLK()-t0)/1000),all=document.querySelectorAll('.bl input.bad').length===0,okk=all&&sec<=LIM;
   if(!c.checked){c.checked=true;if(!okk)c.fail=true;else if(!c.fail&&!c.again)P.ok++}
   const r=$('#pqr');r.className='pqr '+(okk?'ok':'bad');r.textContent=okk?(c.fail?`✓ 全对 · ${sec} 秒 · 稍后再来一遍`:`✓ 全对 · ${sec} 秒`):(all?`超时（${sec} 秒）· 稍后再来一遍`:'有错 · 稍后再来一遍');$('#pqnext').hidden=false;setTimeout(()=>{const a=document.activeElement;if(!a||a===document.body||a.matches('.bl input,#chk'))$('#pqnext').focus({preventScroll:true})},500)};
  const kd=e=>{if(e.key!=='Enter'||e.repeat||e.isComposing||!$('#pqnext')||$('#pqnext').hidden||Date.now()-tChk<500)return;const t=e.target;if(t.closest&&t.closest('textarea,button,select,input'))return;e.preventDefault();$('#pqnext').click()};document.addEventListener('keydown',kd);PQK&&document.removeEventListener('keydown',PQK);PQK=kd;
@@ -1054,8 +1059,8 @@ function tlWireIn(root,redraw){document.querySelectorAll(root+' [data-tl]').forE
 function tlWire(redraw){document.querySelectorAll('#app [data-tl]').forEach(b=>b.onclick=()=>{S.tl=S.tl||{};S.tl[b.dataset.tl]=+b.dataset.v;store.set(S);redraw()});
  document.querySelectorAll('#app [data-tlset]').forEach(b=>b.onclick=()=>{const p=b.parentNode,m=+p.querySelector('[data-tm]').value||0,sec=+p.querySelector('[data-ts]').value||0,t=Math.max(0,Math.min(3600,m*60+sec));S.tl=S.tl||{};S.tl[b.dataset.tlset]=t;store.set(S);redraw()})}
 const fmtT=s=>{s=Math.abs(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
-function tStart(key,el,lim){if(TM[key]||!el)return;const t0=Date.now();const tick=()=>{if(!el.isConnected){clearInterval(TM[key]&&TM[key].iv);delete TM[key];return}lim=TM[key]?TM[key].lim:lim;const u=Math.floor((Date.now()-t0)/1000),r=lim-u;if(!lim){el.className='tmr';el.textContent='⏱ 用时 '+fmtT(u);return}el.className='tmr'+(r<0?' over':r<=Math.min(30,lim/4)?' warn':'');el.textContent=r>=0?'⏱ '+fmtT(r):'已超时 '+fmtT(r)};TM[key]={t0,lim,el,iv:setInterval(tick,500)};tick()}
-function tStop(key){const T=TM[key];if(!T)return;clearInterval(T.iv);delete TM[key];const u=Math.floor((Date.now()-T.t0)/1000);if(T.el.isConnected){const ov=T.lim&&u>T.lim;T.el.className='tmr fin'+(ov?' over':'');T.el.textContent=(ov?'超时 '+fmtT(u-T.lim)+' · ':'')+'用时 '+fmtT(u)}return u}
+function tStart(key,el,lim){if(TM[key]||!el)return;const t0=CLK();const tick=()=>{if(!el.isConnected){clearInterval(TM[key]&&TM[key].iv);delete TM[key];return}lim=TM[key]?TM[key].lim:lim;const u=Math.floor((CLK()-t0)/1000),r=lim-u;if(!lim){el.className='tmr';el.textContent='⏱ 用时 '+fmtT(u);return}el.className='tmr'+(r<0?' over':r<=Math.min(30,lim/4)?' warn':'');el.textContent=r>=0?'⏱ '+fmtT(r):'已超时 '+fmtT(r)};TM[key]={t0,lim,el,iv:setInterval(tick,500)};tick()}
+function tStop(key){const T=TM[key];if(!T)return;clearInterval(T.iv);delete TM[key];const u=Math.floor((CLK()-T.t0)/1000);if(T.el.isConnected){const ov=T.lim&&u>T.lim;T.el.className='tmr fin'+(ov?' over':'');T.el.textContent=(ov?'超时 '+fmtT(u-T.lim)+' · ':'')+'用时 '+fmtT(u)}return u}
 // ===== 学术讨论 / 邮件写作 / 口语面试 =====
 const WS={disc:{f:'discussion.json',nm:'学术讨论',u:'题',min:100,lab:'Academic Discussion'},mail:{f:'email.json',nm:'邮件写作',u:'封',min:0,lab:'Write an Email'},talk:{f:'interview.json',nm:'口语面试',u:'组',lab:'Take an Interview'}};
 S.wd=S.wd||{};S.wh=S.wh||{};S.dr=S.dr||{};['disc','mail','talk'].forEach(k=>{S.wd[k]=S.wd[k]||{}});
