@@ -194,13 +194,13 @@ mark.cue{background:color-mix(in srgb,var(--acc) 30%,transparent);color:inherit;
 #dsen{margin-top:14px}
 .pos{display:inline-block;vertical-align:middle;margin-left:12px;font-size:14px;font-weight:500;color:var(--teal);background:color-mix(in srgb,var(--teal) 12%,transparent);border-radius:999px;padding:2px 10px}
 .hard{color:#fff;background:#b4531a;border-radius:6px;padding:0 6px;margin-right:6px;font-size:12px}
-.drm{margin:12px 0 0;font-size:13px;color:var(--mute);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.drm{margin:18px 0 0;justify-content:flex-end;font-size:13px;color:var(--mute);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .drm button{min-height:32px;padding:0 14px;font:inherit;font-size:13px;color:var(--ink);border:1px solid var(--line);border-radius:999px;background:var(--card);cursor:pointer}
 .drm button:hover{border-color:var(--teal);color:var(--teal)}
 .agn{color:#b4531a;font-weight:600}
 .dbx{--c:var(--teal);display:inline-flex;gap:.08em;vertical-align:baseline;margin-left:1px}
 .dbx.ok{--c:var(--ok)}.dbx.bad{--c:var(--bad)}
-.dw .bl .dl{font:inherit;width:.56em;margin:0;padding:0 0 1px;letter-spacing:0;text-align:center;color:var(--c);background:none;border:0;border-bottom:2px solid var(--c);border-radius:0;text-transform:lowercase}
+.dw .bl .dl{--c:inherit;font:inherit;width:.56em;margin:0;padding:0 0 1px;letter-spacing:0;text-align:center;color:var(--c);background:none;border:0;border-bottom:2px solid var(--c);border-radius:0;text-transform:lowercase}
 .dw .bl .dl:focus-visible{outline:none;background:color-mix(in srgb,var(--c) 12%,transparent)}
 .zhb{margin-top:22px;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
 .zhb summary{cursor:pointer;font-weight:600;font-size:15px}
@@ -819,13 +819,13 @@ function dict(){
  const {L,i}=DQ;if(i>=L.length)return roundEnd(L.filter(o=>!o.again),`${L.length} 个里对了 ${DQ.c} 个。`,()=>{DQ={L:misList('sp').sort(()=>Math.random()-.5),i:0,c:0,hard:DQ.hard};dict()});
  const o=L[i],gp=DQ.hard?Math.min(1,o.p):o.p,pre=o.w.slice(0,gp),suf=o.w.slice(gp),g=gl(o.w),ps=(()=>{const x=DATA.find(d=>d.id===o.id);if(!x||!POS||!POS[o.id])return '';const ti=tiOf(o,x);return ti>=0?POS[o.id][ti]||'':''})();
  $('#app').innerHTML=`<button class="back" id="back">← 回到错题本</button>
- <section class="paper dict"><p class="info">${DQ.hard?'Hard 模式 · ':''}第 ${i+1} / ${L.length} 个 · 对了 ${DQ.c} 个 · 已复习 ${o.rv||0} 次${o.again?' · <b class="agn">刚才写错了，再来一次</b>':''}</p>
+ <section class="paper dict"><p class="info">${DQ.hard?'Hard 模式 · ':''}第 ${i+1} / ${L.length} 个 · 对了 ${DQ.c} 个 · 已复习 ${o.rv||0} 次${o.again?' · <b class="agn">再来一遍</b>':''}</p>
   <p class="zhw">${esc(g)||'（暂无释义）'}${ps?`<span class="pos">${esc(ps)}</span>`:''}</p>
   <p class="txt dw"><span class="bl">${esc(pre)}<span id="dbx" class="dbx" data-a="${esc(suf.toLowerCase())}" role="group" aria-label="补全单词，缺 ${suf.length} 个字母">${[...suf].map((_,k)=>`<input class="dl" maxlength="1" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="第 ${k+1} 个字母">`).join('')}</span></span></p>
-  <p class="info">${DQ.hard?`<b class="hard">Hard</b> 只给首字母，缺 ${suf.length} 个字母。`:`缺 ${suf.length} 个字母，前面的字母是原题给的。`}</p>
+  <p class="info">${DQ.hard?'<b class="hard">Hard</b> ':''}缺 ${suf.length} 个字母</p>
   <div class="row"><button class="pri" id="dchk">检查</button><button id="redo" hidden>✎ 再写一遍</button><span class="res" id="dres"></span></div>
-  <p class="drm">不想再练这个词？移出单词错题本：<button data-why="easy">太简单了</button><button data-why="notsp">不是拼写问题</button></p>
   <div id="dsen"></div>
+  <p class="drm">移出：<button data-why="easy">太简单了</button><button data-why="notsp">不是拼写问题</button></p>
  </section>`;
  const bx=[...document.querySelectorAll('#dbx .dl')],box=$('#dbx');
  const inp={focus(){(bx.find(b=>!b.value)||bx[bx.length-1]).focus()},get value(){return bx.map(b=>b.value).join('')},set value(v){bx.forEach(b=>{b.value='';fit(b)})},set readOnly(v){bx.forEach(b=>b.readOnly=v)},insertAdjacentHTML(p,h){box.insertAdjacentHTML(p,h)},classList:{add:c=>box.classList.add(c),remove:(...c)=>box.classList.remove(...c)},set onkeydown(f){bx.forEach(b=>b.addEventListener('keydown',f))}};
@@ -838,11 +838,11 @@ function dict(){
  const chk=()=>{if(done){next();return}const v=inp.value.trim().toLowerCase();if(!v)return;done=true;
   const ok=v===suf.toLowerCase(),m=S.mis[o.k];
   if(redo){$('.dw .ans')?.remove();inp.readOnly=true;inp.classList.add(ok?'ok':'bad');
-   $('#dres').className='res '+(ok?'ok win':'bad');$('#dres').innerHTML=ok?'✓ 这次写对了，为了防止只是短期记忆，本轮最后还会再考一次':`还是不对，正确拼写：${esc(o.w)}，本轮最后会再考一次`;
-   if(!ok)inp.insertAdjacentHTML('afterend',`<span class="ans">${esc(o.w)}</span>`);$('#dchk').textContent='下一个';if(!ok)$('#redo').hidden=false;return}
+   $('#dres').className='res '+(ok?'ok win':'bad');$('#dres').innerHTML=ok?'✓ 正确 · 稍后再来一遍':`正确拼写：${esc(o.w)} · 稍后再来一遍`;
+   $('#dchk').textContent='下一个';if(!ok)$('#redo').hidden=false;return}
   if(!o.again&&m){m.rv=(m.rv||0)+1;if(ok)m.ok=(m.ok||0)+1;else{m.ok=0;m.n++}store.set(S)}
-  if(ok){if(!o.again)DQ.c++}else wrong=true;inp.readOnly=true;if(!ok)inp.insertAdjacentHTML('afterend',`<span class="ans">${esc(o.w)}</span>`);
-  $('#dres').className='res '+(ok?'ok win':'bad');$('#dres').innerHTML=ok?`🎉 正确${m&&m.ok>=3?'，已掌握':''}`:`正确拼写：${esc(o.w)}。可以点「再写一遍」，不管写不写，本轮最后都会再考一次`;
+  if(ok){if(!o.again)DQ.c++}else wrong=true;inp.readOnly=true;
+  $('#dres').className='res '+(ok?'ok win':'bad');$('#dres').innerHTML=ok?`🎉 正确${m&&m.ok>=3?'，已掌握':''}`:`正确拼写：${esc(o.w)} · 稍后再来一遍`;
   $('#dchk').textContent='下一个';inp.classList.add(ok?'ok':'bad');if(!ok)$('#redo').hidden=false;senShow()};
  const senShow=()=>{const x=DATA.find(d=>d.id===o.id);if(!x)return;const ti=tiOf(o,x);if(ti<0)return;
   let a='',b='',c='';x.x.forEach((t,k)=>{const w=typeof t==='string'?t:t[0]+t[1];if(k<ti)a+=w;else if(k===ti)b=w;else c+=w});
