@@ -426,7 +426,7 @@ footer{color:var(--mute);font-size:13px;padding:0 0 30px}
 <main class="wrap" id="app"><p class="empty">正在加载题目…</p></main>
 <footer class="wrap" id="foot">题目来自「2026真题持续更新中」文件夹里的阅读与真题文件，截图版经文字识别后逐篇校对重排。参考答案按词义和空格数补全，少数截图不清的地方可能与原卷有出入，以原文件为准。</footer>
 <script>
-const BUILD='1797947430';
+const BUILD='1797947902';
 (()=>{if(!/github\.io$/.test(location.hostname))return;const t0=Date.now();let shown=false,last=0;
  const chk=()=>{if(shown||Date.now()-last<60000)return;last=Date.now();fetch(location.pathname,{cache:'reload'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD||m[1]==='__BUILD__')return;
   if(Date.now()-t0<8000){const k='tt-upd-'+m[1];if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.reload()}return}
@@ -1212,15 +1212,21 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-hdel]');do
 const RS2=sec=>sec==='cloze'?S.r:RS(sec);
 // 刷新后回到原来的页面和位置
 const NAV0=(()=>{try{return JSON.parse(localStorage.getItem('tt-nav')||'null')}catch(e){return null}})();
-window.addEventListener('beforeunload',()=>{try{localStorage.setItem('tt-nav',JSON.stringify({tab,pv:CURP&&CURP.t===tab?CURP.id:null,y:window.scrollY,mk:MF.kind,at:Date.now()}))}catch(e){}});
+let NAVOK=!NAV0;
+const navSave=()=>{try{if(!NAVOK)return;const dq=DQ&&!DQ.G&&tab==='mis'&&$('#dbx')?{k:DQ.L.map(o=>[o.k,o.again?1:0]),i:DQ.i,c:DQ.c,hard:!!DQ.hard}:null,pq=PQ&&RET&&RET.pq?{L:PQ.L.map(o=>({id:o.id,again:!!o.again})),i:PQ.i,ok:PQ.ok,y:PQ.y}:null;
+ localStorage.setItem('tt-nav',JSON.stringify({tab,pv:CURP&&CURP.t===tab?CURP.id:null,y:window.scrollY,mk:MF.kind,dq,pq,at:Date.now()}))}catch(e){}};
+['beforeunload','pagehide'].forEach(ev=>window.addEventListener(ev,navSave));document.addEventListener('visibilitychange',()=>{if(document.hidden)navSave()});
+const navDQ=()=>{const d=NAV0&&NAV0.dq;if(!d||tab!=='mis')return false;const M=new Map(misList('sp','all').map(o=>[o.k,o]));const L=d.k.map(([k,a])=>M.has(k)?{...M.get(k),again:!!a}:null).filter(Boolean);if(!L.length||d.i>=L.length)return false;DQ={L,i:d.i,c:d.c||0,hard:!!d.hard};dict();return true};
 if(NAV0&&NAV0.tab&&document.querySelector(`[data-tab="${NAV0.tab}"]`)){tab=NAV0.tab;if(NAV0.mk)MF.kind=NAV0.mk;document.querySelectorAll('[data-tab]').forEach(o=>o.setAttribute('aria-selected',o.dataset.tab===tab));if(tab!=='cloze'&&location.hash.startsWith('#q-'))history.replaceState(null,'',location.pathname+location.search)}
 (function navRestore(){if(!NAV0)return;let pvDone=!NAV0.pv,k=0;const iv=setInterval(()=>{k++;
- if(!pvDone&&WS[tab]&&XD[tab]){pvDone=true;if(XD[tab].some(o=>o.id===NAV0.pv)){PR={y:NAV0.y||0,id:NAV0.pv};pview(tab,NAV0.pv)}clearInterval(iv);return}
+ if(!pvDone&&WS[tab]&&XD[tab]){pvDone=true;if(XD[tab].some(o=>o.id===NAV0.pv)){PR={y:0,id:NAV0.pv};pview(tab,NAV0.pv);let j=0;const sv=setInterval(()=>{j++;if(document.documentElement.scrollHeight>=(NAV0.y||0)+innerHeight*0.5||j>20){window.scrollTo(0,NAV0.y||0);clearInterval(sv);NAVOK=true}},100);clearInterval(iv);return}NAVOK=true;clearInterval(iv);return}
  const ready=!document.querySelector('#app .empty')||document.querySelectorAll('#app .card,#app .qi,#app .mw,#app .pcard').length;
- if(pvDone&&ready&&document.documentElement.scrollHeight>=(NAV0.y||0)+innerHeight*0.5){window.scrollTo(0,NAV0.y||0);clearInterval(iv)}
- if(k>40)clearInterval(iv)},100)})();
+ if(pvDone&&ready&&NAV0.dq&&tab==='mis'&&$('#app .mw')){clearInterval(iv);try{navDQ()}catch(e){}NAVOK=true;return}
+ if(pvDone&&ready&&!NAV0.pq&&document.documentElement.scrollHeight>=(NAV0.y||0)+innerHeight*0.5){window.scrollTo(0,NAV0.y||0);clearInterval(iv);NAVOK=true}
+ if(NAV0.pq&&PQ){clearInterval(iv);NAVOK=true}
+ if(k>40){clearInterval(iv);NAVOK=true}},100)})();
 if(tab!=='cloze')route();
-fetch('cloze.json').then(r=>r.json()).then(d=>{DATA=d;misRebuild();if(tab==='cloze'||tab==='mis')route()}).catch(()=>{$('#app').innerHTML='<p class="empty">题目加载失败，请刷新页面。</p>'});
+fetch('cloze.json').then(r=>r.json()).then(d=>{DATA=d;misRebuild();const q=NAV0&&NAV0.pq;if(q&&tab==='cloze'&&q.L[q.i]&&location.hash==='#q-'+q.L[q.i].id){PQ=q;pqGo();return}if(tab==='cloze'||tab==='mis')route()}).catch(()=>{$('#app').innerHTML='<p class="empty">题目加载失败，请刷新页面。</p>'});
 }
 </script>
 </body>
