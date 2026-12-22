@@ -192,8 +192,13 @@ mark.cue{background:color-mix(in srgb,var(--acc) 30%,transparent);color:inherit;
 .dsen{font-family:"Source Serif 4",Georgia,serif;font-size:18px;line-height:1.8;margin:4px 0 0;padding:10px 14px;border-left:3px solid var(--line);background:color-mix(in srgb,var(--ink) 3%,transparent);border-radius:6px}
 .dsen mark{background:#fde9a8;padding:0 2px;border-radius:3px}
 #dsen{margin-top:14px}
+.pos{display:inline-block;vertical-align:middle;margin-left:12px;font-size:14px;font-weight:500;color:var(--teal);background:color-mix(in srgb,var(--teal) 12%,transparent);border-radius:999px;padding:2px 10px}
+.hard{color:#fff;background:#b4531a;border-radius:6px;padding:0 6px;margin-right:6px;font-size:12px}
 .agn{color:#b4531a;font-weight:600}
-.dw .bl input{font:inherit;letter-spacing:.02em;padding:0 2px 1px;background:none;border-bottom:2px solid var(--c)}
+.dbx{--c:var(--teal);display:inline-flex;gap:.08em;vertical-align:baseline;margin-left:1px}
+.dbx.ok{--c:var(--ok)}.dbx.bad{--c:var(--bad)}
+.dw .bl .dl{font:inherit;width:.56em;margin:0;padding:0 0 1px;letter-spacing:0;text-align:center;color:var(--c);background:none;border:0;border-bottom:2px solid var(--c);border-radius:0;text-transform:lowercase}
+.dw .bl .dl:focus-visible{outline:none;background:color-mix(in srgb,var(--c) 12%,transparent)}
 .zhb{margin-top:22px;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
 .zhb summary{cursor:pointer;font-weight:600;font-size:15px}
 .zhb summary span{font-weight:400;color:var(--mute);font-size:13px;margin-left:6px}
@@ -747,7 +752,7 @@ function kindOf(o){if(o.ty)return o.ty;const y=(o.y||'').toLowerCase();if(!y)ret
 const KN={sp:'词错 · 拼写',ctx:'题错 · 用词'};
 function ensureEX(cb){if(EX)cb();else fetch('expl.json').then(r=>r.json()).then(d=>{EX=d;cb()}).catch(()=>cb())}
 function exOf(o){const x=DATA.find(d=>d.id===o.id);if(!x)return null;let ti=o.ti;const w=o.w.toLowerCase();if(ti==null||typeof x.x[ti]==='string'||(x.x[ti][0]+x.x[ti][1]).toLowerCase()!==w)ti=x.x.findIndex(t=>typeof t!=='string'&&(t[0]+t[1]).toLowerCase()===w);if(ti<0)return null;const bi=x.x.slice(0,ti).filter(t=>typeof t!=='string').length;return EX&&EX[o.id]&&EX[o.id][bi]||null}
-let MF={sort:'n',only:false,kind:'pass',rv:'all',pf:'all'},DQ=null,MY=0,GL=null;
+let MF={sort:'n',only:false,kind:'pass',rv:'all',pf:'all'},DQ=null,MY=0,GL=null,POS=null;
 S.xm=S.xm||{};[['build',S.w],['resp',S.l]].forEach(([t,R])=>Object.entries(R||{}).forEach(([id,v])=>{if(!v&&!S.xm[id])S.xm[id]={t,at:0,n:1,rv:0}}));
 const MK={pass:'完形 · 整篇',sp:'完形 · 词错',ctx:'完形 · 题错',build:'连词成句',resp:'听力即时应答'};
 const MKS={pass:'错过的整篇＋没错但有问题',sp:'想到了这个词但拼错了',ctx:'没想到这个词或填错了词',build:'排错了顺序',resp:'选错了回应'};
@@ -759,7 +764,7 @@ const misList=(kd,rv)=>{kd=kd||MF.kind;rv=rv===undefined?MF.rv:rv;let L=misAll(k
  if(MF.only)L=L.filter(o=>(o.ok||0)<3);
  L.sort(MF.sort==='n'?(a,b)=>(b.n||1)-(a.n||1)||(b.at||0)-(a.at||0):MF.sort==='new'?(a,b)=>(b.at||0)-(a.at||0):(a,b)=>(a.w||a.t||a.id).localeCompare(b.w||b.t||b.id));return L};
 function misStats(){const c=k=>misList(k,'all').length;$('#stats').innerHTML=Object.keys(MK).map(k=>`<div><b>${c(k)}</b><span>${MK[k]}</span></div>`).join('');$('#nM').textContent=Object.keys(MK).reduce((a,k)=>a+c(k),0)}
-function misLoad(cb){const need=[];if(!XD.build)need.push(fetch('writing.json').then(r=>r.json()).then(d=>{XD.build=d}));if(!XD.resp)need.push(fetch('listening.json').then(r=>r.json()).then(d=>{XD.resp=d}));if(!GL)need.push(fetch('gloss.json').then(r=>r.json()).then(d=>{GL=d}));if(!EX)need.push(fetch('expl.json').then(r=>r.json()).then(d=>{EX=d}));
+function misLoad(cb){const need=[];if(!XD.build)need.push(fetch('writing.json').then(r=>r.json()).then(d=>{XD.build=d}));if(!XD.resp)need.push(fetch('listening.json').then(r=>r.json()).then(d=>{XD.resp=d}));if(!GL)need.push(fetch('gloss.json').then(r=>r.json()).then(d=>{GL=d}));if(!POS)need.push(fetch('pos.json').then(r=>r.json()).then(d=>{POS=d}).catch(()=>{POS={}}));if(!EX)need.push(fetch('expl.json').then(r=>r.json()).then(d=>{EX=d}));
  if(!need.length)return cb();$('#app').innerHTML='<p class="empty">正在加载错题本…</p>';Promise.all(need).catch(()=>{}).then(cb)}
 const gl=w=>GL&&GL[(w||'').toLowerCase()]||'';
 function misHome(){if(!XD.build||!XD.resp||!GL||!EX)return misLoad(misHome);
@@ -782,11 +787,11 @@ function misHome(){if(!XD.build||!XD.resp||!GL||!EX)return misLoad(misHome);
   <div class="meta">${rvTag(o)}<span class="one">${ctx?'练这篇的错空 →':'单独默写 →'}</span>${ctx?'<button class="lnk" data-peek>看答案</button>':''}<button class="lnk" data-go="${o.id}">${esc(o.t)}</button>${ctx?`<span class="tag">你填的：${o.y?esc(o.w.slice(0,o.p)+o.y):'空着没填'}</span>`:''}<button class="lnk" data-mv="${esc(o.k)}">移到${ctx?'词错':'题错'}</button>${offBtn(o)}<button class="lnk del" data-del="${esc(o.k)}" aria-label="删除">删除</button></div></div>`).join('')||'<p class="empty">这一类里没有题。</p>'}</div>`;
  $('#app').innerHTML=`${head}${chips}
  <div class="bar">
-  ${isX||ps?'':`<button class="pri big" id="dAll"${L.length&&MF.rv!=='off'?'':' disabled'}>${ctx?'开始练习':'开始默写'}（${L.length} ${ctx?'个空':'个'}）</button>`}
+  ${isX||ps?'':`<button class="pri big" id="dAll"${L.length&&MF.rv!=='off'?'':' disabled'}>${ctx?'开始练习':'开始默写'}（${L.length} ${ctx?'个空':'个'}）</button>${sp?`<button class="big" id="dHard"${L.length&&MF.rv!=='off'?'':' disabled'} title="只给首字母和中文意思">Hard 模式：只给首字母</button>`:''}`}
   <select id="msort" aria-label="排序"><option value="n">错得最多</option><option value="new">最近错的</option><option value="az">按顺序</option></select>
   <label class="chip" style="display:flex;align-items:center;gap:6px;min-height:44px"><input type="checkbox" id="monly" ${MF.only?'checked':''}>只看没掌握的</label>
  </div>
- <p class="info">${ps?'做错过的整篇，和你标记「没错但有问题」的整篇都在这里。点任意一篇就打开整篇重做，做完可以改总结；从这里进去做一次算复习一次。':isX?'直接在下面重做，每做一次算复习一次。':ctx?'练习时按整篇文章来，同一篇里错过的空一起练，其他空已经填好；答完会显示每个空为什么这样填。':'默写只给中文意思和原题给的字母，补全剩下的字母；可以点「朗读」听发音。'}按复习次数分好了类：复习过 2 次以后，觉得已经会了的可以点「不再复习」，之后就不会再出现在练习里（在「不再复习」里可以恢复）。</p>
+ <p class="info">${ps?'做错过的整篇，和你标记「没错但有问题」的整篇都在这里。点任意一篇就打开整篇重做，做完可以改总结；从这里进去做一次算复习一次。':isX?'直接在下面重做，每做一次算复习一次。':ctx?'练习时按整篇文章来，同一篇里错过的空一起练，其他空已经填好；答完会显示每个空为什么这样填。':'默写只给中文意思、词性和原题给的字母，补全剩下的字母；Hard 模式只给首字母。写错可以马上再写一遍，不写的话本轮最后会再考一次。'}按复习次数分好了类：复习过 2 次以后，觉得已经会了的可以点「不再复习」，之后就不会再出现在练习里（在「不再复习」里可以恢复）。</p>
  ${cards}`;
  wire0();
  document.querySelectorAll('[data-peek]').forEach(b=>b.onclick=()=>{const c=b.closest('.mw');b.textContent=c.classList.toggle('hide')?'看答案':'盖住答案'});
@@ -794,6 +799,7 @@ function misHome(){if(!XD.build||!XD.resp||!GL||!EX)return misLoad(misHome);
  document.querySelectorAll('[data-off]').forEach(b=>b.onclick=e=>{e.stopPropagation();const m=isX?S.xm[b.dataset.off]:ps?(S.pm[b.dataset.off]=S.pm[b.dataset.off]||{}):S.mis[b.dataset.off];if(m.off)delete m.off;else m.off=1;store.set(S);const y=window.scrollY;misHome();window.scrollTo(0,y)});
  $('#msort').value=MF.sort;$('#msort').onchange=e=>{MF.sort=e.target.value;misHome()};$('#monly').onchange=e=>{MF.only=e.target.checked;misHome()};
  if($('#dAll'))$('#dAll').onclick=()=>{MY=window.scrollY;if(L.length){DQ={L:L.slice().sort(()=>Math.random()-.5),i:0,c:0};ctx?cprac():dict()}};
+ if($('#dHard'))$('#dHard').onclick=()=>{MY=window.scrollY;if(L.length){DQ={L:L.slice().sort(()=>Math.random()-.5),i:0,c:0,hard:true};dict()}};
  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>goCloze(b.dataset.go));
  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{delete S.mis[b.dataset.del];store.set(S);misHome()});
  if($('#mqs'))$('#mqs').onclick=e=>{if(e.target.closest('[data-off]'))return;xclick(kd,e)};
@@ -807,17 +813,23 @@ function roundEnd(L,msg,again){const two=L.filter(o=>{const m=S.mis[o.k];return 
  if($('#offgo'))$('#offgo').onclick=()=>{let n=0;document.querySelectorAll('.offpick input:checked').forEach(c=>{S.mis[c.dataset.k].off=1;n++});store.set(S);$('#offgo').textContent=n?`已移出 ${n} 个`:'没有勾选';$('#offgo').disabled=true};
  $('#again').onclick=again;$('#bk').onclick=misHome}
 function dict(){
- const {L,i}=DQ;if(i>=L.length)return roundEnd(L.filter(o=>!o.again),`${L.length} 个里对了 ${DQ.c} 个。`,()=>{DQ={L:misList('sp').sort(()=>Math.random()-.5),i:0,c:0};dict()});
- const o=L[i],pre=o.w.slice(0,o.p),suf=o.w.slice(o.p),g=gl(o.w);
+ const {L,i}=DQ;if(i>=L.length)return roundEnd(L.filter(o=>!o.again),`${L.length} 个里对了 ${DQ.c} 个。`,()=>{DQ={L:misList('sp').sort(()=>Math.random()-.5),i:0,c:0,hard:DQ.hard};dict()});
+ const o=L[i],gp=DQ.hard?Math.min(1,o.p):o.p,pre=o.w.slice(0,gp),suf=o.w.slice(gp),g=gl(o.w),ps=(()=>{const x=DATA.find(d=>d.id===o.id);if(!x||!POS||!POS[o.id])return '';const ti=tiOf(o,x);return ti>=0?POS[o.id][ti]||'':''})();
  $('#app').innerHTML=`<button class="back" id="back">← 回到错题本</button>
- <section class="paper dict"><p class="info">第 ${i+1} / ${L.length} 个 · 对了 ${DQ.c} 个 · 已复习 ${o.rv||0} 次${o.again?' · <b class="agn">刚才写错了，再来一次</b>':''}</p>
-  <p class="zhw">${esc(g)||'（暂无释义）'}</p>
-  <p class="txt dw"><span class="bl">${esc(pre)}<input id="din" data-a="${esc(suf.toLowerCase())}" maxlength="${suf.length}" size="${suf.length}" style="width:calc(${suf.length}*.62em + 6px)" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="补全单词，缺 ${suf.length} 个字母" placeholder="${'_'.repeat(suf.length)}"></span></p>
-  <p class="info">缺 ${suf.length} 个字母，前面的字母是原题给的。<span id="hint"></span></p>
-  <div class="row">${canSpeak?'<button id="say">🔊 朗读</button>':''}<button id="hb">提示：再多给一个字母</button><button class="pri" id="dchk">检查</button><button id="redo" hidden>✎ 再写一遍</button><button id="skip">跳过</button><span class="res" id="dres"></span></div>
+ <section class="paper dict"><p class="info">${DQ.hard?'Hard 模式 · ':''}第 ${i+1} / ${L.length} 个 · 对了 ${DQ.c} 个 · 已复习 ${o.rv||0} 次${o.again?' · <b class="agn">刚才写错了，再来一次</b>':''}</p>
+  <p class="zhw">${esc(g)||'（暂无释义）'}${ps?`<span class="pos">${esc(ps)}</span>`:''}</p>
+  <p class="txt dw"><span class="bl">${esc(pre)}<span id="dbx" class="dbx" data-a="${esc(suf.toLowerCase())}" role="group" aria-label="补全单词，缺 ${suf.length} 个字母">${[...suf].map((_,k)=>`<input class="dl" maxlength="1" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="第 ${k+1} 个字母">`).join('')}</span></span></p>
+  <p class="info">${DQ.hard?`<b class="hard">Hard</b> 只给首字母，缺 ${suf.length} 个字母。`:`缺 ${suf.length} 个字母，前面的字母是原题给的。`}</p>
+  <div class="row"><button class="pri" id="dchk">检查</button><button id="redo" hidden>✎ 再写一遍</button><button id="skip">跳过</button><span class="res" id="dres"></span></div>
   <div id="dsen"></div>
  </section>`;
- const inp=$('#din');inp.focus();let done=false,redo=false,fixed=false,wrong=false;
+ const bx=[...document.querySelectorAll('#dbx .dl')],box=$('#dbx');
+ const inp={focus(){(bx.find(b=>!b.value)||bx[bx.length-1]).focus()},get value(){return bx.map(b=>b.value).join('')},set value(v){bx.forEach(b=>{b.value='';fit(b)})},set readOnly(v){bx.forEach(b=>b.readOnly=v)},insertAdjacentHTML(p,h){box.insertAdjacentHTML(p,h)},classList:{add:c=>box.classList.add(c),remove:(...c)=>box.classList.remove(...c)},set onkeydown(f){bx.forEach(b=>b.addEventListener('keydown',f))}};
+ const fit=b=>{const c=b.value.toLowerCase();b.style.width=!c?'.56em':/[mw]/.test(c)?'.8em':/[ilj]/.test(c)?'.32em':/[ftr]/.test(c)?'.4em':'.52em'};
+ bx.forEach((b,k)=>{b.addEventListener('input',()=>{const v=b.value.replace(/\s/g,'');if(v.length>1){[...v].forEach((ch,j)=>{if(bx[k+j]){bx[k+j].value=ch;fit(bx[k+j])}});(bx[Math.min(k+v.length,bx.length-1)]).focus();return}b.value=v;fit(b);if(v&&bx[k+1])bx[k+1].focus()});
+  b.addEventListener('keydown',e=>{if(b.readOnly)return;if(e.key==='Backspace'&&!b.value&&bx[k-1]){bx[k-1].value='';bx[k-1].focus();e.preventDefault()}else if(e.key==='ArrowLeft'&&bx[k-1]){bx[k-1].focus();e.preventDefault()}else if(e.key==='ArrowRight'&&bx[k+1]){bx[k+1].focus();e.preventDefault()}});
+  b.addEventListener('focus',()=>b.select())});
+ inp.focus();let done=false,redo=false,fixed=false,wrong=false;
  const next=()=>{if(wrong&&!fixed)DQ.L.push({...o,again:true});DQ.i++;dict()};
  const chk=()=>{if(done){next();return}const v=inp.value.trim().toLowerCase();if(!v)return;done=true;
   const ok=v===suf.toLowerCase(),m=S.mis[o.k];
@@ -835,8 +847,6 @@ function dict(){
  $('#redo').onclick=()=>{redo=true;done=false;$('#redo').hidden=true;$('.dw .ans')?.remove();inp.readOnly=false;inp.value='';inp.classList.remove('ok','bad');$('#dres').textContent='';$('#dchk').textContent='检查';inp.focus()};
  inp.onkeydown=e=>{if(e.key==='Enter')chk()};
  $('#dchk').onclick=chk;$('#skip').onclick=next;$('#back').onclick=()=>{misHome();backTo(MY)};
- let hn=0;$('#hb').onclick=()=>{if(hn<suf.length-1)hn++;$('#hint').textContent=' 提示：'+pre+suf.slice(0,hn)+'…'};
- if($('#say'))$('#say').onclick=()=>{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(o.w);u.lang='en-US';u.rate=.85;vset(u);speechSynthesis.speak(u)};
 }
 function tiOf(o,x){let ti=o.ti;const w=o.w.toLowerCase();if(ti==null||typeof x.x[ti]==='string'||(x.x[ti][0]+x.x[ti][1]).toLowerCase()!==w)ti=x.x.findIndex(t=>typeof t!=='string'&&(t[0]+t[1]).toLowerCase()===w);return ti}
 function cprac(){
