@@ -427,7 +427,7 @@ footer{color:var(--mute);font-size:13px;padding:0 0 30px}
 <main class="wrap" id="app"><p class="empty">正在加载题目…</p></main>
 <footer class="wrap" id="foot">题目来自「2026真题持续更新中」文件夹里的阅读与真题文件，截图版经文字识别后逐篇校对重排。参考答案按词义和空格数补全，少数截图不清的地方可能与原卷有出入，以原文件为准。</footer>
 <script>
-const BUILD='1797952152';
+const BUILD='1797953887';
 // 离开页面（切到别的标签页或别的程序）时计时暂停
 let AW=0,AW0=0;const CLK=()=>Date.now()-AW-(AW0?Date.now()-AW0:0);
 {const off=()=>{if(!AW0){AW0=Date.now();document.documentElement.classList.add('away')}},on=()=>{if(AW0){AW+=Date.now()-AW0;AW0=0}document.documentElement.classList.remove('away')};
@@ -937,8 +937,8 @@ function pqWire(id){clearInterval(PQT);const P=PQ,c=P.cur;if(!c||c.id!==id)retur
  $('.paper').insertAdjacentHTML('afterbegin',`<div class="pqbar"><span>${P.L.length>1?`整篇复习 · 第 ${P.i+1} / ${P.L.length} 篇 · 一次过 ${P.ok} · 还剩 ${P.L.length-P.i-1}`:'单篇复习'}${c.again?' · <b class="agn">再来一遍</b>':''}</span><span class="pqt" id="pqt">1:00</span><span class="pqr" id="pqr"></span><button id="pqquit">退出</button></div>`);
  $('#reset').insertAdjacentHTML('afterend','<button class="pri pqn" id="pqnext" hidden>下一篇 →</button>');
  const t0=CLK(),LIM=60;let done=false;
- const tick=()=>{const el=$('#pqt');if(!el){clearInterval(PQT);return}const left=Math.max(0,LIM-Math.floor((CLK()-t0)/1000));el.textContent=`${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;el.classList.toggle('low',left<=10);
-  if(left<=0&&!done){clearInterval(PQT);c.fail=true;$('#pqr').className='pqr bad';$('#pqr').textContent='超时了 · 重新来一遍';setTimeout(()=>{if(PQ===P&&P.cur===c)view(id)},1500)}};
+ const tick=()=>{const el=$('#pqt');if(!el){clearInterval(PQT);return}const left=LIM-Math.floor((CLK()-t0)/1000),a=Math.abs(left);el.textContent=(left<0?'+':'')+`${Math.floor(a/60)}:${String(a%60).padStart(2,'0')}`;el.classList.toggle('low',left<=10);
+  if(left<=0&&!done&&!c.over){c.over=true;c.fail=true;$('#pqr').className='pqr bad';$('#pqr').textContent='已超时 · 继续做完'}};
  tick();PQT=setInterval(tick,250);
  let tChk=0;const chk0=$('#chk').onclick;$('#chk').onclick=()=>{if(done){if(Date.now()-tChk>500&&!$('#pqnext').hidden)$('#pqnext').click();return}chk0();done=true;tChk=Date.now();clearInterval(PQT);const sec=Math.round((CLK()-t0)/1000),all=document.querySelectorAll('.bl input.bad').length===0,okk=all&&sec<=LIM;
   if(!c.checked){c.checked=true;if(!okk)c.fail=true;else if(!c.fail&&!c.again)P.ok++}
