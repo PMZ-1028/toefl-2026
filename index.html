@@ -189,6 +189,11 @@ button.tmr.idle{cursor:pointer;transition:color .15s,border-color .15s}button.tm
 mark.cue{background:color-mix(in srgb,var(--acc) 30%,transparent);color:inherit;border-radius:3px;padding:0 2px;box-shadow:0 2px 0 var(--acc)}
 .bl.on{background:color-mix(in srgb,var(--teal) 16%,transparent);border-radius:4px;box-shadow:0 0 0 2px var(--teal)}
 .bl.cue{background:color-mix(in srgb,var(--acc) 22%,transparent);border-radius:4px}
+.zhb{margin-top:22px;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.zhb summary{cursor:pointer;font-weight:600;font-size:15px}
+.zhb summary span{font-weight:400;color:var(--mute);font-size:13px;margin-left:6px}
+.zhb[open] summary span{display:none}
+.zhb p{margin:10px 0 2px;line-height:1.9;font-size:15px}
 .expl{margin-top:26px;border-top:1px solid var(--line);padding-top:18px}
 .expl h3{margin:0;font-size:17px;font-weight:600}
 .note2{color:var(--mute);font-size:13px;margin:4px 0 12px}
@@ -386,7 +391,7 @@ footer{color:var(--mute);font-size:13px;padding:0 0 30px}
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let EX=null,DATA=[],tab='cloze',q='',month='all',date='all',sort='hot',status='all';
+let EX=null,ZH=null,DATA=[],tab='cloze',q='',month='all',date='all',sort='hot',status='all';
 const store={get(){try{return JSON.parse(localStorage.getItem('toefl26')||'{}')}catch(e){return{}}},set(v){try{localStorage.setItem('toefl26',JSON.stringify(v))}catch(e){}}};
 let S=store.get();S.r=S.r||{};S.tt=S.tt||{};S.h=S.h||{};S.xh=S.xh||{};S.note=S.note||{};S.pm=S.pm||{};S.star=S.star||{};
 const plain=x=>x.x.map(t=>typeof t==='string'?t:t[0]+t[1]).join('');
@@ -484,6 +489,7 @@ function view(id){
     <button class="pri" id="chk">检查答案</button><button id="show">显示答案</button><button id="reset">重做</button>
     <button id="star">${S.star[id]?'★ 已收藏':'☆ 收藏'}</button>${id in S.r?'<label class="ck2" title="不勾选时，这次只是练习，不会覆盖原来的成绩"><input type="checkbox" id="cnt"> 这次计入成绩</label>':''}${i>=0&&i<L.length-1?'<button class="nextb" id="nextb" hidden>下一篇 <span>→</span></button>':''}<span class="score" id="score">${id in S.r?'记录成绩 '+S.r[id]+'/10'+(S.tt[id]!=null?' · 用时 '+fmtT(S.tt[id]):''):''}</span>
    </div>
+   <details class="zhb" id="zhb"><summary>中文翻译 <span>点开查看（会透露答案）</span></summary><p id="zht">加载中…</p></details>
    <div class="pager" id="pager" role="navigation">${i>0?pgBtn(L[i-1],'prev'):'<span></span>'}${i>=0&&i<L.length-1?pgBtn(L[i+1],'next'):''}</div>
   </section>
   <aside>
@@ -520,6 +526,7 @@ function view(id){
   marks.forEach((rs,k)=>{const t=x.x[k],el=document.querySelector(`.tx[data-t="${k}"]`);HL.push([el,el.innerHTML]);
    rs.sort((a,b)=>a[0]-b[0]);let h='',p=0;rs.forEach(([s,e])=>{if(s<p)return;h+=esc(t.slice(p,s))+'<mark class="cue">'+esc(t.slice(s,e))+'</mark>';p=e});el.innerHTML=h+esc(t.slice(p))});
   me.scrollIntoView({block:'nearest',behavior:'smooth'})}
+ $('#zhb').ontoggle=()=>{if(!$('#zhb').open)return;const put=()=>{$('#zht').textContent=ZH[id]||'这篇暂时没有翻译。'};if(ZH)put();else fetch('zh.json').then(r=>r.json()).then(d=>{ZH=d;put()}).catch(()=>{$('#zht').textContent='翻译加载失败，请刷新再试。'})};
  let CHKD=false;const shB=()=>$('#show');
  $('#chk').onclick=()=>{document.querySelectorAll('.ans.peek').forEach(e=>e.remove());const b=shB();delete b.dataset.on;b.textContent='显示答案';CHKD=true;check();if(RET&&RET.to==='mis'){const m=S.pm[id]=S.pm[id]||{};m.rv=(m.rv||0)+1;store.set(S)}noteBox();showExpl()};
  function noteBox(){const nbad=CHKD?document.querySelectorAll('.bl input.bad').length:(id in S.r?10-S.r[id]:0),fl=S.pm[id]&&S.pm[id].flag;$('#notebox')?.remove();
