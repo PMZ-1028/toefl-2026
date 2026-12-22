@@ -112,7 +112,21 @@ aside li small{display:block;color:var(--mute);font-size:12px;word-break:break-a
 .donb{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid color-mix(in srgb,var(--ok) 55%,var(--line));background:color-mix(in srgb,var(--ok) 8%,var(--card));color:var(--ok);font-size:14px;cursor:pointer;transition:background .15s}.donb:hover{background:color-mix(in srgb,var(--ok) 15%,var(--card))}.donb b{font-weight:700}
 .pmode{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--ok) 9%,var(--card));border:1px solid color-mix(in srgb,var(--ok) 40%,var(--line));font-size:14px;color:var(--ink)}.pmode b{color:var(--ok)}.pmode.go{background:color-mix(in srgb,var(--teal) 8%,var(--card));border-color:color-mix(in srgb,var(--teal) 40%,var(--line))}.pmode.go b{color:var(--teal)}.pmode button{margin-left:auto;min-height:32px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:13px}
 .mt4{grid-template-columns:repeat(5,1fr)!important}@media(max-width:820px){.mt4{grid-template-columns:repeat(2,1fr)!important}}
-.rvchips{margin:10px 0 4px}.rvchips .chip.off{border-style:dashed}
+.rvchips{margin:0}
+.wdt{float:right;font-size:12px;color:var(--mute);white-space:nowrap;margin-top:2px}
+.flab{flex:none;align-self:center;width:3em;font-size:12px;color:var(--mute)}
+.mfil{display:flex;flex-direction:column;gap:2px;margin:14px 0 6px}.mfil .chips{margin:0;padding-bottom:4px}.pfchips .chip{border-style:solid}
+.mbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 6px;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.mstart{display:flex;gap:10px;flex-wrap:wrap}.mtools{display:flex;gap:8px;align-items:center}
+.mbar .go,.mbar .go2{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 20px;border-radius:999px;font-weight:600;font-size:15px}
+.mbar .go small,.mbar .go2 small{font-weight:400;font-size:12.5px;opacity:.85}
+.mbar .go svg{width:16px;height:16px}
+.mbar .go2{border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.mbar .go:disabled,.mbar .go2:disabled{opacity:.45}
+.selw{position:relative;display:inline-flex}.selw::after{content:"";position:absolute;right:14px;top:50%;width:7px;height:7px;border-right:1.6px solid var(--mute);border-bottom:1.6px solid var(--mute);transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.selw select{appearance:none;-webkit-appearance:none;height:38px;padding:0 34px 0 16px;border:1px solid var(--line);border-radius:999px;background:var(--card);font-size:13px;color:var(--ink);cursor:pointer}
+.tgl{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);font-size:13px;cursor:pointer;white-space:nowrap}.tgl input{width:16px;height:16px;margin:0;accent-color:var(--teal)}
+.minfo{margin:0 0 14px;font-size:12.5px;color:var(--mute)}.rvchips .chip.off{border-style:dashed}
 .mxh{display:flex;gap:8px;align-items:center;margin:-4px 0 8px;font-size:13px}.mxh .lnk{margin-left:auto}
 .mw .gl{font-size:15px;color:var(--ink);margin:6px 0}
 .zhw{font-size:26px;font-weight:600;margin:14px 0 6px;color:var(--ink)}.dw{font-size:24px}
@@ -407,6 +421,8 @@ footer{color:var(--mute);font-size:13px;padding:0 0 30px}
 <main class="wrap" id="app"><p class="empty">正在加载题目…</p></main>
 <footer class="wrap" id="foot">题目来自「2026真题持续更新中」文件夹里的阅读与真题文件，截图版经文字识别后逐篇校对重排。参考答案按词义和空格数补全，少数截图不清的地方可能与原卷有出入，以原文件为准。</footer>
 <script>
+const BUILD='1797945804';
+(()=>{if(!/github\.io$/.test(location.hostname))return;fetch(location.pathname,{cache:'reload'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&m[1]!=='__BUILD__'){const k='tt-upd-'+m[1];if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.reload()}}}).catch(()=>{})})();
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -755,7 +771,7 @@ function ctxOf(x,ti){
  return [b.trimStart(),a]}
 function addMis(x,ti,typed){
  const t=x.x[ti],w=t[0]+t[1],k=w.toLowerCase()+'|'+x.id,o=S.mis[k];
- if(S.misDel)delete S.misDel[k];if(o){o.n++;o.ok=0;o.at=Date.now();o.y=typed;o.ti=ti;delete o.off;delete o.offWhy;if(!o.ty)delete o.ty}else S.mis[k]={w,p:t[0].length,c:ctxOf(x,ti),id:x.id,t:x.t,n:1,ok:0,at:Date.now(),y:typed,ti}}
+ if(S.misDel)delete S.misDel[k];if(o){o.n++;o.ok=0;o.at=Date.now();o.ds=(o.ds||(o.at0?[o.at0]:[])).concat(Date.now());o.y=typed;o.ti=ti;delete o.off;delete o.offWhy;if(!o.ty)delete o.ty}else S.mis[k]={w,p:t[0].length,c:ctxOf(x,ti),id:x.id,t:x.t,n:1,ok:0,at:Date.now(),ds:[Date.now()],y:typed,ti}}
 function lev(a,b){const d=Array.from({length:b.length+1},(_,j)=>j);for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]}
 // 词错 = 想到了这个词但拼错；题错 = 空着没填 / 填成了别的词
 function kindOf(o){return 'sp'}
@@ -764,12 +780,13 @@ function ensureEX(cb){if(EX)cb();else fetch('expl.json').then(r=>r.json()).then(
 function exOf(o){const x=DATA.find(d=>d.id===o.id);if(!x)return null;let ti=o.ti;const w=o.w.toLowerCase();if(ti==null||typeof x.x[ti]==='string'||(x.x[ti][0]+x.x[ti][1]).toLowerCase()!==w)ti=x.x.findIndex(t=>typeof t!=='string'&&(t[0]+t[1]).toLowerCase()===w);if(ti<0)return null;const bi=x.x.slice(0,ti).filter(t=>typeof t!=='string').length;return EX&&EX[o.id]&&EX[o.id][bi]||null}
 let MF={sort:'n',only:false,kind:'pass',rv:'all',pf:'all'},DQ=null,MY=0,GL=null,POS=null;
 S.xm=S.xm||{};[['build',S.w],['resp',S.l]].forEach(([t,R])=>Object.entries(R||{}).forEach(([id,v])=>{if(!v&&!S.xm[id])S.xm[id]={t,at:0,n:1,rv:0}}));
+function wDates(o){const ds=(o.ds&&o.ds.length?o.ds:o.at>1e12?[o.at]:[]);const days=[...new Set(ds.map(t=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()}`}))];return days.length?`<span class="wdt" title="做题时错过的日期">错于 ${days.join(' · ')}</span>`:''}
 function misRebuild(){if(!DATA.length)return;S.misDel=S.misDel||{};let ch=0;
- Object.entries(S.h||{}).forEach(([id,H])=>{const x=DATA.find(d=>d.id===id);if(!x)return;const cnt={},last={};
-  H.forEach(h=>(h.wr||[]).forEach(([w,y])=>{const k=w.toLowerCase()+'|'+id;cnt[k]=(cnt[k]||0)+1;if(!last[k]||(h.at||0)>=last[k].at)last[k]={at:h.at||0,y:y||''}}));
-  Object.entries(cnt).forEach(([k,n])=>{if(S.misDel[k])return;const o=S.mis[k];if(o){if((o.n||1)<n){o.n=n;ch++}return}
+ Object.entries(S.h||{}).forEach(([id,H])=>{const x=DATA.find(d=>d.id===id);if(!x)return;const cnt={},last={},dts={};
+  H.forEach(h=>(h.wr||[]).forEach(([w,y])=>{const k=w.toLowerCase()+'|'+id;cnt[k]=(cnt[k]||0)+1;if(h.at)(dts[k]=dts[k]||[]).push(h.at);if(!last[k]||(h.at||0)>=last[k].at)last[k]={at:h.at||0,y:y||''}}));
+  Object.entries(cnt).forEach(([k,n])=>{if(S.misDel[k])return;const o=S.mis[k];if(o){if((o.n||1)<n){o.n=n;ch++}const u=[...new Set([...(o.ds||[]),...(dts[k]||[])])].sort((a,b)=>a-b);if(u.length!==(o.ds||[]).length){o.ds=u;ch++}return}
    const w0=k.split('|')[0],ti=x.x.findIndex(t=>typeof t!=='string'&&(t[0]+t[1]).toLowerCase()===w0);if(ti<0)return;const t=x.x[ti],yy=last[k].y.toLowerCase();
-   S.mis[k]={w:t[0]+t[1],p:t[0].length,c:ctxOf(x,ti),id,t:x.t,n,ok:0,at:last[k].at||Date.now(),y:yy.startsWith(t[0].toLowerCase())?yy.slice(t[0].length):yy,ti};ch++})});
+   S.mis[k]={w:t[0]+t[1],p:t[0].length,c:ctxOf(x,ti),id,t:x.t,n,ok:0,at:last[k].at||Date.now(),ds:(dts[k]||[]).slice().sort((a,b)=>a-b),y:yy.startsWith(t[0].toLowerCase())?yy.slice(t[0].length):yy,ti};ch++})});
  Object.entries(S.xh||{}).forEach(([id,H])=>{const bad=H.filter(h=>!h.ok).length;if(!bad||S.misDel['x|'+id])return;const t=/^w/.test(id)?'build':/^l/.test(id)?'resp':null;if(!t)return;const m=S.xm[id];
   if(!m){S.xm[id]={t,at:Math.max(...H.filter(h=>!h.ok).map(h=>h.at||0)),n:bad,rv:0};ch++}else if((m.n||1)<bad){m.n=bad;ch++}});
  if(ch)store.set(S);return ch}
@@ -789,28 +806,27 @@ const gl=w=>GL&&GL[(w||'').toLowerCase()]||'';
 function misHome(){if(!XD.build||!XD.resp||!GL||!EX)return misLoad(misHome);
  DQ=null;if(!MK[MF.kind])MF.kind='sp';misStats();const kd=MF.kind,isX=kd==='build'||kd==='resp',ctx=kd==='ctx',sp=kd==='sp',ps=kd==='pass';
  const A=misAll(kd),on=A.filter(o=>!o.off),mx=Math.max(0,...on.map(o=>o.rv||0)),nOff=A.length-on.length;
- const d0=new Date().setHours(0,0,0,0),nT=on.filter(o=>(o.at||0)>=d0).length;if(typeof MF.rv==='number'&&MF.rv>mx)MF.rv='all';if(MF.rv==='today'&&!nT)MF.rv='all';if(MF.rv==='off'&&!nOff)MF.rv='all';
+ const d0=new Date().setHours(0,0,0,0),nT=on.filter(o=>(o.at||0)>=d0).length;if(typeof MF.rv==='number'&&MF.rv>mx)MF.rv='all';if(MF.rv==='today')MF.rv='all';if(MF.rv==='off'&&!nOff)MF.rv='all';
  const L=misList();
  const head=`<div class="mtabs mt4" role="tablist">${Object.keys(MK).map(k=>`<button role="tab" data-kind="${k}" aria-selected="${k===kd}"><b>${MK[k]}</b><span>${MKS[k]} · ${misList(k,'all').length}</span></button>`).join('')}</div>`;
  const rvc=n=>on.filter(o=>(o.rv||0)===n).length;
- const chips=`<div class="chips rvchips" role="group" aria-label="按复习次数"><button class="chip" data-rv="all" aria-pressed="${MF.rv==='all'}">全部 · ${on.length}</button>${nT?`<button class="chip" data-rv="today" aria-pressed="${MF.rv==='today'}">今天错的 · ${nT}</button>`:''}${[...Array(mx+1).keys()].map(n=>rvc(n)?`<button class="chip" data-rv="${n}" aria-pressed="${MF.rv===n}">${n?'复习过 '+n+' 次':'还没复习'} · ${rvc(n)}</button>`:'').join('')}${nOff?`<button class="chip off" data-rv="off" aria-pressed="${MF.rv==='off'}">不再复习 · ${nOff}</button>`:''}</div>`;
+ const chips=`<div class="chips rvchips" role="group" aria-label="按复习次数">${ps?'<span class="flab">复习</span>':''}<button class="chip" data-rv="all" aria-pressed="${MF.rv==='all'}">全部 · ${on.length}</button>${[...Array(mx+1).keys()].map(n=>rvc(n)?`<button class="chip" data-rv="${n}" aria-pressed="${MF.rv===n}">${n?'复习过 '+n+' 次':'还没复习'} · ${rvc(n)}</button>`:'').join('')}${nOff?`<button class="chip off" data-rv="off" aria-pressed="${MF.rv==='off'}">不再复习 · ${nOff}</button>`:''}</div>`;
  const wire0=()=>{document.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>{MF.kind=b.dataset.kind;MF.rv='all';misHome()});document.querySelectorAll('[data-rv]').forEach(b=>b.onclick=()=>{const v=b.dataset.rv;MF.rv=v==='all'||v==='off'||v==='today'?v:+v;misHome()})};
  if(!A.length){$('#app').innerHTML=head+`<div class="soon"><h2>这里还是空的</h2><p>${ps?'完形填空里做错的整篇会自动放进来；全对但心里没底的，做完后点「加入没错但有问题」也会放进来。':isX?`在「${MK[kd]}」里做错的题会自动收进这里。`:'在「完形填空」里做题、点「检查答案」后，填错或没填的空会自动收进这里。'}</p></div>`;wire0();return}
  const offBtn=o=>(o.rv||0)>=2||o.off?`<button class="lnk ${o.off?'':'del'}" data-off="${esc(o.k)}">${o.off?'恢复复习':'不再复习'}</button>`:'';
  const rvTag=o=>`<span class="tag">复习 ${o.rv||0} 次</span>`;
  let cards;
- if(ps)cards=`<div class="pf">${[['all','全部'],['bad','有错的'],['flag','没错但有问题']].map(([k,l])=>`<button class="chip" data-pf="${k}" aria-pressed="${MF.pf===k}">${l} · ${on.filter(o=>k==='all'||(k==='flag'?o.flag:o.sc<10)).length}</button>`).join('')}</div><div class="mgrid">${L.map(o=>`<div class="mw pw${o.sc===10?' done':''}" data-one="${o.id}"><div class="mwt"><b>${esc(o.t)}</b><span class="${o.sc===10?'st ok':'hot'}">${o.sc==null?'未做':o.sc+'/10'}</span></div>${o.flag?'<span class="tag flag">⚑ 没错但有问题</span>':''}${S.note[o.id]?`<details class="wd nprev"><summary><span class="wl">我的总结</span><span class="wv">查看</span>${CHEV2}</summary><div class="wbody">${esc(S.note[o.id])}</div></details>`:'<p class="info">还没写总结</p>'}<div class="meta">${rvTag(o)}<button class="lnk" data-one="${o.id}">重做整篇 →</button>${o.flag?`<button class="lnk" data-unflag="${o.id}">移出「没错但有问题」</button>`:''}${offBtn(o)}</div></div>`).join('')||'<p class="empty">这一类里没有题。</p>'}</div>`;
+ if(ps)cards=`<div class="mgrid">${L.map(o=>`<div class="mw pw${o.sc===10?' done':''}" data-one="${o.id}"><div class="mwt"><b>${esc(o.t)}</b><span class="${o.sc===10?'st ok':'hot'}">${o.sc==null?'未做':o.sc+'/10'}</span></div>${o.flag?'<span class="tag flag">⚑ 没错但有问题</span>':''}${S.note[o.id]?`<details class="wd nprev"><summary><span class="wl">我的总结</span><span class="wv">查看</span>${CHEV2}</summary><div class="wbody">${esc(S.note[o.id])}</div></details>`:'<p class="info">还没写总结</p>'}<div class="meta">${rvTag(o)}<button class="lnk" data-one="${o.id}">重做整篇 →</button>${o.flag?`<button class="lnk" data-unflag="${o.id}">移出「没错但有问题」</button>`:''}${offBtn(o)}</div></div>`).join('')||'<p class="empty">这一类里没有题。</p>'}</div>`;
  else if(isX)cards=`<div class="qs" id="mqs">${L.map((o,i)=>(kd==='build'?wItem:lItem)(o.x,i).replace('<div class="qh">',`<div class="mxh">${rvTag(o)}<span class="hot">错 ${o.n||1} 次</span>${offBtn(o)}</div><div class="qh">`)).join('')||'<p class="empty">这一类里没有题。</p>'}</div>`;
  else cards=`<div class="mgrid">${L.map(o=>`<div class="mw${(o.ok||0)>=3?' done':''}${ctx?' hide':''}" data-k1="${esc(o.k)}" title="点一下单独练这一个"><div class="mwt"><b>${esc(o.w.slice(0,o.p))}<u class="hw">${esc(o.w.slice(o.p))}</u></b><span class="${(o.ok||0)>=3?'st ok':'hot'}">${(o.ok||0)>=3?'已掌握':'错 '+o.n+' 次'}</span></div>
-  ${sp?`<p class="gl">${esc(gl(o.w))||'（暂无释义）'}</p>`:`<p>${esc(o.c[0])}<mark>${esc(o.w.slice(0,o.p))}<span class="hw">${esc(o.w.slice(o.p))}</span></mark>${esc(o.c[1])}</p>`}
+  ${sp?`<p class="gl">${esc(gl(o.w))||'（暂无释义）'}${wDates(o)}</p>`:`<p>${esc(o.c[0])}<mark>${esc(o.w.slice(0,o.p))}<span class="hw">${esc(o.w.slice(o.p))}</span></mark>${esc(o.c[1])}</p>`}
   <div class="meta">${rvTag(o)}<span class="one">${ctx?'练这篇的错空 →':'单独默写 →'}</span>${ctx?'<button class="lnk" data-peek>看答案</button>':''}<button class="lnk" data-go="${o.id}">${esc(o.t)}</button>${ctx?`<span class="tag">你填的：${o.y?esc(o.w.slice(0,o.p)+o.y):'空着没填'}</span>`:''}${offBtn(o)}<button class="lnk del" data-del="${esc(o.k)}" aria-label="删除">删除</button></div></div>`).join('')||'<p class="empty">这一类里没有题。</p>'}</div>`;
- $('#app').innerHTML=`${head}${chips}
- <div class="bar">
-  ${ps?`<button class="pri big" id="pAll"${L.length&&MF.rv!=='off'?'':' disabled'}>开始复习（${L.length} 篇 · 每篇 1 分钟）</button>`:''}${isX||ps?'':`<button class="pri big" id="dAll"${L.length&&MF.rv!=='off'?'':' disabled'}>${ctx?'开始练习':'开始默写'}（${L.length} ${ctx?'个空':'个'}）</button>${sp?`<button class="big" id="dHard"${L.length&&MF.rv!=='off'?'':' disabled'} title="只给首字母和中文意思">Hard 模式：只给首字母</button>`:''}`}
-  <select id="msort" aria-label="排序"><option value="n">错得最多</option><option value="new">最近错的</option><option value="az">按顺序</option></select>
-  <label class="chip" style="display:flex;align-items:center;gap:6px;min-height:44px"><input type="checkbox" id="monly" ${MF.only?'checked':''}>只看没掌握的</label>
- </div>
- <p class="info">${ps?'做错过的整篇和标了「没错但有问题」的都在这里。复习时每篇限时 1 分钟，有错或超时，这篇会排到本轮最后再来。':isX?'直接在下面重做，每做一次算复习一次。':ctx?'练习时按整篇文章来，同一篇里错过的空一起练，其他空已经填好；答完会显示每个空为什么这样填。':'默写只给中文意思、词性和原题给的字母，补全剩下的字母；Hard 模式只给首字母。写错可以马上再写一遍；只要第一次写错，这个词都会排到本轮最后再考，直到第一次就写对为止。'}按复习次数分好了类：复习过 2 次以后，觉得已经会了的可以点「不再复习」，之后就不会再出现在练习里（在「不再复习」里可以恢复）。</p>
+ const pfRow=ps?`<div class="chips pfchips" role="group" aria-label="类型"><span class="flab">类型</span>${[['all','全部'],['bad','有错的'],['flag','没错但有问题']].map(([k,l])=>`<button class="chip" data-pf="${k}" aria-pressed="${MF.pf===k}">${l} · ${on.filter(o=>k==='all'||(k==='flag'?o.flag:o.sc<10)).length}</button>`).join('')}</div>`:'';
+ const dis=L.length&&MF.rv!=='off'?'':' disabled';
+ const starts=ps?`<button class="pri big go" id="pAll"${dis}>${PLAY}开始复习 <small>${L.length} 篇 · 每篇 1 分钟</small></button>`:isX?'':`<button class="pri big go" id="dAll"${dis}>${PLAY}开始默写 <small>${L.length} 个</small></button><button class="big go2" id="dHard"${dis} title="只给首字母和中文意思">Hard 模式 <small>只给首字母</small></button>`;
+ $('#app').innerHTML=`${head}<div class="mfil">${chips}${pfRow}</div>
+ <div class="mbar"><div class="mstart">${starts}</div><div class="mtools"><span class="selw"><select id="msort" aria-label="排序"><option value="n">错得最多</option><option value="new">最近错的</option><option value="az">按顺序</option></select></span><label class="tgl"><input type="checkbox" id="monly" ${MF.only?'checked':''}><span>只看没掌握的</span></label></div></div>
+ <p class="minfo">${ps?'每篇限时 1 分钟，有错或超时会排到本轮最后再来一遍。':isX?'直接在下面重做，每做一次算复习一次。':'给中文意思、词性和原题字母，补全单词；写错的本轮最后再考。'}复习过 2 次后可以点「不再复习」。</p>
  ${cards}`;
  wire0();
  document.querySelectorAll('[data-peek]').forEach(b=>b.onclick=()=>{const c=b.closest('.mw');b.textContent=c.classList.toggle('hide')?'看答案':'盖住答案'});
@@ -825,7 +841,7 @@ function misHome(){if(!XD.build||!XD.resp||!GL||!EX)return misLoad(misHome);
  document.querySelectorAll('[data-pf]').forEach(b=>b.onclick=()=>{MF.pf=b.dataset.pf;misHome()});
  document.querySelectorAll('[data-unflag]').forEach(b=>b.onclick=e=>{e.stopPropagation();delete S.pm[b.dataset.unflag].flag;store.set(S);misHome()});
  if($('#pAll'))$('#pAll').onclick=()=>{MY=window.scrollY;PQ={L:L.map(o=>({id:o.id})),i:0,ok:0,y:window.scrollY};pqGo()};
- document.querySelectorAll('.mw[data-one]').forEach(c=>c.onclick=e=>{if(e.target.closest('details,[data-off],[data-unflag]'))return;goCloze(c.dataset.one)});
+ document.querySelectorAll('.mw[data-one]').forEach(c=>c.onclick=e=>{if(e.target.closest('details,[data-off],[data-unflag]'))return;e.preventDefault();e.stopPropagation();MY=window.scrollY;PQ={L:[{id:c.dataset.one}],i:0,ok:0,y:window.scrollY};pqGo()});
  document.querySelectorAll('.mw[data-k1]').forEach(c=>c.onclick=e=>{if(e.target.closest('button,a,details'))return;MY=window.scrollY;const o=L.find(z=>z.k===c.dataset.k1);if(!o)return;if(ctx){DQ={L:L.filter(z=>z.id===o.id),i:0,c:0};cprac()}else{DQ={L:[o],i:0,c:0};dict()}});
 }
 function roundEnd(L,msg,again){const two=L.filter(o=>{const m=S.mis[o.k];return m&&!m.off&&(m.rv||0)>=2});
@@ -898,12 +914,12 @@ function cprac(){
  $('#dchk').onclick=chk;$('#skip').onclick=next;$('#back').onclick=()=>{misHome();backTo(MY)};
  if($('#hb'))$('#hb').onclick=()=>{$('#hint').innerHTML='提示词：'+EXs.filter(([,E])=>E&&E[0].length).map(([k,E])=>`<span class="hi"><b>${no.get(k)}</b> ${E[0].map(w=>`<em class="kw">${esc(w)}</em>`).join(' ')}</span>`).join('　')};
 }
-let PQ=null,PQT=null;
+let PQ=null,PQT=null;const PLAY='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>';
 function pqGo(){clearInterval(PQT);if(PQ.i>=PQ.L.length){const n=PQ.L.filter(o=>!o.again).length,ok=PQ.ok,y=PQ.y;PQ=null;RET=null;tab='mis';document.querySelectorAll('[data-tab]').forEach(o=>o.setAttribute('aria-selected',o.dataset.tab==='mis'));history.replaceState(null,'',location.pathname+location.search);misHome();$('#app').insertAdjacentHTML('afterbegin',`<div class="pqdone">✓ 这一轮练完了 · ${n} 篇，一次就过 ${ok} 篇</div>`);window.scrollTo(0,0);return}
  const o=PQ.L[PQ.i];PQ.cur={id:o.id,fail:false,checked:false,again:!!o.again};RET={to:'mis',y:PQ.y,pq:true};tab='cloze';document.querySelectorAll('[data-tab]').forEach(t=>t.setAttribute('aria-selected',t.dataset.tab==='cloze'));if(location.hash==='#q-'+o.id)route();else location.hash='q-'+o.id;window.scrollTo(0,0)}
 function pqWire(id){clearInterval(PQT);const P=PQ,c=P.cur;if(!c||c.id!==id)return;
  $('#pager').style.display='none';$('#nextb')?.remove();['#tmr','#tlv'].forEach(q=>{const e=$(q);if(e)e.style.display='none'});
- $('.paper').insertAdjacentHTML('afterbegin',`<div class="pqbar"><span>整篇复习 · 第 ${P.i+1} / ${P.L.length} 篇${c.again?' · <b class="agn">再来一遍</b>':''}</span><span class="pqt" id="pqt">1:00</span><span class="pqr" id="pqr"></span><button class="nextb" id="pqnext" hidden>下一篇 <span>→</span></button><button id="pqquit">退出</button></div>`);
+ $('.paper').insertAdjacentHTML('afterbegin',`<div class="pqbar"><span>${P.L.length>1?`整篇复习 · 第 ${P.i+1} / ${P.L.length} 篇 · 一次过 ${P.ok} · 还剩 ${P.L.length-P.i-1}`:'单篇复习'}${c.again?' · <b class="agn">再来一遍</b>':''}</span><span class="pqt" id="pqt">1:00</span><span class="pqr" id="pqr"></span><button class="nextb" id="pqnext" hidden>下一篇 <span>→</span></button><button id="pqquit">退出</button></div>`);
  const t0=Date.now(),LIM=60;let done=false;
  const tick=()=>{const el=$('#pqt');if(!el){clearInterval(PQT);return}const left=Math.max(0,LIM-Math.floor((Date.now()-t0)/1000));el.textContent=`${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;el.classList.toggle('low',left<=10);
   if(left<=0&&!done){clearInterval(PQT);c.fail=true;$('#pqr').className='pqr bad';$('#pqr').textContent='超时了 · 重新来一遍';setTimeout(()=>{if(PQ===P&&P.cur===c)view(id)},1500)}};
