@@ -189,6 +189,11 @@ button.tmr.idle{cursor:pointer;transition:color .15s,border-color .15s}button.tm
 mark.cue{background:color-mix(in srgb,var(--acc) 30%,transparent);color:inherit;border-radius:3px;padding:0 2px;box-shadow:0 2px 0 var(--acc)}
 .bl.on{background:color-mix(in srgb,var(--teal) 16%,transparent);border-radius:4px;box-shadow:0 0 0 2px var(--teal)}
 .bl.cue{background:color-mix(in srgb,var(--acc) 22%,transparent);border-radius:4px}
+.dsen{font-family:"Source Serif 4",Georgia,serif;font-size:18px;line-height:1.8;margin:4px 0 0;padding:10px 14px;border-left:3px solid var(--line);background:color-mix(in srgb,var(--ink) 3%,transparent);border-radius:6px}
+.dsen mark{background:#fde9a8;padding:0 2px;border-radius:3px}
+#dsen{margin-top:14px}
+.agn{color:#b4531a;font-weight:600}
+.dw .bl input{font:inherit;letter-spacing:.02em;padding:0 2px 1px;background:none;border-bottom:2px solid var(--c)}
 .zhb{margin-top:22px;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
 .zhb summary{cursor:pointer;font-weight:600;font-size:15px}
 .zhb summary span{font-weight:400;color:var(--mute);font-size:13px;margin-left:6px}
@@ -802,23 +807,32 @@ function roundEnd(L,msg,again){const two=L.filter(o=>{const m=S.mis[o.k];return 
  if($('#offgo'))$('#offgo').onclick=()=>{let n=0;document.querySelectorAll('.offpick input:checked').forEach(c=>{S.mis[c.dataset.k].off=1;n++});store.set(S);$('#offgo').textContent=n?`已移出 ${n} 个`:'没有勾选';$('#offgo').disabled=true};
  $('#again').onclick=again;$('#bk').onclick=misHome}
 function dict(){
- const {L,i}=DQ;if(i>=L.length)return roundEnd(L,`${L.length} 个里对了 ${DQ.c} 个。`,()=>{DQ={L:misList('sp').sort(()=>Math.random()-.5),i:0,c:0};dict()});
+ const {L,i}=DQ;if(i>=L.length)return roundEnd(L.filter(o=>!o.again),`${L.length} 个里对了 ${DQ.c} 个。`,()=>{DQ={L:misList('sp').sort(()=>Math.random()-.5),i:0,c:0};dict()});
  const o=L[i],pre=o.w.slice(0,o.p),suf=o.w.slice(o.p),g=gl(o.w);
  $('#app').innerHTML=`<button class="back" id="back">← 回到错题本</button>
- <section class="paper dict"><p class="info">第 ${i+1} / ${L.length} 个 · 对了 ${DQ.c} 个 · 已复习 ${o.rv||0} 次</p>
+ <section class="paper dict"><p class="info">第 ${i+1} / ${L.length} 个 · 对了 ${DQ.c} 个 · 已复习 ${o.rv||0} 次${o.again?' · <b class="agn">刚才写错了，再来一次</b>':''}</p>
   <p class="zhw">${esc(g)||'（暂无释义）'}</p>
-  <p class="txt dw"><span class="bl">${esc(pre)}<input id="din" data-a="${esc(suf.toLowerCase())}" maxlength="${suf.length}" size="${suf.length}" style="width:calc(${suf.length}*1.3ch)" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="补全单词，缺 ${suf.length} 个字母" placeholder="${'_'.repeat(suf.length)}"></span></p>
+  <p class="txt dw"><span class="bl">${esc(pre)}<input id="din" data-a="${esc(suf.toLowerCase())}" maxlength="${suf.length}" size="${suf.length}" style="width:calc(${suf.length}*.62em + 6px)" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="补全单词，缺 ${suf.length} 个字母" placeholder="${'_'.repeat(suf.length)}"></span></p>
   <p class="info">缺 ${suf.length} 个字母，前面的字母是原题给的。<span id="hint"></span></p>
-  <div class="row">${canSpeak?'<button id="say">🔊 朗读</button>':''}<button id="hb">提示：再多给一个字母</button><button class="pri" id="dchk">检查</button><button id="skip">跳过</button><span class="res" id="dres"></span></div>
+  <div class="row">${canSpeak?'<button id="say">🔊 朗读</button>':''}<button id="hb">提示：再多给一个字母</button><button class="pri" id="dchk">检查</button><button id="redo" hidden>✎ 再写一遍</button><button id="skip">跳过</button><span class="res" id="dres"></span></div>
+  <div id="dsen"></div>
  </section>`;
- const inp=$('#din');inp.focus();let done=false;
- const next=()=>{DQ.i++;dict()};
+ const inp=$('#din');inp.focus();let done=false,redo=false,fixed=false,wrong=false;
+ const next=()=>{if(wrong&&!fixed)DQ.L.push({...o,again:true});DQ.i++;dict()};
  const chk=()=>{if(done){next();return}const v=inp.value.trim().toLowerCase();if(!v)return;done=true;
   const ok=v===suf.toLowerCase(),m=S.mis[o.k];
-  if(m){m.rv=(m.rv||0)+1;if(ok)m.ok=(m.ok||0)+1;else{m.ok=0;m.n++}store.set(S)}
-  if(ok)DQ.c++;inp.readOnly=true;if(!ok)inp.insertAdjacentHTML('afterend',`<span class="ans">${esc(o.w)}</span>`);
-  $('#dres').className='res '+(ok?'ok win':'bad');$('#dres').innerHTML=ok?`🎉 正确${m&&m.ok>=3?'，已掌握':''}`:`正确拼写：${esc(o.w)}`;
-  $('#dchk').textContent='下一个';inp.classList.add(ok?'ok':'bad')};
+  if(redo){$('.dw .ans')?.remove();inp.readOnly=true;inp.classList.add(ok?'ok':'bad');if(ok)fixed=true;
+   $('#dres').className='res '+(ok?'ok win':'bad');$('#dres').innerHTML=ok?'✓ 这次写对了':`还是不对，正确拼写：${esc(o.w)}，稍后会再出现`;
+   if(!ok)inp.insertAdjacentHTML('afterend',`<span class="ans">${esc(o.w)}</span>`);$('#dchk').textContent='下一个';if(!ok)$('#redo').hidden=false;return}
+  if(!o.again&&m){m.rv=(m.rv||0)+1;if(ok)m.ok=(m.ok||0)+1;else{m.ok=0;m.n++}store.set(S)}
+  if(ok){if(!o.again)DQ.c++}else wrong=true;inp.readOnly=true;if(!ok)inp.insertAdjacentHTML('afterend',`<span class="ans">${esc(o.w)}</span>`);
+  $('#dres').className='res '+(ok?'ok win':'bad');$('#dres').innerHTML=ok?`🎉 正确${m&&m.ok>=3?'，已掌握':''}`:`正确拼写：${esc(o.w)}。可以点「再写一遍」，不写的话稍后会再出现一次`;
+  $('#dchk').textContent='下一个';inp.classList.add(ok?'ok':'bad');if(!ok)$('#redo').hidden=false;senShow()};
+ const senShow=()=>{const x=DATA.find(d=>d.id===o.id);if(!x)return;const ti=tiOf(o,x);if(ti<0)return;
+  let a='',b='',c='';x.x.forEach((t,k)=>{const w=typeof t==='string'?t:t[0]+t[1];if(k<ti)a+=w;else if(k===ti)b=w;else c+=w});
+  const st=Math.max(a.search(/[.!?]\s+[^.!?]*$/)+1,0),m2=c.search(/[.!?](\s|$)/),en=m2<0?c.length:m2+1;
+  $('#dsen').innerHTML=`<p class="info">原句 · 「${esc(x.t)}」</p><p class="dsen">${esc(a.slice(st).trimStart())}<mark>${esc(b)}</mark>${esc(c.slice(0,en))}</p>`};
+ $('#redo').onclick=()=>{redo=true;done=false;$('#redo').hidden=true;$('.dw .ans')?.remove();inp.readOnly=false;inp.value='';inp.classList.remove('ok','bad');$('#dres').textContent='';$('#dchk').textContent='检查';inp.focus()};
  inp.onkeydown=e=>{if(e.key==='Enter')chk()};
  $('#dchk').onclick=chk;$('#skip').onclick=next;$('#back').onclick=()=>{misHome();backTo(MY)};
  let hn=0;$('#hb').onclick=()=>{if(hn<suf.length-1)hn++;$('#hint').textContent=' 提示：'+pre+suf.slice(0,hn)+'…'};
