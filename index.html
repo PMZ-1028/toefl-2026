@@ -772,7 +772,7 @@ function misAll(kd){if(kd==='pass')return DATA.filter(x=>(x.id in S.r&&S.r[x.id]
  if(kd==='build'||kd==='resp')return Object.entries(S.xm).filter(([,v])=>v.t===kd).map(([id,v])=>({k:id,id,...v,x:(XD[kd]||[]).find(o=>o.id===id)})).filter(o=>o.x);
  return Object.entries(S.mis).map(([k,v])=>({k,...v})).filter(o=>kindOf(o)===kd)}
 const misList=(kd,rv)=>{kd=kd||MF.kind;rv=rv===undefined?MF.rv:rv;let L=misAll(kd);
- L=rv==='off'?L.filter(o=>o.off):L.filter(o=>!o.off);if(kd==='pass'&&MF.pf!=='all')L=L.filter(o=>MF.pf==='flag'?o.flag:o.sc<10);if(rv!=='all'&&rv!=='off')L=L.filter(o=>(o.rv||0)===rv);
+ L=rv==='off'?L.filter(o=>o.off):L.filter(o=>!o.off);if(kd==='pass'&&MF.pf!=='all')L=L.filter(o=>MF.pf==='flag'?o.flag:o.sc<10);if(rv==='today'){const d0=new Date().setHours(0,0,0,0);L=L.filter(o=>(o.at||0)>=d0)}else if(rv!=='all'&&rv!=='off')L=L.filter(o=>(o.rv||0)===rv);
  if(MF.only)L=L.filter(o=>(o.ok||0)<3);
  L.sort(MF.sort==='n'?(a,b)=>(b.n||1)-(a.n||1)||(b.at||0)-(a.at||0):MF.sort==='new'?(a,b)=>(b.at||0)-(a.at||0):(a,b)=>(a.w||a.t||a.id).localeCompare(b.w||b.t||b.id));return L};
 function misStats(){const c=k=>misList(k,'all').length;$('#stats').innerHTML=Object.keys(MK).map(k=>`<div><b>${c(k)}</b><span>${MK[k]}</span></div>`).join('');$('#nM').textContent=Object.keys(MK).reduce((a,k)=>a+c(k),0)}
@@ -782,12 +782,12 @@ const gl=w=>GL&&GL[(w||'').toLowerCase()]||'';
 function misHome(){if(!XD.build||!XD.resp||!GL||!EX)return misLoad(misHome);
  DQ=null;misStats();const kd=MF.kind,isX=kd==='build'||kd==='resp',ctx=kd==='ctx',sp=kd==='sp',ps=kd==='pass';
  const A=misAll(kd),on=A.filter(o=>!o.off),mx=Math.max(0,...on.map(o=>o.rv||0)),nOff=A.length-on.length;
- if(MF.rv!=='all'&&MF.rv!=='off'&&MF.rv>mx)MF.rv='all';if(MF.rv==='off'&&!nOff)MF.rv='all';
+ const d0=new Date().setHours(0,0,0,0),nT=on.filter(o=>(o.at||0)>=d0).length;if(typeof MF.rv==='number'&&MF.rv>mx)MF.rv='all';if(MF.rv==='today'&&!nT)MF.rv='all';if(MF.rv==='off'&&!nOff)MF.rv='all';
  const L=misList();
  const head=`<div class="mtabs mt4" role="tablist">${Object.keys(MK).map(k=>`<button role="tab" data-kind="${k}" aria-selected="${k===kd}"><b>${MK[k]}</b><span>${MKS[k]} · ${misList(k,'all').length}</span></button>`).join('')}</div>`;
  const rvc=n=>on.filter(o=>(o.rv||0)===n).length;
- const chips=`<div class="chips rvchips" role="group" aria-label="按复习次数"><button class="chip" data-rv="all" aria-pressed="${MF.rv==='all'}">全部 · ${on.length}</button>${[...Array(mx+1).keys()].map(n=>rvc(n)?`<button class="chip" data-rv="${n}" aria-pressed="${MF.rv===n}">${n?'复习过 '+n+' 次':'还没复习'} · ${rvc(n)}</button>`:'').join('')}${nOff?`<button class="chip off" data-rv="off" aria-pressed="${MF.rv==='off'}">不再复习 · ${nOff}</button>`:''}</div>`;
- const wire0=()=>{document.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>{MF.kind=b.dataset.kind;MF.rv='all';misHome()});document.querySelectorAll('[data-rv]').forEach(b=>b.onclick=()=>{const v=b.dataset.rv;MF.rv=v==='all'||v==='off'?v:+v;misHome()})};
+ const chips=`<div class="chips rvchips" role="group" aria-label="按复习次数"><button class="chip" data-rv="all" aria-pressed="${MF.rv==='all'}">全部 · ${on.length}</button>${nT?`<button class="chip" data-rv="today" aria-pressed="${MF.rv==='today'}">今天错的 · ${nT}</button>`:''}${[...Array(mx+1).keys()].map(n=>rvc(n)?`<button class="chip" data-rv="${n}" aria-pressed="${MF.rv===n}">${n?'复习过 '+n+' 次':'还没复习'} · ${rvc(n)}</button>`:'').join('')}${nOff?`<button class="chip off" data-rv="off" aria-pressed="${MF.rv==='off'}">不再复习 · ${nOff}</button>`:''}</div>`;
+ const wire0=()=>{document.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>{MF.kind=b.dataset.kind;MF.rv='all';misHome()});document.querySelectorAll('[data-rv]').forEach(b=>b.onclick=()=>{const v=b.dataset.rv;MF.rv=v==='all'||v==='off'||v==='today'?v:+v;misHome()})};
  if(!A.length){$('#app').innerHTML=head+`<div class="soon"><h2>这里还是空的</h2><p>${ps?'完形填空里做错的整篇会自动放进来；全对但心里没底的，做完后点「加入没错但有问题」也会放进来。':isX?`在「${MK[kd]}」里做错的题会自动收进这里。`:'在「完形填空」里做题、点「检查答案」后，填错的空会自动收进这里：拼错的进「词错」，空着或填成别的词的进「题错」。'}</p></div>`;wire0();return}
  const offBtn=o=>(o.rv||0)>=2||o.off?`<button class="lnk ${o.off?'':'del'}" data-off="${esc(o.k)}">${o.off?'恢复复习':'不再复习'}</button>`:'';
  const rvTag=o=>`<span class="tag">复习 ${o.rv||0} 次</span>`;
