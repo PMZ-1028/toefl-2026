@@ -194,6 +194,9 @@ mark.cue{background:color-mix(in srgb,var(--acc) 30%,transparent);color:inherit;
 #dsen{margin-top:14px}
 .pos{display:inline-block;vertical-align:middle;margin-left:12px;font-size:14px;font-weight:500;color:var(--teal);background:color-mix(in srgb,var(--teal) 12%,transparent);border-radius:999px;padding:2px 10px}
 .hard{color:#fff;background:#b4531a;border-radius:6px;padding:0 6px;margin-right:6px;font-size:12px}
+.drm{margin:12px 0 0;font-size:13px;color:var(--mute);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.drm button{min-height:32px;padding:0 14px;font:inherit;font-size:13px;color:var(--ink);border:1px solid var(--line);border-radius:999px;background:var(--card);cursor:pointer}
+.drm button:hover{border-color:var(--teal);color:var(--teal)}
 .agn{color:#b4531a;font-weight:600}
 .dbx{--c:var(--teal);display:inline-flex;gap:.08em;vertical-align:baseline;margin-left:1px}
 .dbx.ok{--c:var(--ok)}.dbx.bad{--c:var(--bad)}
@@ -820,7 +823,8 @@ function dict(){
   <p class="zhw">${esc(g)||'（暂无释义）'}${ps?`<span class="pos">${esc(ps)}</span>`:''}</p>
   <p class="txt dw"><span class="bl">${esc(pre)}<span id="dbx" class="dbx" data-a="${esc(suf.toLowerCase())}" role="group" aria-label="补全单词，缺 ${suf.length} 个字母">${[...suf].map((_,k)=>`<input class="dl" maxlength="1" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="第 ${k+1} 个字母">`).join('')}</span></span></p>
   <p class="info">${DQ.hard?`<b class="hard">Hard</b> 只给首字母，缺 ${suf.length} 个字母。`:`缺 ${suf.length} 个字母，前面的字母是原题给的。`}</p>
-  <div class="row"><button class="pri" id="dchk">检查</button><button id="redo" hidden>✎ 再写一遍</button><button id="skip">跳过</button><span class="res" id="dres"></span></div>
+  <div class="row"><button class="pri" id="dchk">检查</button><button id="redo" hidden>✎ 再写一遍</button><span class="res" id="dres"></span></div>
+  <p class="drm">不想再练这个词？移出单词错题本：<button data-why="easy">太简单了</button><button data-why="notsp">不是拼写问题</button></p>
   <div id="dsen"></div>
  </section>`;
  const bx=[...document.querySelectorAll('#dbx .dl')],box=$('#dbx');
@@ -846,7 +850,7 @@ function dict(){
   $('#dsen').innerHTML=`<p class="info">原句 · 「${esc(x.t)}」</p><p class="dsen">${esc(a.slice(st).trimStart())}<mark>${esc(b)}</mark>${esc(c.slice(0,en))}</p>`};
  $('#redo').onclick=()=>{redo=true;done=false;$('#redo').hidden=true;$('.dw .ans')?.remove();inp.readOnly=false;inp.value='';inp.classList.remove('ok','bad');$('#dres').textContent='';$('#dchk').textContent='检查';inp.focus()};
  inp.onkeydown=e=>{if(e.key==='Enter')chk()};
- $('#dchk').onclick=chk;$('#skip').onclick=next;$('#back').onclick=()=>{misHome();backTo(MY)};
+ $('#dchk').onclick=chk;document.querySelectorAll('.drm [data-why]').forEach(b=>b.onclick=()=>{const m=S.mis[o.k];if(m){m.off=1;m.offWhy=b.dataset.why;store.set(S)}DQ.L=DQ.L.filter((z,j)=>j<=DQ.i||z.k!==o.k);fixed=true;next()});$('#back').onclick=()=>{misHome();backTo(MY)};
 }
 function tiOf(o,x){let ti=o.ti;const w=o.w.toLowerCase();if(ti==null||typeof x.x[ti]==='string'||(x.x[ti][0]+x.x[ti][1]).toLowerCase()!==w)ti=x.x.findIndex(t=>typeof t!=='string'&&(t[0]+t[1]).toLowerCase()===w);return ti}
 function cprac(){
