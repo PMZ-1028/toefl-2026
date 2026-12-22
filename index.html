@@ -794,7 +794,7 @@ function misHome(){if(!XD.build||!XD.resp||!GL||!EX)return misLoad(misHome);
   <select id="msort" aria-label="排序"><option value="n">错得最多</option><option value="new">最近错的</option><option value="az">按顺序</option></select>
   <label class="chip" style="display:flex;align-items:center;gap:6px;min-height:44px"><input type="checkbox" id="monly" ${MF.only?'checked':''}>只看没掌握的</label>
  </div>
- <p class="info">${ps?'做错过的整篇，和你标记「没错但有问题」的整篇都在这里。点任意一篇就打开整篇重做，做完可以改总结；从这里进去做一次算复习一次。':isX?'直接在下面重做，每做一次算复习一次。':ctx?'练习时按整篇文章来，同一篇里错过的空一起练，其他空已经填好；答完会显示每个空为什么这样填。':'默写只给中文意思、词性和原题给的字母，补全剩下的字母；Hard 模式只给首字母。写错可以马上再写一遍，不写的话本轮最后会再考一次。'}按复习次数分好了类：复习过 2 次以后，觉得已经会了的可以点「不再复习」，之后就不会再出现在练习里（在「不再复习」里可以恢复）。</p>
+ <p class="info">${ps?'做错过的整篇，和你标记「没错但有问题」的整篇都在这里。点任意一篇就打开整篇重做，做完可以改总结；从这里进去做一次算复习一次。':isX?'直接在下面重做，每做一次算复习一次。':ctx?'练习时按整篇文章来，同一篇里错过的空一起练，其他空已经填好；答完会显示每个空为什么这样填。':'默写只给中文意思、词性和原题给的字母，补全剩下的字母；Hard 模式只给首字母。写错可以马上再写一遍；只要第一次写错，这个词都会排到本轮最后再考，直到第一次就写对为止。'}按复习次数分好了类：复习过 2 次以后，觉得已经会了的可以点「不再复习」，之后就不会再出现在练习里（在「不再复习」里可以恢复）。</p>
  ${cards}`;
  wire0();
  document.querySelectorAll('[data-peek]').forEach(b=>b.onclick=()=>{const c=b.closest('.mw');b.textContent=c.classList.toggle('hide')?'看答案':'盖住答案'});
@@ -833,16 +833,16 @@ function dict(){
  bx.forEach((b,k)=>{b.addEventListener('input',()=>{const v=b.value.replace(/\s/g,'');if(v.length>1){[...v].forEach((ch,j)=>{if(bx[k+j]){bx[k+j].value=ch;fit(bx[k+j])}});(bx[Math.min(k+v.length,bx.length-1)]).focus();return}b.value=v;fit(b);if(v&&bx[k+1])bx[k+1].focus()});
   b.addEventListener('keydown',e=>{if(b.readOnly)return;if(e.key==='Backspace'&&!b.value&&bx[k-1]){bx[k-1].value='';bx[k-1].focus();e.preventDefault()}else if(e.key==='ArrowLeft'&&bx[k-1]){bx[k-1].focus();e.preventDefault()}else if(e.key==='ArrowRight'&&bx[k+1]){bx[k+1].focus();e.preventDefault()}});
   b.addEventListener('focus',()=>b.select())});
- inp.focus();let done=false,redo=false,fixed=false,wrong=false;
- const next=()=>{if(wrong&&!fixed)DQ.L.push({...o,again:true});DQ.i++;dict()};
+ inp.focus();let done=false,redo=false,removed=false,wrong=false;
+ const next=()=>{if(wrong&&!removed)DQ.L.push({...o,again:true});DQ.i++;dict()};
  const chk=()=>{if(done){next();return}const v=inp.value.trim().toLowerCase();if(!v)return;done=true;
   const ok=v===suf.toLowerCase(),m=S.mis[o.k];
-  if(redo){$('.dw .ans')?.remove();inp.readOnly=true;inp.classList.add(ok?'ok':'bad');if(ok)fixed=true;
-   $('#dres').className='res '+(ok?'ok win':'bad');$('#dres').innerHTML=ok?'✓ 这次写对了':`还是不对，正确拼写：${esc(o.w)}，稍后会再出现`;
+  if(redo){$('.dw .ans')?.remove();inp.readOnly=true;inp.classList.add(ok?'ok':'bad');
+   $('#dres').className='res '+(ok?'ok win':'bad');$('#dres').innerHTML=ok?'✓ 这次写对了，为了防止只是短期记忆，本轮最后还会再考一次':`还是不对，正确拼写：${esc(o.w)}，本轮最后会再考一次`;
    if(!ok)inp.insertAdjacentHTML('afterend',`<span class="ans">${esc(o.w)}</span>`);$('#dchk').textContent='下一个';if(!ok)$('#redo').hidden=false;return}
   if(!o.again&&m){m.rv=(m.rv||0)+1;if(ok)m.ok=(m.ok||0)+1;else{m.ok=0;m.n++}store.set(S)}
   if(ok){if(!o.again)DQ.c++}else wrong=true;inp.readOnly=true;if(!ok)inp.insertAdjacentHTML('afterend',`<span class="ans">${esc(o.w)}</span>`);
-  $('#dres').className='res '+(ok?'ok win':'bad');$('#dres').innerHTML=ok?`🎉 正确${m&&m.ok>=3?'，已掌握':''}`:`正确拼写：${esc(o.w)}。可以点「再写一遍」，不写的话稍后会再出现一次`;
+  $('#dres').className='res '+(ok?'ok win':'bad');$('#dres').innerHTML=ok?`🎉 正确${m&&m.ok>=3?'，已掌握':''}`:`正确拼写：${esc(o.w)}。可以点「再写一遍」，不管写不写，本轮最后都会再考一次`;
   $('#dchk').textContent='下一个';inp.classList.add(ok?'ok':'bad');if(!ok)$('#redo').hidden=false;senShow()};
  const senShow=()=>{const x=DATA.find(d=>d.id===o.id);if(!x)return;const ti=tiOf(o,x);if(ti<0)return;
   let a='',b='',c='';x.x.forEach((t,k)=>{const w=typeof t==='string'?t:t[0]+t[1];if(k<ti)a+=w;else if(k===ti)b=w;else c+=w});
@@ -850,7 +850,7 @@ function dict(){
   $('#dsen').innerHTML=`<p class="info">原句 · 「${esc(x.t)}」</p><p class="dsen">${esc(a.slice(st).trimStart())}<mark>${esc(b)}</mark>${esc(c.slice(0,en))}</p>`};
  $('#redo').onclick=()=>{redo=true;done=false;$('#redo').hidden=true;$('.dw .ans')?.remove();inp.readOnly=false;inp.value='';inp.classList.remove('ok','bad');$('#dres').textContent='';$('#dchk').textContent='检查';inp.focus()};
  inp.onkeydown=e=>{if(e.key==='Enter')chk()};
- $('#dchk').onclick=chk;document.querySelectorAll('.drm [data-why]').forEach(b=>b.onclick=()=>{const m=S.mis[o.k];if(m){m.off=1;m.offWhy=b.dataset.why;store.set(S)}DQ.L=DQ.L.filter((z,j)=>j<=DQ.i||z.k!==o.k);fixed=true;next()});$('#back').onclick=()=>{misHome();backTo(MY)};
+ $('#dchk').onclick=chk;document.querySelectorAll('.drm [data-why]').forEach(b=>b.onclick=()=>{const m=S.mis[o.k];if(m){m.off=1;m.offWhy=b.dataset.why;store.set(S)}DQ.L=DQ.L.filter((z,j)=>j<=DQ.i||z.k!==o.k);removed=true;next()});$('#back').onclick=()=>{misHome();backTo(MY)};
 }
 function tiOf(o,x){let ti=o.ti;const w=o.w.toLowerCase();if(ti==null||typeof x.x[ti]==='string'||(x.x[ti][0]+x.x[ti][1]).toLowerCase()!==w)ti=x.x.findIndex(t=>typeof t!=='string'&&(t[0]+t[1]).toLowerCase()===w);return ti}
 function cprac(){
