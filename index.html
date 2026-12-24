@@ -427,7 +427,7 @@ footer{color:var(--mute);font-size:13px;padding:0 0 30px}
 <main class="wrap" id="app"><p class="empty">正在加载题目…</p></main>
 <footer class="wrap" id="foot">题目来自「2026真题持续更新中」文件夹里的阅读与真题文件，截图版经文字识别后逐篇校对重排。参考答案按词义和空格数补全，少数截图不清的地方可能与原卷有出入，以原文件为准。</footer>
 <script>
-const BUILD='1797953887';
+const BUILD='1798128927';
 // 离开页面（切到别的标签页或别的程序）时计时暂停
 let AW=0,AW0=0;const CLK=()=>Date.now()-AW-(AW0?Date.now()-AW0:0);
 {const off=()=>{if(!AW0){AW0=Date.now();document.documentElement.classList.add('away')}},on=()=>{if(AW0){AW+=Date.now()-AW0;AW0=0}document.documentElement.classList.remove('away')};
@@ -770,7 +770,7 @@ function xclick(t,e){
   slot.classList.toggle('ok',ok);slot.classList.toggle('bad',!ok);art.dataset.done=1;
   res.textContent=ok?'🎉 正确':`✗ 不对 · ${nb} 个位置放错了`;res.className='res '+(ok?'ok win':'bad');art.classList.toggle('win',ok);
   const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
-  ansx.innerHTML=ok?`<p class="ansl ok">✓ 你的句子：<b>${esc(cap(built))}</b></p>${isA?'':`<p class="ansl">这个顺序也对，两部分可以互换。标准答案的顺序是：<b>${esc(x.a)}</b></p>`}`:`<p class="ansl bad">✗ 你的句子：<b>${esc(cap(built))}</b></p><p class="ansl">✓ 正确答案：<b>${esc(x.a)}</b></p>`;const sb1=art.querySelector('[data-act=show]');if(sb1)sb1.textContent='显示答案';save(ok,cap(built));return}
+  ansx.innerHTML=ok?`<p class="ansl ok">✓ 你的句子：<b>${esc(cap(built))}</b></p>${isA?'':`<p class="ansl">这个顺序也对。标准答案的顺序是：<b>${esc(x.a)}</b></p>`}`:`<p class="ansl bad">✗ 你的句子：<b>${esc(cap(built))}</b></p><p class="ansl">✓ 正确答案：<b>${esc(x.a)}</b></p>`;const sb1=art.querySelector('[data-act=show]');if(sb1)sb1.textContent='显示答案';save(ok,cap(built));return}
  if(act==='show'){const b=e.target.closest('[data-act]'),pk=ansx.querySelector('.peek');if(pk){pk.remove();b.textContent='显示答案'}else{ansx.insertAdjacentHTML('beforeend',`<p class="ansl peek">参考答案：<b>${esc(x.a)}</b></p>`);b.textContent='收起答案'}return}
  if(act==='redo'){tStop(id);const i=+art.querySelector('.no').textContent-1;art.outerHTML=(t==='build'?wItem:lItem)(x,i);return}
  if(act==='star'){S.star[id]=!S.star[id];if(!S.star[id])delete S.star[id];store.set(S);e.target.closest('[data-act]').textContent=S.star[id]?'★ 已收藏':'☆ 收藏';return}
